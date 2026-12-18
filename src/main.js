@@ -34,6 +34,70 @@ function hideStatus() {
   status.hidden = true;
 }
 
+function isTouchDevice() {
+  return window.matchMedia('(pointer: coarse)').matches;
+}
+
+// The browser bars cover 100dvh in landscape. Size the page to the visible viewport
+// so the canvas stays 960×540 and the buttons stay on screen.
+function fitVisibleScreen() {
+  const root = document.documentElement;
+  if (!isTouchDevice()) {
+    root.style.removeProperty('--view-w');
+    root.style.removeProperty('--view-h');
+    root.style.removeProperty('--view-top');
+    return;
+  }
+
+  const viewport = window.visualViewport;
+  const width = viewport ? viewport.width : window.innerWidth;
+  const height = viewport ? viewport.height : window.innerHeight;
+  const top = viewport ? viewport.offsetTop : 0;
+  root.style.setProperty('--view-w', `${width}px`);
+  root.style.setProperty('--view-h', `${height}px`);
+  root.style.setProperty('--view-top', `${top}px`);
+}
+
+function fitSoon() {
+  fitVisibleScreen();
+  requestAnimationFrame(fitVisibleScreen);
+}
+
+function enterFullscreenFromTouch() {
+  if (!isTouchDevice()) return;
+  if (document.fullscreenElement) return;
+
+  const root = document.documentElement;
+  if (!document.fullscreenEnabled || typeof root.requestFullscreen !== 'function') return;
+
+  let pending;
+  try {
+    pending = root.requestFullscreen({ navigationUI: 'hide' });
+  } catch (error) {
+    return;
+  }
+
+  if (pending && typeof pending.then === 'function') {
+    pending.then(() => fitSoon(), () => {});
+  }
+}
+
+function watchPhoneScreen(canvas) {
+  window.addEventListener('resize', fitVisibleScreen);
+  window.addEventListener('orientationchange', fitSoon);
+  document.addEventListener('fullscreenchange', fitSoon);
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', fitVisibleScreen);
+    window.visualViewport.addEventListener('scroll', fitVisibleScreen);
+  }
+
+  canvas.addEventListener('touchstart', () => {
+    enterFullscreenFromTouch();
+  }, { passive: true });
+
+  fitVisibleScreen();
+}
+
 async function boot() {
   keepGameKeys();
 
@@ -42,6 +106,8 @@ async function boot() {
     showStatus('The game canvas is missing from the page.');
     return;
   }
+
+  watchPhoneScreen(canvas);
 
   const game = new BeeEngine(canvas, 960, 540);
   game.ctx.imageSmoothingEnabled = true;

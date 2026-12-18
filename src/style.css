@@ -212,16 +212,21 @@ kbd {
 @media (pointer: coarse) and (orientation: landscape) {
   html,
   body {
-    height: 100%;
+    height: var(--view-h, 100dvh);
     overflow: hidden;
   }
 
   body {
+    position: fixed;
+    top: var(--view-top, 0px);
+    left: 0;
+    right: 0;
     display: flex;
     align-items: center;
     justify-content: center;
-    height: 100dvh;
-    min-height: 100dvh;
+    width: var(--view-w, 100%);
+    height: var(--view-h, 100dvh);
+    min-height: 0;
   }
 
   .site-header,
@@ -240,12 +245,12 @@ kbd {
 
   .stage {
     width: min(
-      calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right)),
-      calc((100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * 16 / 9)
+      calc(var(--view-w, 100vw) - env(safe-area-inset-left) - env(safe-area-inset-right)),
+      calc((var(--view-h, 100dvh) - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * 16 / 9)
     );
     height: min(
-      calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom)),
-      calc((100vw - env(safe-area-inset-left) - env(safe-area-inset-right)) * 9 / 16)
+      calc(var(--view-h, 100dvh) - env(safe-area-inset-top) - env(safe-area-inset-bottom)),
+      calc((var(--view-w, 100vw) - env(safe-area-inset-left) - env(safe-area-inset-right)) * 9 / 16)
     );
     margin: 0;
   }

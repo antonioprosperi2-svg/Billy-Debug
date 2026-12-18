@@ -6,7 +6,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="description"
     content="Billy Debug is a 2D platform game. Billy crosses a level made of code and fixes bugs with his wrench.">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
   <title>Billy Debug</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/billy.png">
   <link rel="stylesheet" href="src/style.css">
   <script type="importmap">
   {
@@ -46,17 +50,17 @@
         <li><kbd>Space</kbd> — jump</li>
         <li><kbd>↑</kbd> and <kbd>W</kbd> also jump</li>
       </ul>
-      <p>On a phone, turn it to landscape. Then use the buttons on the game:</p>
+      <p>On a phone, turn it to landscape. The first touch on the game hides the browser bars. Then use the buttons on the game:</p>
       <ul>
         <li>On-screen <kbd>←</kbd> <kbd>→</kbd> — walk</li>
         <li>On-screen action button — jump</li>
       </ul>
-      <p>Hold a direction and the action button together to jump while walking. In portrait, the page asks you to turn the phone sideways.</p>
+      <p>Hold a direction and the action button together to jump while walking. In portrait, the page asks you to turn the phone sideways. Add Billy Debug to the home screen to open it without the browser bars.</p>
     </section>
   </main>
 
   <footer class="site-footer">
-    <p>Billy Debug 0.1.3 · built with BeeEngine 2.15.0</p>
+    <p>Billy Debug 0.1.4 · built with BeeEngine 2.15.0</p>
   </footer>
 
   <script type="module" src="src/main.js"></script>

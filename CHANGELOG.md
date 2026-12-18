@@ -4,6 +4,17 @@ All notable changes to Billy Debug are documented in this file.
 
 The format is based on Keep a Changelog, and this project follows Semantic Versioning.
 
+## [0.1.4] - 2026-12-18
+
+### Added
+
+- On a phone, touching the game enters fullscreen with the browser bars hidden. If the player leaves fullscreen, the next touch enters it again. A PC is unchanged, and a browser that refuses fullscreen keeps working.
+- A web app manifest, so Billy Debug can be added to the home screen and open in landscape without the browser bars.
+
+### Changed
+
+- On a phone in landscape the canvas fits the visible screen after fullscreen and after rotating, still at 960×540 without stretching.
+
 ## [0.1.3] - 2026-12-18
 
 ### Changed
