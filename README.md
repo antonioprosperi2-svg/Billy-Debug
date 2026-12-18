@@ -1,0 +1,118 @@
+🇮🇹 [Leggi in italiano](README.it.md)
+
+# Billy Debug
+
+**Version 0.1.0** — first development version. The game is playable and is not published yet.
+
+Billy Debug is a 2D platform game. Billy is the child of [BeeEngine](https://www.npmjs.com/package/beeengine) and BeeLadybug: he crosses levels made of code and fixes bugs with his wrench. BeeEngine is the engine that runs the game. BeeLadybug is BeeEngine's debug companion, the console and hitbox overlay that ships inside the engine. Billy inherits both: a character who walks through code, and a world that looks like a board under repair.
+
+This repository is the game. It is not a fork of the engine.
+
+## This version (0.1.0)
+
+Level 01, Boot Sequence, is the first playable stage.
+
+- Billy stands on the ground and on the platforms. He does not fall through them.
+- He walks left and right, and he jumps.
+- Idle, run, jump, fall, and landing play from one sprite sheet. He flips horizontally when he moves left.
+- The stage is drawn in code: a dark board with green and cyan circuit lines, in the spirit of `assets/tiles.jpeg`.
+- Controls are shown on the page.
+
+Not in this version: enemies, collectibles, sound, and the wrench animation (the fourth row of the sheet). `assets/tiles.jpeg` is a style reference. It is a JPEG without transparency, it is not cut up, and the game does not draw it.
+
+## Controls
+
+Click the game first, so the page has keyboard focus.
+
+| Input | Action |
+| --- | --- |
+| Left / Right arrows, or A / D | Walk |
+| Space | Jump |
+| Up arrow, or W | Jump (BeePlayer reads these as well) |
+
+## Install
+
+Requirements: Node.js 18 or newer.
+
+```bash
+npm install
+```
+
+That installs BeeEngine 2.15.0 from npm into `node_modules/beeengine`. No bundler is required. The page loads the engine with an import map in `index.html`.
+
+## Run
+
+The page is an ES module. Open it through a local server. A `file://` URL will not load the game.
+
+### npm start
+
+`npm start` runs `scripts/serve.js`, a static server written with Node's built-in `http` module. It adds no dependency.
+
+```bash
+npm start
+```
+
+Then open http://127.0.0.1:8080
+
+Set `PORT` if 8080 is taken:
+
+```bash
+# Windows PowerShell
+$env:PORT = 8090; npm start
+```
+
+### Live Server
+
+1. Open this folder in VS Code.
+2. Install the [Live Server](https://marketplace.visualstudio.com/items?itemName=ritwickdey.LiveServer) extension if you do not already have it.
+3. Right-click `index.html` and choose **Open with Live Server**.
+
+Live Server must serve the project root. The import map points `beeengine` at `./node_modules/beeengine/BeeEngine.js`, and Billy's sheet is `assets/billy.png`. Both paths are relative to that root.
+
+Use a current Chrome, Edge, or Firefox. The page relies on import maps.
+
+## Project structure
+
+```text
+Billy-Debug/
+├── index.html                 # page, import map, canvas, controls
+├── package.json               # version 0.1.0, dependency beeengine ^2.15.0
+├── package-lock.json
+├── assets/
+│   ├── billy.png              # 1024×1024 sheet, 4×4 frames of 256×256
+│   └── tiles.jpeg             # style reference, not used as a texture
+├── src/
+│   ├── main.js                # boot, asset load, game keys
+│   ├── level.js               # level 01, backdrop, collision
+│   ├── billy.js               # sheet, clips, animator
+│   ├── circuit-platform.js    # platforms drawn as circuit boards
+│   └── style.css
+└── scripts/
+    └── serve.js               # local static server (npm start)
+```
+
+`assets/billy.png` frames:
+
+| Row | Frames | Use in 0.1.0 |
+| --- | --- | --- |
+| 1 | 0–3 | Idle |
+| 2 | 4–7 | Run |
+| 3 | 8–11 | Jump, fall, and landing |
+| 4 | 12–15 | Wrench. Not played yet |
+
+## Credits
+
+- **Billy Debug** — Copyright (c) 2026 Antonio Prosperi. Licensed under the MIT License. See [LICENSE](LICENSE).
+- **BeeEngine 2.15.0** — Copyright (c) 2026 Antonio Prosperi. MIT License. The game imports the package `beeengine` and does not modify it.
+  - npm: https://www.npmjs.com/package/beeengine
+  - source: https://github.com/antonioprosperi2-svg/BeeEngine-V2.0
+- **BeeLadybug** is part of BeeEngine (the debug console and hitbox overlay). Billy is named as its child in the fiction of the game. This version does not turn the overlay on. In BeeEngine it is opened with F2 after `enableLadybug()`.
+
+Engine bugs and engine features belong in the BeeEngine project (BeeEngine-V2.5.0), not in edits under `node_modules/beeengine`.
+
+## Further reading
+
+- [CHANGELOG.md](CHANGELOG.md)
+- [CONTRIBUTING.md](CONTRIBUTING.md)
+- [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
+- [SECURITY.md](SECURITY.md)

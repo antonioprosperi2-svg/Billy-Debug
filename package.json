@@ -1,15 +1,23 @@
 {
   "name": "billy-debug",
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "version": "0.1.0",
+  "description": "Billy Debug is a 2D platform game. Billy, child of BeeEngine and BeeLadybug, crosses levels made of code and fixes bugs with his wrench.",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node scripts/serve.js"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "keywords": [
+    "billy-debug",
+    "platformer",
+    "beeengine",
+    "html5",
+    "canvas"
+  ],
+  "author": "Antonio Prosperi",
+  "license": "MIT",
   "type": "commonjs",
+  "engines": {
+    "node": ">=18"
+  },
   "dependencies": {
     "beeengine": "^2.15.0"
   }

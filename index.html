@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Billy Debug is a 2D platform game. Billy crosses a level made of code and fixes bugs with his wrench.">
+  <title>Billy Debug</title>
+  <link rel="stylesheet" href="src/style.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "beeengine": "./node_modules/beeengine/BeeEngine.js"
+    }
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <p class="eyebrow">BeeEngine · BeeLadybug</p>
+    <h1>Billy Debug</h1>
+    <p class="tagline">Billy crosses a level made of code. The wrench comes later. This build is the first place he can walk.</p>
+  </header>
+
+  <main>
+    <div class="stage">
+      <canvas id="game" width="960" height="540" tabindex="0" aria-label="Billy Debug, level one. Click the game, then use the keyboard."></canvas>
+      <p id="status" role="status">Loading Billy…</p>
+    </div>
+
+    <section class="controls" aria-labelledby="controls-heading">
+      <h2 id="controls-heading">Controls</h2>
+      <p>Click the game, then:</p>
+      <ul>
+        <li><kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd> — walk</li>
+        <li><kbd>Space</kbd> — jump</li>
+        <li><kbd>↑</kbd> and <kbd>W</kbd> also jump</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Billy Debug 0.1.0 · built with BeeEngine 2.15.0</p>
+  </footer>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
