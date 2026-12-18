@@ -45,7 +45,12 @@ async function boot() {
 
   const game = new BeeEngine(canvas, 960, 540);
   game.ctx.imageSmoothingEnabled = true;
-  game.enableTouchControls();
+  // 120 canvas pixels is about 70 CSS pixels on a landscape phone: a full fingertip.
+  // With margin 28 the arrow cluster ends at x = 388. Billy starts to the right of that.
+  const touch = game.enableTouchControls();
+  touch.btnSize = 120;
+  touch.margin = 28;
+  touch.updatePositions();
 
   try {
     const billyUrl = new URL('../assets/billy.png', import.meta.url).href;

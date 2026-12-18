@@ -4,6 +4,14 @@ All notable changes to Billy Debug are documented in this file.
 
 The format is based on Keep a Changelog, and this project follows Semantic Versioning.
 
+## [0.1.3] - 2026-12-18
+
+### Changed
+
+- On a phone the game is played in landscape and fills the screen at 960×540, without stretching. Portrait shows a message asking the player to turn the phone, and hides it when the phone is turned.
+- The header, the controls text, and the footer stay out of the way while playing on a phone.
+- The on-screen buttons are larger (`btnSize` 120, `margin` 28) so a finger can press them. Billy starts to the right of the arrow cluster, and the first platform is shifted so that opening jump is clear.
+
 ## [0.1.2] - 2026-12-18
 
 ### Added

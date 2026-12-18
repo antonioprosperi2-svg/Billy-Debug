@@ -2,13 +2,13 @@
 
 # Billy Debug
 
-**Versione 0.1.2**. Il gioco è giocabile nel browser su PC e su telefono, e si può aprire su GitHub Pages.
+**Versione 0.1.3**. Il gioco è giocabile nel browser su PC e, in orizzontale, su telefono. Si può aprire su GitHub Pages.
 
 Billy Debug è un platform 2D. Billy è il figlio di [BeeEngine](https://www.npmjs.com/package/beeengine) e di BeeLadybug: attraversa livelli fatti di codice e sistema i bug con la chiave inglese. BeeEngine è il motore che esegue il gioco. BeeLadybug è la compagna di debug di BeeEngine, la console e l'overlay delle hitbox inclusi nel motore. Billy eredita entrambi: un personaggio che cammina nel codice, e un mondo che sembra una scheda in riparazione.
 
 Questo repository è il gioco. Non è un fork del motore.
 
-## Questa versione (0.1.2)
+## Questa versione (0.1.3)
 
 Il livello 01, Boot Sequence, è il primo stage giocabile.
 
@@ -16,7 +16,7 @@ Il livello 01, Boot Sequence, è il primo stage giocabile.
 - Cammina a sinistra e a destra, e salta.
 - Idle, corsa, salto, caduta e atterraggio partono da un unico sprite sheet. Si capovolge in orizzontale quando va a sinistra.
 - Lo stage è disegnato via codice: una scheda scura con linee di circuito verdi e ciano, nello spirito di `assets/tiles.jpeg`.
-- I controlli sono sulla pagina. Sul telefono, BeeTouchControls disegna le frecce e il pulsante azione sul gioco: sinistra e destra camminano, e il pulsante azione salta. Due dita possono tenere una direzione e saltare insieme.
+- I controlli sono sulla pagina. Sul telefono il gioco si gioca in orizzontale e riempie lo schermo. BeeTouchControls disegna frecce grandi e il pulsante azione: sinistra e destra camminano, e il pulsante azione salta. Due dita possono tenere una direzione e saltare insieme. In verticale la pagina chiede di girare il telefono.
 
 Non in questa versione: nemici, collezionabili, audio e l'animazione della chiave inglese (la quarta riga dello sheet). `assets/tiles.jpeg` è un riferimento di stile. È un JPEG senza trasparenza, non viene ritagliato e il gioco non lo disegna.
 
@@ -32,7 +32,7 @@ Prima fai clic sul gioco, così la pagina ha il focus della tastiera.
 | Frecce sinistra / destra sullo schermo | Cammina |
 | Pulsante azione sullo schermo | Salta |
 
-Sul telefono, tieni premuti insieme una direzione e il pulsante azione per saltare mentre cammini. I pulsanti sullo schermo sono `BeeTouchControls` di BeeEngine, attivati con `enableTouchControls()`. I controlli da tastiera restano gli stessi su PC.
+Sul telefono, giralo in orizzontale. Il gioco riempie lo schermo e mantiene le proporzioni 960×540. Tieni premuti insieme una direzione e il pulsante azione per saltare mentre cammini. In verticale, la pagina chiede di girare il telefono. I pulsanti sullo schermo sono `BeeTouchControls` di BeeEngine, attivati con `enableTouchControls()`. I controlli da tastiera e il layout della pagina restano gli stessi su PC.
 
 ## Installazione
 
@@ -85,7 +85,7 @@ Usa un Chrome, Edge o Firefox aggiornato. La pagina si appoggia alle import map.
 Billy-Debug/
 ├── .nojekyll                  # GitHub Pages tiene node_modules e la import map
 ├── index.html                 # pagina, import map, canvas, controlli
-├── package.json               # versione 0.1.2, dipendenza beeengine ^2.15.0
+├── package.json               # versione 0.1.3, dipendenza beeengine ^2.15.0
 ├── package-lock.json
 ├── assets/
 │   ├── billy.png              # sheet 1024×1024, 4×4 frame da 256×256
@@ -102,7 +102,7 @@ Billy-Debug/
 
 Frame di `assets/billy.png`:
 
-| Riga | Frame | Uso in 0.1.2 |
+| Riga | Frame | Uso in 0.1.3 |
 | --- | --- | --- |
 | 1 | 0–3 | Idle |
 | 2 | 4–7 | Corsa |

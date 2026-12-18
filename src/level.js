@@ -5,7 +5,9 @@ const VIEW_W = 960;
 const VIEW_H = 540;
 
 const GROUND_Y = 448;
-const SPAWN = { x: 72, y: GROUND_Y - BILLY_SIZE };
+// Clear of the touch cluster, which ends at margin + 3 * btnSize (388),
+// and clear of the first platform so the opening jump is not a ceiling.
+const SPAWN = { x: 410, y: GROUND_Y - BILLY_SIZE };
 
 // Billy's hit box is the full frame. A slab whose bottom cuts through that box
 // is a ceiling, so every platform sits above his head with room to jump, and
@@ -25,7 +27,7 @@ const LEVEL = {
     { x: 3572, y: 0, width: 28, height: GROUND_Y }
   ],
   platforms: [
-    { x: 300, y: 300, width: 230, height: 26 },
+    { x: 560, y: 300, width: 110, height: 26 },
     { x: 680, y: 190, width: 190, height: 26 },
     { x: 1320, y: 290, width: 240, height: 26 },
     { x: 2050, y: 300, width: 200, height: 26 },
@@ -34,7 +36,7 @@ const LEVEL = {
     { x: 3280, y: 170, width: 180, height: 26 }
   ],
   notes: [
-    { x: 90, y: 140, text: '// sector 01 — boot sequence' },
+    { x: 420, y: 220, text: '// sector 01 — boot sequence' },
     { x: 1280, y: 120, text: 'if (bug) fix(bug);' },
     { x: 2080, y: 110, text: 'return path.resolve();' },
     { x: 3000, y: 124, text: '// end of the first path' }

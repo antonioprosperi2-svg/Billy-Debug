@@ -3,7 +3,7 @@
 
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="description"
     content="Billy Debug is a 2D platform game. Billy crosses a level made of code and fixes bugs with his wrench.">
   <title>Billy Debug</title>
@@ -18,6 +18,12 @@
 </head>
 
 <body>
+  <div class="rotate-hint" role="status">
+    <p class="rotate-mark" aria-hidden="true">↻</p>
+    <p class="rotate-title">Turn your phone sideways</p>
+    <p>Billy Debug is played in landscape.</p>
+  </div>
+
   <header class="site-header">
     <p class="eyebrow">BeeEngine · BeeLadybug</p>
     <h1>Billy Debug</h1>
@@ -28,7 +34,7 @@
   <main>
     <div class="stage">
       <canvas id="game" width="960" height="540" tabindex="0"
-        aria-label="Billy Debug, level one. On a PC, click the game and use the keyboard. On a phone, use the arrows and the action button on the game."></canvas>
+        aria-label="Billy Debug, level one. On a PC, click the game and use the keyboard. On a phone, turn to landscape and use the arrows and the action button on the game."></canvas>
       <p id="status" role="status">Loading Billy…</p>
     </div>
 
@@ -40,17 +46,17 @@
         <li><kbd>Space</kbd> — jump</li>
         <li><kbd>↑</kbd> and <kbd>W</kbd> also jump</li>
       </ul>
-      <p>On a phone, use the buttons on the game:</p>
+      <p>On a phone, turn it to landscape. Then use the buttons on the game:</p>
       <ul>
         <li>On-screen <kbd>←</kbd> <kbd>→</kbd> — walk</li>
         <li>On-screen action button — jump</li>
       </ul>
-      <p>Hold a direction and the action button together to jump while walking.</p>
+      <p>Hold a direction and the action button together to jump while walking. In portrait, the page asks you to turn the phone sideways.</p>
     </section>
   </main>
 
   <footer class="site-footer">
-    <p>Billy Debug 0.1.2 · built with BeeEngine 2.15.0</p>
+    <p>Billy Debug 0.1.3 · built with BeeEngine 2.15.0</p>
   </footer>
 
   <script type="module" src="src/main.js"></script>
