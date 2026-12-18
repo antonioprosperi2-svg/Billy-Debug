@@ -45,6 +45,7 @@ async function boot() {
 
   const game = new BeeEngine(canvas, 960, 540);
   game.ctx.imageSmoothingEnabled = true;
+  game.enableTouchControls();
 
   try {
     const billyUrl = new URL('../assets/billy.png', import.meta.url).href;

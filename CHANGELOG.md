@@ -4,6 +4,12 @@ All notable changes to Billy Debug are documented in this file.
 
 The format is based on Keep a Changelog, and this project follows Semantic Versioning.
 
+## [0.1.2] - 2026-12-18
+
+### Added
+
+- On-screen touch controls for phones, from BeeEngine's `BeeTouchControls`. The left and right arrows walk, and the action button jumps. Two fingers can hold a direction and jump at the same time. Keyboard controls are unchanged.
+
 ## [0.1.1] - 2026-12-18
 
 First development version. The game is playable and is not published yet.

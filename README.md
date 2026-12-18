@@ -2,13 +2,13 @@
 
 # Billy Debug
 
-**Version 0.1.1** — first development version. The game is playable and is not published yet.
+**Version 0.1.2**. The game is playable in the browser on a PC and on a phone, and it can be opened on GitHub Pages.
 
 Billy Debug is a 2D platform game. Billy is the child of [BeeEngine](https://www.npmjs.com/package/beeengine) and BeeLadybug: he crosses levels made of code and fixes bugs with his wrench. BeeEngine is the engine that runs the game. BeeLadybug is BeeEngine's debug companion, the console and hitbox overlay that ships inside the engine. Billy inherits both: a character who walks through code, and a world that looks like a board under repair.
 
 This repository is the game. It is not a fork of the engine.
 
-## This version (0.1.0)
+## This version (0.1.2)
 
 Level 01, Boot Sequence, is the first playable stage.
 
@@ -16,7 +16,7 @@ Level 01, Boot Sequence, is the first playable stage.
 - He walks left and right, and he jumps.
 - Idle, run, jump, fall, and landing play from one sprite sheet. He flips horizontally when he moves left.
 - The stage is drawn in code: a dark board with green and cyan circuit lines, in the spirit of `assets/tiles.jpeg`.
-- Controls are shown on the page.
+- Controls are shown on the page. On a phone, BeeTouchControls draws arrows and an action button on the game: left and right walk, and the action button jumps. Two fingers can hold a direction and jump together.
 
 Not in this version: enemies, collectibles, sound, and the wrench animation (the fourth row of the sheet). `assets/tiles.jpeg` is a style reference. It is a JPEG without transparency, it is not cut up, and the game does not draw it.
 
@@ -29,6 +29,10 @@ Click the game first, so the page has keyboard focus.
 | Left / Right arrows, or A / D | Walk |
 | Space | Jump |
 | Up arrow, or W | Jump (BeePlayer reads these as well) |
+| On-screen left / right arrows | Walk |
+| On-screen action button | Jump |
+
+On a phone, hold a direction and the action button together to jump while walking. The on-screen buttons are BeeEngine's `BeeTouchControls`, turned on with `enableTouchControls()`. Keyboard controls stay the same on a PC.
 
 ## Install
 
@@ -71,18 +75,23 @@ Live Server must serve the project root. The import map points `beeengine` at `.
 
 Use a current Chrome, Edge, or Firefox. The page relies on import maps.
 
+### GitHub Pages
+
+`.nojekyll` is in the project root, so GitHub Pages publishes the files as they are, including `node_modules/beeengine`. Open the site's GitHub Pages address in a browser on a PC or a phone. That page is the game.
+
 ## Project structure
 
 ```text
 Billy-Debug/
+├── .nojekyll                  # GitHub Pages keeps node_modules and the import map
 ├── index.html                 # page, import map, canvas, controls
-├── package.json               # version 0.1.0, dependency beeengine ^2.15.0
+├── package.json               # version 0.1.2, dependency beeengine ^2.15.0
 ├── package-lock.json
 ├── assets/
 │   ├── billy.png              # 1024×1024 sheet, 4×4 frames of 256×256
 │   └── tiles.jpeg             # style reference, not used as a texture
 ├── src/
-│   ├── main.js                # boot, asset load, game keys
+│   ├── main.js                # boot, asset load, keyboard and touch controls
 │   ├── level.js               # level 01, backdrop, collision
 │   ├── billy.js               # sheet, clips, animator
 │   ├── circuit-platform.js    # platforms drawn as circuit boards
@@ -93,7 +102,7 @@ Billy-Debug/
 
 `assets/billy.png` frames:
 
-| Row | Frames | Use in 0.1.0 |
+| Row | Frames | Use in 0.1.2 |
 | --- | --- | --- |
 | 1 | 0–3 | Idle |
 | 2 | 4–7 | Run |
