@@ -4,7 +4,7 @@ All notable changes to Billy Debug are documented in this file.
 
 The format is based on Keep a Changelog, and this project follows Semantic Versioning.
 
-## [0.1.0] - 2026-12-18
+## [0.1.1] - 2026-12-18
 
 First development version. The game is playable and is not published yet.
 

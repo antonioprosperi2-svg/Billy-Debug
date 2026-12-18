@@ -2,7 +2,7 @@
 
 # Billy Debug
 
-**Versione 0.1.0** — prima versione di sviluppo. Il gioco è giocabile e non è ancora pubblicato.
+**Versione 0.1.1** — prima versione di sviluppo. Il gioco è giocabile e non è ancora pubblicato.
 
 Billy Debug è un platform 2D. Billy è il figlio di [BeeEngine](https://www.npmjs.com/package/beeengine) e di BeeLadybug: attraversa livelli fatti di codice e sistema i bug con la chiave inglese. BeeEngine è il motore che esegue il gioco. BeeLadybug è la compagna di debug di BeeEngine, la console e l'overlay delle hitbox inclusi nel motore. Billy eredita entrambi: un personaggio che cammina nel codice, e un mondo che sembra una scheda in riparazione.
 
