@@ -1,6 +1,6 @@
 🇬🇧 [Read in English](README.md)
 
-![Billy-Debug](006bdc8b4ec868b21ae2199325cd8d391628ea632df0319d739286adf53bc2ca-1.png)
+![Billy-Debug](https://beeenginejs.com/wp-content/uploads/2026/12/006bdc8b4ec868b21ae2199325cd8d391628ea632df0319d739286adf53bc2ca.png)
 # Billy Debug
 
 **Versione 0.1.4**. Il gioco è giocabile nel browser su PC e, in orizzontale, su telefono. Si può aprire su GitHub Pages.
