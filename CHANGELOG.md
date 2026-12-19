@@ -4,6 +4,12 @@ All notable changes to Billy Debug are documented in this file.
 
 The format is based on Keep a Changelog, and this project follows Semantic Versioning.
 
+## [0.1.6] - 2026-12-19
+
+### Added
+
+- Level 01 draws the seamless background `assets/bg-level1.png` behind the Tiled platforms. The image fills the 540px view height at 16:9 and scrolls slowly with the camera.
+
 ## [0.1.5] - 2026-12-19
 
 ### Changed

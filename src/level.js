@@ -8,13 +8,6 @@ const VIEW_H = 540;
 const BUTTON_CLEAR_X = 400;
 const WALL = 32;
 
-const NOTES = [
-  { x: 180, y: 72, text: '// sector 01 — boot sequence' },
-  { x: 760, y: 96, text: 'if (bug) fix(bug);' },
-  { x: 1280, y: 80, text: 'return path.resolve();' },
-  { x: 1680, y: 88, text: '// end of the first path' }
-];
-
 /**
  * BeeEntity clears isGrounded at the end of integrate, before the animator runs.
  * The feet are compared with the slabs so idle, run, and jump still switch.
@@ -89,44 +82,31 @@ function findSpawn(solids, worldWidth, worldHeight) {
   return { x: Math.max(WALL, ground.worldX), y: Math.max(0, y) };
 }
 
-function drawBackdrop(ctx, camera, worldWidth) {
+const PARALLAX = 0.25;
+
+function drawBackdrop(ctx, camera, background) {
   const view = camera ? camera.getViewBounds() : { x: 0, y: 0, width: VIEW_W, height: VIEW_H };
 
   ctx.fillStyle = '#07111a';
   ctx.fillRect(view.x, view.y, view.width, view.height);
 
-  const grid = 48;
-  const x0 = Math.floor(view.x / grid) * grid;
-  const y0 = Math.floor(view.y / grid) * grid;
+  if (!background || !(background.width > 0) || !(background.height > 0)) return;
 
-  ctx.strokeStyle = 'rgba(38, 110, 78, 0.28)';
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  for (let x = x0; x <= view.x + view.width; x += grid) {
-    ctx.moveTo(x + 0.5, view.y);
-    ctx.lineTo(x + 0.5, view.y + view.height);
-  }
-  for (let y = y0; y <= view.y + view.height; y += grid) {
-    ctx.moveTo(view.x, y + 0.5);
-    ctx.lineTo(view.x + view.width, y + 0.5);
-  }
-  ctx.stroke();
+  // Fill the 540px view height and keep the image's own aspect ratio.
+  const drawH = VIEW_H;
+  const drawW = drawH * (background.width / background.height);
+  if (!(drawW > 0)) return;
 
-  ctx.strokeStyle = 'rgba(57, 214, 255, 0.16)';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  for (const y of [96, 240, 400]) {
-    ctx.moveTo(view.x, y + 0.5);
-    ctx.lineTo(view.x + view.width, y + 0.5);
-  }
-  ctx.stroke();
+  const cameraX = camera && Number.isFinite(camera.x) ? camera.x : view.x;
+  let shift = (cameraX * PARALLAX) % drawW;
+  if (shift < 0) shift += drawW;
 
-  ctx.font = '14px ui-monospace, Consolas, monospace';
-  ctx.fillStyle = 'rgba(150, 230, 186, 0.33)';
-  for (let i = 0; i < NOTES.length; i++) {
-    const note = NOTES[i];
-    if (note.x > worldWidth) continue;
-    ctx.fillText(note.text, note.x, note.y);
+  // Overlap each tile by a pixel so a fractional camera position cannot open a seam.
+  let x = view.x - shift;
+  const right = view.x + view.width;
+  while (x < right) {
+    ctx.drawImage(background, x, view.y, drawW + 1, drawH);
+    x += drawW;
   }
 }
 
@@ -149,7 +129,7 @@ function drawHud(ctx) {
   ctx.restore();
 }
 
-export function createLevelOne(game, billyImage, tilemap, mapJson) {
+export function createLevelOne(game, billyImage, tilemap, mapJson, background) {
   const mapWidth = mapJson && mapJson.width ? mapJson.width * mapJson.tilewidth : VIEW_W;
   const mapHeight = mapJson && mapJson.height ? mapJson.height * mapJson.tileheight : VIEW_H;
   const worldWidth = Math.max(VIEW_W, mapWidth);
@@ -225,7 +205,7 @@ export function createLevelOne(game, billyImage, tilemap, mapJson) {
 
     drawWorld(ctx) {
       if (!ctx) return;
-      drawBackdrop(ctx, game.camera, this.worldWidth || worldWidth);
+      drawBackdrop(ctx, game.camera, background);
       if (!this.tilemap || typeof this.tilemap.render !== 'function') return;
       ctx.save();
       ctx.imageSmoothingEnabled = false;
