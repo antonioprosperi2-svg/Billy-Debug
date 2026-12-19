@@ -4,6 +4,12 @@ All notable changes to Billy Debug are documented in this file.
 
 The format is based on Keep a Changelog, and this project follows Semantic Versioning.
 
+## [0.1.5] - 2026-12-19
+
+### Changed
+
+- Level 01 is loaded from the Tiled JSON map `maps/livell1.json` with `assets/tileset.png`, using BeeEngine's `BeeTilemapLoader`. The solid tiles become invisible platforms, and Billy starts on the first ground near the left side of the map.
+
 ## [0.1.4] - 2026-12-18
 
 ### Added

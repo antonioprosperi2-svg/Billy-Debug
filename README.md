@@ -4,20 +4,20 @@
 
 # Billy Debug
 
-**Version 0.1.4**. The game is playable in the browser on a PC and, in landscape, on a phone. It can be opened on GitHub Pages.
+**Version 0.1.5**. The game is playable in the browser on a PC and, in landscape, on a phone. It can be opened on GitHub Pages.
 
 Billy Debug is a 2D platform game. Billy is the child of [BeeEngine](https://www.npmjs.com/package/beeengine) and BeeLadybug: he crosses levels made of code and fixes bugs with his wrench. BeeEngine is the engine that runs the game. BeeLadybug is BeeEngine's debug companion, the console and hitbox overlay that ships inside the engine. Billy inherits both: a character who walks through code, and a world that looks like a board under repair.
 
 This repository is the game. It is not a fork of the engine.
 
-## This version (0.1.4)
+## This version (0.1.5)
 
 Level 01, Boot Sequence, is the first playable stage.
 
 - Billy stands on the ground and on the platforms. He does not fall through them.
 - He walks left and right, and he jumps.
 - Idle, run, jump, fall, and landing play from one sprite sheet. He flips horizontally when he moves left.
-- The stage is drawn in code: a dark board with green and cyan circuit lines, in the spirit of `assets/tiles.jpeg`.
+- Level 01 is loaded from the Tiled JSON map `maps/livell1.json`. `BeeTilemapLoader` draws `assets/tileset.png` over a dark circuit backdrop. The solid tiles of the `platforms` layer are invisible platforms, so Billy can stand on them.
 - Controls are shown on the page. On a phone the game is played in landscape and fills the visible screen. The first touch enters fullscreen so the browser bars do not cover the buttons. BeeTouchControls draws large arrows and an action button: left and right walk, and the action button jumps. Two fingers can hold a direction and jump together. Portrait asks the player to turn the phone. Adding Billy Debug to the home screen opens it without the browser bars.
 
 Not in this version: enemies, collectibles, sound, and the wrench animation (the fourth row of the sheet). `assets/tiles.jpeg` is a style reference. It is a JPEG without transparency, it is not cut up, and the game does not draw it.
@@ -88,14 +88,17 @@ Billy-Debug/
 ├── .nojekyll                  # GitHub Pages keeps node_modules and the import map
 ├── index.html                 # page, import map, canvas, controls
 ├── manifest.webmanifest       # home screen: fullscreen, landscape
-├── package.json               # version 0.1.4, dependency beeengine ^2.15.0
+├── package.json               # version 0.1.5, dependency beeengine ^2.15.0
 ├── package-lock.json
 ├── assets/
 │   ├── billy.png              # 1024×1024 sheet, 4×4 frames of 256×256
-│   └── tiles.jpeg             # style reference, not used as a texture
+│   ├── tiles.jpeg             # style reference, not used as a texture
+│   └── tileset.png            # tiles drawn by Level 01
+├── maps/
+│   └── livell1.json           # Tiled map for Level 01
 ├── src/
-│   ├── main.js                # boot, asset load, keyboard and touch controls
-│   ├── level.js               # level 01, backdrop, collision
+│   ├── main.js                # boot, map load, keyboard and touch controls
+│   ├── level.js               # level 01 from the Tiled map, backdrop, collision
 │   ├── billy.js               # sheet, clips, animator
 │   ├── circuit-platform.js    # platforms drawn as circuit boards
 │   └── style.css
@@ -105,7 +108,7 @@ Billy-Debug/
 
 `assets/billy.png` frames:
 
-| Row | Frames | Use in 0.1.4 |
+| Row | Frames | Use in 0.1.5 |
 | --- | --- | --- |
 | 1 | 0–3 | Idle |
 | 2 | 4–7 | Run |

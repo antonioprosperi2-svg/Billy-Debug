@@ -1,4 +1,4 @@
-import { BeeEngine } from 'beeengine';
+import { BeeEngine, BeeTilemapLoader } from 'beeengine';
 import { createLevelOne } from './level.js';
 
 const GAME_KEYS = new Set([
@@ -121,7 +121,17 @@ async function boot() {
   try {
     const billyUrl = new URL('../assets/billy.png', import.meta.url).href;
     const image = await game.assets.loadImage('billy', billyUrl);
-    game.scenes.add('level-one', createLevelOne(game, image));
+
+    const mapUrl = new URL('../maps/livell1.json', import.meta.url).href;
+    const response = await fetch(mapUrl);
+    if (!response.ok) throw new Error('The level map could not be loaded.');
+    const mapJson = await response.json();
+    const tilemap = new BeeTilemapLoader(game);
+    await tilemap.preloadAssets(mapJson, 'assets/');
+    tilemap.load(mapJson);
+    if (!tilemap.isLoaded) throw new Error('The level map could not be read.');
+
+    game.scenes.add('level-one', createLevelOne(game, image, tilemap, mapJson));
     game.setScene('level-one');
     game.start();
     hideStatus();

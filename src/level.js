@@ -1,47 +1,19 @@
-import { CircuitPlatform } from './circuit-platform.js';
+import { BeePlatform } from 'beeengine';
 import { BILLY_SIZE, createBilly } from './billy.js';
 
 const VIEW_W = 960;
 const VIEW_H = 540;
+// The touch cluster ends at margin + 3 * btnSize (388). Keep the start to the right of it
+// when the first ground is wide enough.
+const BUTTON_CLEAR_X = 400;
+const WALL = 32;
 
-const GROUND_Y = 448;
-// Clear of the touch cluster, which ends at margin + 3 * btnSize (388),
-// and clear of the first platform so the opening jump is not a ceiling.
-const SPAWN = { x: 410, y: GROUND_Y - BILLY_SIZE };
-
-// Billy's hit box is the full frame. A slab whose bottom cuts through that box
-// is a ceiling, so every platform sits above his head with room to jump, and
-// the floors are separate islands you cross with a jump.
-const LEVEL = {
-  width: 3600,
-  height: VIEW_H,
-  groundY: GROUND_Y,
-  floors: [
-    { x: 0, y: GROUND_Y, width: 1000, height: 92 },
-    { x: 1200, y: GROUND_Y, width: 500, height: 92 },
-    { x: 1900, y: GROUND_Y, width: 600, height: 92 },
-    { x: 2700, y: GROUND_Y, width: 900, height: 92 }
-  ],
-  walls: [
-    { x: 0, y: 0, width: 28, height: GROUND_Y },
-    { x: 3572, y: 0, width: 28, height: GROUND_Y }
-  ],
-  platforms: [
-    { x: 560, y: 300, width: 110, height: 26 },
-    { x: 680, y: 190, width: 190, height: 26 },
-    { x: 1320, y: 290, width: 240, height: 26 },
-    { x: 2050, y: 300, width: 200, height: 26 },
-    { x: 2360, y: 190, width: 180, height: 26 },
-    { x: 2860, y: 280, width: 250, height: 26 },
-    { x: 3280, y: 170, width: 180, height: 26 }
-  ],
-  notes: [
-    { x: 420, y: 220, text: '// sector 01 — boot sequence' },
-    { x: 1280, y: 120, text: 'if (bug) fix(bug);' },
-    { x: 2080, y: 110, text: 'return path.resolve();' },
-    { x: 3000, y: 124, text: '// end of the first path' }
-  ]
-};
+const NOTES = [
+  { x: 180, y: 72, text: '// sector 01 — boot sequence' },
+  { x: 760, y: 96, text: 'if (bug) fix(bug);' },
+  { x: 1280, y: 80, text: 'return path.resolve();' },
+  { x: 1680, y: 88, text: '// end of the first path' }
+];
 
 /**
  * BeeEntity clears isGrounded at the end of integrate, before the animator runs.
@@ -70,15 +42,54 @@ export function isStandingOn(actor, platforms) {
   return false;
 }
 
-function addSolid(game, solids, spec) {
-  const platform = new CircuitPlatform(spec.x, spec.y, spec.width, spec.height);
+class InvisiblePlatform extends BeePlatform {
+  draw() {}
+}
+
+function addSolid(game, solids, x, y, width, height) {
+  const platform = new InvisiblePlatform(x, y, width, height);
   game.addEntity(platform);
   solids.push(platform);
   game.collisions.add('solids', platform);
   return platform;
 }
 
-function drawBackdrop(ctx, camera) {
+function overlaps(x, y, width, height, solids) {
+  const right = x + width;
+  const bottom = y + height;
+  for (let i = 0; i < solids.length; i++) {
+    const solid = solids[i];
+    if (x < solid.worldX + solid.width && right > solid.worldX && y < solid.worldY + solid.height && bottom > solid.worldY) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function findSpawn(solids, worldWidth, worldHeight) {
+  const grounds = solids
+    .filter((solid) => solid.width >= BILLY_SIZE && solid.worldY + solid.height >= worldHeight - 1)
+    .sort((a, b) => a.worldX - b.worldX);
+
+  const ground = grounds[0];
+  if (!ground) return { x: BUTTON_CLEAR_X, y: Math.max(0, worldHeight - BILLY_SIZE - 64) };
+
+  const y = ground.worldY - BILLY_SIZE;
+  const minX = ground.worldX;
+  const maxX = Math.min(ground.worldX + ground.width, worldWidth - WALL) - BILLY_SIZE;
+  let fallback = null;
+
+  for (let x = minX; x <= maxX; x += 1) {
+    if (y < 0 || overlaps(x, y, BILLY_SIZE, BILLY_SIZE, solids)) continue;
+    if (fallback === null) fallback = x;
+    if (x >= BUTTON_CLEAR_X) return { x, y };
+  }
+
+  if (fallback !== null) return { x: fallback, y };
+  return { x: Math.max(WALL, ground.worldX), y: Math.max(0, y) };
+}
+
+function drawBackdrop(ctx, camera, worldWidth) {
   const view = camera ? camera.getViewBounds() : { x: 0, y: 0, width: VIEW_W, height: VIEW_H };
 
   ctx.fillStyle = '#07111a';
@@ -112,8 +123,9 @@ function drawBackdrop(ctx, camera) {
 
   ctx.font = '14px ui-monospace, Consolas, monospace';
   ctx.fillStyle = 'rgba(150, 230, 186, 0.33)';
-  for (let i = 0; i < LEVEL.notes.length; i++) {
-    const note = LEVEL.notes[i];
+  for (let i = 0; i < NOTES.length; i++) {
+    const note = NOTES[i];
+    if (note.x > worldWidth) continue;
     ctx.fillText(note.text, note.x, note.y);
   }
 }
@@ -137,7 +149,12 @@ function drawHud(ctx) {
   ctx.restore();
 }
 
-export function createLevelOne(game, billyImage) {
+export function createLevelOne(game, billyImage, tilemap, mapJson) {
+  const mapWidth = mapJson && mapJson.width ? mapJson.width * mapJson.tilewidth : VIEW_W;
+  const mapHeight = mapJson && mapJson.height ? mapJson.height * mapJson.tileheight : VIEW_H;
+  const worldWidth = Math.max(VIEW_W, mapWidth);
+  const worldHeight = Math.max(VIEW_H, mapHeight);
+
   return {
     entities: [],
 
@@ -148,34 +165,46 @@ export function createLevelOne(game, billyImage) {
       game.collisions.createGroup('solids');
       game.collisions.solid('player', 'solids');
 
-      for (let i = 0; i < LEVEL.floors.length; i++) addSolid(game, solids, LEVEL.floors[i]);
-      for (let i = 0; i < LEVEL.walls.length; i++) addSolid(game, solids, LEVEL.walls[i]);
-      for (let i = 0; i < LEVEL.platforms.length; i++) addSolid(game, solids, LEVEL.platforms[i]);
+      const colliders = tilemap && typeof tilemap.getColliders === 'function' ? tilemap.getColliders() : [];
+      for (let i = 0; i < colliders.length; i++) {
+        const collider = colliders[i];
+        if (!collider || !(collider.width > 0) || !(collider.height > 0)) continue;
+        addSolid(game, solids, collider.x, collider.y, collider.width, collider.height);
+      }
 
+      addSolid(game, solids, 0, 0, WALL, worldHeight);
+      addSolid(game, solids, worldWidth - WALL, 0, WALL, worldHeight);
+
+      const spawn = findSpawn(solids, worldWidth, worldHeight);
       const billy = createBilly(
         billyImage,
-        SPAWN.x,
-        SPAWN.y,
+        spawn.x,
+        spawn.y,
         (actor) => isStandingOn(actor, solids)
       );
       game.addEntity(billy);
       game.collisions.add('player', billy);
 
       game.camera = game.createCamera(VIEW_W, VIEW_H);
-      game.camera.setBounds(0, 0, LEVEL.width, LEVEL.height);
+      game.camera.setBounds(0, 0, worldWidth, worldHeight);
       game.camera.follow(billy, 0.14);
       game.camera.x = 0;
       game.camera.y = 0;
       this.solids = solids;
       this.billy = billy;
+      this.spawn = spawn;
+      this.worldWidth = worldWidth;
+      this.worldHeight = worldHeight;
+      this.tilemap = tilemap;
     },
 
     lateUpdate() {
       const billy = this.billy;
-      if (!billy || billy.destroyed) return;
-      if (billy.worldY <= LEVEL.height) return;
-      billy.worldX = SPAWN.x;
-      billy.worldY = SPAWN.y;
+      const spawn = this.spawn;
+      if (!billy || billy.destroyed || !spawn) return;
+      if (billy.worldY <= this.worldHeight) return;
+      billy.worldX = spawn.x;
+      billy.worldY = spawn.y;
       billy.vx = 0;
       billy.vy = 0;
     },
@@ -196,8 +225,12 @@ export function createLevelOne(game, billyImage) {
 
     drawWorld(ctx) {
       if (!ctx) return;
-      ctx.imageSmoothingEnabled = true;
-      drawBackdrop(ctx, game.camera);
+      drawBackdrop(ctx, game.camera, this.worldWidth || worldWidth);
+      if (!this.tilemap || typeof this.tilemap.render !== 'function') return;
+      ctx.save();
+      ctx.imageSmoothingEnabled = false;
+      this.tilemap.render(ctx);
+      ctx.restore();
     },
 
     draw(ctx) {

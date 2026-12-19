@@ -1,6 +1,6 @@
 # Contributing to Billy Debug
 
-Billy Debug 0.1.4 is a development version of a 2D platform game. Thanks for taking the time to help.
+Billy Debug 0.1.5 is a development version of a 2D platform game. Thanks for taking the time to help.
 
 ## Ground rules
 
