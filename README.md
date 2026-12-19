@@ -4,17 +4,17 @@
 
 # Billy Debug
 
-**Version 0.1.6**. The game is playable in the browser on a PC and, in landscape, on a phone. It can be opened on GitHub Pages.
+**Version 0.1.7**. The game is playable in the browser on a PC and, in landscape, on a phone. It can be opened on GitHub Pages.
 
 Billy Debug is a 2D platform game. Billy is the child of [BeeEngine](https://www.npmjs.com/package/beeengine) and BeeLadybug: he crosses levels made of code and fixes bugs with his wrench. BeeEngine is the engine that runs the game. BeeLadybug is BeeEngine's debug companion, the console and hitbox overlay that ships inside the engine. Billy inherits both: a character who walks through code, and a world that looks like a board under repair.
 
 This repository is the game. It is not a fork of the engine.
 
-## This version (0.1.6)
+## This version (0.1.7)
 
 Level 01, Boot Sequence, is the first playable stage.
 
-- Billy stands on the ground and on the platforms. He does not fall through them.
+- Billy stands on the ground and on the platforms. He does not fall through them. His collision box matches his visible body and boots, so he starts falling as soon as his feet leave an edge.
 - He walks left and right, and he jumps.
 - Idle, run, jump, fall, and landing play from one sprite sheet. He flips horizontally when he moves left.
 - Level 01 is loaded from the Tiled JSON map `maps/livell1.json`. `BeeTilemapLoader` draws `assets/tileset.png` over the background `assets/bg-level1.png`. That image fills the view height and scrolls slowly behind the platforms. The solid tiles of the `platforms` layer are invisible platforms, so Billy can stand on them.
@@ -88,7 +88,7 @@ Billy-Debug/
 ├── .nojekyll                  # GitHub Pages keeps node_modules and the import map
 ├── index.html                 # page, import map, canvas, controls
 ├── manifest.webmanifest       # home screen: fullscreen, landscape
-├── package.json               # version 0.1.6, dependency beeengine ^2.15.0
+├── package.json               # version 0.1.7, dependency beeengine ^2.15.0
 ├── package-lock.json
 ├── assets/
 │   ├── billy.png              # 1024×1024 sheet, 4×4 frames of 256×256
@@ -109,7 +109,7 @@ Billy-Debug/
 
 `assets/billy.png` frames:
 
-| Row | Frames | Use in 0.1.6 |
+| Row | Frames | Use in 0.1.7 |
 | --- | --- | --- |
 | 1 | 0–3 | Idle |
 | 2 | 4–7 | Run |

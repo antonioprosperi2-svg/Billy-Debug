@@ -1,8 +1,13 @@
 import { BeeAnimatedSprite, BeeAnimator, BeePlayer, BeeSpriteSheet, BEE_DRAW } from 'beeengine';
 
 export const BILLY_SIZE = 104;
+// The sheet has transparent padding. The hitbox follows the visible body and boots.
+export const BILLY_HIT_W = 44;
+export const BILLY_HIT_H = 96;
 
 const FRAME = 256;
+// Idle boots end near y=248 of 256. Shift the sprite so those boots sit on the hitbox bottom.
+const BOOT_PAD = ((FRAME - 248) / FRAME) * BILLY_SIZE;
 
 /**
  * Row 3 of the sheet is jump, fall, and landing.
@@ -25,7 +30,7 @@ export function createBilly(image, x, y, isOnGround) {
     }
   });
 
-  const billy = new BeePlayer(x, y, BILLY_SIZE, BILLY_SIZE);
+  const billy = new BeePlayer(x, y, BILLY_HIT_W, BILLY_HIT_H);
   billy.speed = 280;
   billy.baseJumpForce = -470;
   billy.jumpForce = billy.baseJumpForce;
@@ -33,6 +38,14 @@ export function createBilly(image, x, y, isOnGround) {
   billy.maxFallSpeed = 640;
   billy.drawLayer = BEE_DRAW.YSORT;
   billy.sprite = sprite;
+  billy.draw = function drawBilly(ctx) {
+    if (!ctx || !this.sprite) return;
+    if (this.vx < 0) this.sprite.flipX = true;
+    if (this.vx > 0) this.sprite.flipX = false;
+    const drawX = this.worldX + (this.width - BILLY_SIZE) / 2;
+    const drawY = this.worldY + this.height - BILLY_SIZE + BOOT_PAD;
+    this.sprite.draw(ctx, drawX, drawY, { width: BILLY_SIZE, height: BILLY_SIZE });
+  };
 
   const moving = (actor) => Math.abs(actor.vx) > 1;
   const animator = new BeeAnimator(sprite);

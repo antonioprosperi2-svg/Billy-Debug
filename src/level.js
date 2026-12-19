@@ -1,11 +1,11 @@
 import { BeePlatform } from 'beeengine';
-import { BILLY_SIZE, createBilly } from './billy.js';
+import { BILLY_HIT_H, BILLY_HIT_W, createBilly } from './billy.js';
 
 const VIEW_W = 960;
 const VIEW_H = 540;
-// The touch cluster ends at margin + 3 * btnSize (388). Keep the start to the right of it
-// when the first ground is wide enough.
-const BUTTON_CLEAR_X = 400;
+// The touch cluster ends at margin + 3 * btnSize (388). The sprite is wider than the hitbox,
+// so the start keeps the drawn body to the right of the buttons.
+const BUTTON_CLEAR_X = 420;
 const WALL = 32;
 
 /**
@@ -61,19 +61,19 @@ function overlaps(x, y, width, height, solids) {
 
 function findSpawn(solids, worldWidth, worldHeight) {
   const grounds = solids
-    .filter((solid) => solid.width >= BILLY_SIZE && solid.worldY + solid.height >= worldHeight - 1)
+    .filter((solid) => solid.width >= BILLY_HIT_W && solid.worldY + solid.height >= worldHeight - 1)
     .sort((a, b) => a.worldX - b.worldX);
 
   const ground = grounds[0];
-  if (!ground) return { x: BUTTON_CLEAR_X, y: Math.max(0, worldHeight - BILLY_SIZE - 64) };
+  if (!ground) return { x: BUTTON_CLEAR_X, y: Math.max(0, worldHeight - BILLY_HIT_H - 64) };
 
-  const y = ground.worldY - BILLY_SIZE;
+  const y = ground.worldY - BILLY_HIT_H;
   const minX = ground.worldX;
-  const maxX = Math.min(ground.worldX + ground.width, worldWidth - WALL) - BILLY_SIZE;
+  const maxX = Math.min(ground.worldX + ground.width, worldWidth - WALL) - BILLY_HIT_W;
   let fallback = null;
 
   for (let x = minX; x <= maxX; x += 1) {
-    if (y < 0 || overlaps(x, y, BILLY_SIZE, BILLY_SIZE, solids)) continue;
+    if (y < 0 || overlaps(x, y, BILLY_HIT_W, BILLY_HIT_H, solids)) continue;
     if (fallback === null) fallback = x;
     if (x >= BUTTON_CLEAR_X) return { x, y };
   }

@@ -4,6 +4,12 @@ All notable changes to Billy Debug are documented in this file.
 
 The format is based on Keep a Changelog, and this project follows Semantic Versioning.
 
+## [0.1.7] - 2026-12-19
+
+### Changed
+
+- Billy's collision box now matches his visible body and boots, instead of the full sprite square. He stands flush on platforms and starts falling as soon as his feet leave an edge.
+
 ## [0.1.6] - 2026-12-19
 
 ### Added
