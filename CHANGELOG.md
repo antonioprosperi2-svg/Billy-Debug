@@ -4,6 +4,12 @@ All notable changes to Billy Debug are documented in this file.
 
 The format is based on Keep a Changelog, and this project follows Semantic Versioning.
 
+## [0.1.10] - 2026-12-20
+
+### Added
+
+- The browser tab and the home-screen shortcut use the Billy Debug icon `assets/favicon.png`.
+
 ## [0.1.9] - 2026-12-20
 
 ### Changed

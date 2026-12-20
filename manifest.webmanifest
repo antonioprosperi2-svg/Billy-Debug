@@ -9,8 +9,8 @@
   "theme_color": "#05080c",
   "icons": [
     {
-      "src": "assets/billy.png",
-      "sizes": "1024x1024",
+      "src": "assets/favicon.png",
+      "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     }

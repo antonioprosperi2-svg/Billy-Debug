@@ -26,7 +26,7 @@ The maintainer, Antonio Prosperi, may remove comments, commits, or contributions
 
 ## Reporting
 
-If something in the project spaces makes you unsafe or unwelcome, email antonioprosperi2@gmail.com. Describe what happened, where, and whether you want the report kept private. You will get a reply, and the report will not be brushed off because the project is still at version 0.1.9.
+If something in the project spaces makes you unsafe or unwelcome, email antonioprosperi2@gmail.com. Describe what happened, where, and whether you want the report kept private. You will get a reply, and the report will not be brushed off because the project is still at version 0.1.10.
 
 ## Scope
 
