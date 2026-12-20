@@ -1,5 +1,5 @@
 import { BeePlatform } from 'beeengine';
-import { BILLY_HIT_H, BILLY_HIT_W, createBilly } from './billy.js';
+import { BILLY_HIT_H, BILLY_HIT_W, BILLY_SIZE, createBilly } from './billy.js';
 
 const VIEW_W = 960;
 const VIEW_H = 540;
@@ -12,13 +12,15 @@ const WALL = 32;
  * BeeEntity clears isGrounded at the end of integrate, before the animator runs.
  * The feet are compared with the slabs so idle, run, and jump still switch.
  */
-export function isStandingOn(actor, platforms) {
-  if (!actor || actor.vy < 0) return false;
+function supportingPlatform(actor, platforms) {
+  if (!actor || actor.vy < 0) return null;
 
   const feet = actor.worldY + actor.height;
   const left = actor.worldX;
   const right = left + actor.width;
   const pad = 10;
+  let best = null;
+  let bestGap = Infinity;
 
   for (let i = 0; i < platforms.length; i++) {
     const platform = platforms[i];
@@ -29,10 +31,30 @@ export function isStandingOn(actor, platforms) {
 
     const pLeft = platform.worldX;
     const pRight = pLeft + platform.width;
-    if (right > pLeft + 6 && left < pRight - 6) return true;
+    // The hitbox is the boots. Any overlap still counts as standing; once the
+    // boots leave the platform, he falls.
+    if (right <= pLeft || left >= pRight) continue;
+
+    const gap = Math.abs(feet - top);
+    if (gap < bestGap) {
+      best = platform;
+      bestGap = gap;
+    }
   }
 
-  return false;
+  return best;
+}
+
+export function isStandingOn(actor, platforms) {
+  return supportingPlatform(actor, platforms) !== null;
+}
+
+function settleOnGround(actor, platforms) {
+  if (!actor || actor.destroyed || actor.vy < 0) return;
+  const platform = supportingPlatform(actor, platforms);
+  if (!platform) return;
+  actor.worldY = platform.worldY - actor.height;
+  actor.vy = 0;
 }
 
 class InvisiblePlatform extends BeePlatform {
@@ -68,8 +90,10 @@ function findSpawn(solids, worldWidth, worldHeight) {
   if (!ground) return { x: BUTTON_CLEAR_X, y: Math.max(0, worldHeight - BILLY_HIT_H - 64) };
 
   const y = ground.worldY - BILLY_HIT_H;
-  const minX = ground.worldX;
-  const maxX = Math.min(ground.worldX + ground.width, worldWidth - WALL) - BILLY_HIT_W;
+  // The sprite is wider than the hitbox. Keep the drawn body inside the map.
+  const spriteInset = Math.ceil((BILLY_SIZE - BILLY_HIT_W) / 2);
+  const minX = ground.worldX + spriteInset;
+  const maxX = Math.min(ground.worldX + ground.width, worldWidth) - BILLY_HIT_W;
   let fallback = null;
 
   for (let x = minX; x <= maxX; x += 1) {
@@ -79,7 +103,7 @@ function findSpawn(solids, worldWidth, worldHeight) {
   }
 
   if (fallback !== null) return { x: fallback, y };
-  return { x: Math.max(WALL, ground.worldX), y: Math.max(0, y) };
+  return { x: Math.max(0, ground.worldX), y: Math.max(0, y) };
 }
 
 const PARALLAX = 0.25;
@@ -152,8 +176,8 @@ export function createLevelOne(game, billyImage, tilemap, mapJson, background) {
         addSolid(game, solids, collider.x, collider.y, collider.width, collider.height);
       }
 
-      addSolid(game, solids, 0, 0, WALL, worldHeight);
-      addSolid(game, solids, worldWidth - WALL, 0, WALL, worldHeight);
+      addSolid(game, solids, -WALL, 0, WALL, worldHeight);
+      addSolid(game, solids, worldWidth, 0, WALL, worldHeight);
 
       const spawn = findSpawn(solids, worldWidth, worldHeight);
       const billy = createBilly(
@@ -182,6 +206,15 @@ export function createLevelOne(game, billyImage, tilemap, mapJson, background) {
       const billy = this.billy;
       const spawn = this.spawn;
       if (!billy || billy.destroyed || !spawn) return;
+      if (billy.worldY < 0) {
+        billy.worldY = 0;
+        if (billy.vy < 0) billy.vy = 0;
+      }
+      // Movement runs after the first collision pass, so a second pass stops
+      // him on the wall or platform he reached during this frame.
+      game.collisions.run();
+      settleOnGround(billy, this.solids || []);
+      if (isStandingOn(billy, this.solids || [])) billy.isGrounded = true;
       if (billy.worldY <= this.worldHeight) return;
       billy.worldX = spawn.x;
       billy.worldY = spawn.y;
@@ -190,17 +223,16 @@ export function createLevelOne(game, billyImage, tilemap, mapJson, background) {
     },
 
     update() {
-      // A resolved landing sits flush with the slab, and a flush AABB does not overlap,
-      // so the next test would miss the ground. Sink one pixel first; run() lifts him back
-      // and marks him grounded before the jump is read.
+      // A flush landing does not overlap the slab, so the engine can miss the ground.
+      // Snap him back to the platform top and mark him grounded before the jump is read.
       const solids = this.solids || [];
       const movers = game.collisions.groups.get('player') || [];
+      game.collisions.run();
       for (let i = 0; i < movers.length; i++) {
         const actor = movers[i];
-        if (!actor || actor.destroyed || actor.vy < 0) continue;
-        if (isStandingOn(actor, solids)) actor.worldY += 1;
+        settleOnGround(actor, solids);
+        if (isStandingOn(actor, solids)) actor.isGrounded = true;
       }
-      game.collisions.run();
     },
 
     drawWorld(ctx) {

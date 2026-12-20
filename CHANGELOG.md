@@ -4,6 +4,12 @@ All notable changes to Billy Debug are documented in this file.
 
 The format is based on Keep a Changelog, and this project follows Semantic Versioning.
 
+## [0.1.9] - 2026-12-20
+
+### Changed
+
+- Issue #11: Billy walks faster, jumps with a snappier rise, and falls with heavier gravity. His hitbox follows his boots, he stands steady on platforms, and he cannot leave the top of the level. He still jumps only while grounded. The boundary walls sit outside the map, and walking off the tall left platform drops him onto the floor below.
+
 ## [0.1.8] - 2026-12-20
 
 ### Changed

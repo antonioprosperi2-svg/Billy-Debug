@@ -2,8 +2,14 @@ import { BeeAnimatedSprite, BeeAnimator, BeePlayer, BeeSpriteSheet, BEE_DRAW } f
 
 export const BILLY_SIZE = 104;
 // The sheet has transparent padding. The hitbox follows the visible body and boots.
-export const BILLY_HIT_W = 44;
+export const BILLY_HIT_W = 34;
 export const BILLY_HIT_H = 96;
+
+export const BILLY_SPEED = 350;
+export const BILLY_JUMP_FORCE = -760;
+export const BILLY_RISE_GRAVITY = 1350;
+export const BILLY_FALL_GRAVITY = 2100;
+export const BILLY_MAX_FALL_SPEED = 900;
 
 const FRAME = 256;
 // Idle boots end near y=248 of 256. Shift the sprite so those boots sit on the hitbox bottom.
@@ -31,11 +37,22 @@ export function createBilly(image, x, y, isOnGround) {
   });
 
   const billy = new BeePlayer(x, y, BILLY_HIT_W, BILLY_HIT_H);
-  billy.speed = 280;
-  billy.baseJumpForce = -470;
+  billy.speed = BILLY_SPEED;
+  billy.baseJumpForce = BILLY_JUMP_FORCE;
   billy.jumpForce = billy.baseJumpForce;
-  billy.landingTolerance = 22;
-  billy.maxFallSpeed = 640;
+  billy.gravity = BILLY_RISE_GRAVITY;
+  billy.landingTolerance = 36;
+  billy.maxFallSpeed = BILLY_MAX_FALL_SPEED;
+  billy.update = function updateBilly(dt, input, engine) {
+    // Gravity changes only in the air. A grounded Billy keeps the engine jump
+    // check, and BeePlayer still allows that jump only while he is grounded.
+    if (!this.isGrounded) {
+      this.gravity = this.vy < 0 ? BILLY_RISE_GRAVITY : BILLY_FALL_GRAVITY;
+    } else if (this.vy >= 0) {
+      this.vy = 0;
+    }
+    BeePlayer.prototype.update.call(this, dt, input, engine);
+  };
   billy.drawLayer = BEE_DRAW.YSORT;
   billy.sprite = sprite;
   billy.draw = function drawBilly(ctx) {
