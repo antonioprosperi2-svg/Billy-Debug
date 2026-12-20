@@ -122,15 +122,27 @@ function drawBackdrop(ctx, camera, background) {
   if (!(drawW > 0)) return;
 
   const cameraX = camera && Number.isFinite(camera.x) ? camera.x : view.x;
-  let shift = (cameraX * PARALLAX) % drawW;
-  if (shift < 0) shift += drawW;
+  const scroll = cameraX * PARALLAX;
+  // The tile index follows the parallax scroll, so a tile keeps the same mirror
+  // while the camera moves. Alternate tiles are flipped, and matching edges meet.
+  let tileIndex = Math.floor(scroll / drawW);
+  let shift = scroll - tileIndex * drawW;
 
   // Overlap each tile by a pixel so a fractional camera position cannot open a seam.
   let x = view.x - shift;
   const right = view.x + view.width;
   while (x < right) {
-    ctx.drawImage(background, x, view.y, drawW + 1, drawH);
+    if (Math.abs(tileIndex) % 2 === 1) {
+      ctx.save();
+      ctx.translate(x + drawW, view.y);
+      ctx.scale(-1, 1);
+      ctx.drawImage(background, 0, 0, drawW + 1, drawH);
+      ctx.restore();
+    } else {
+      ctx.drawImage(background, x, view.y, drawW + 1, drawH);
+    }
     x += drawW;
+    tileIndex += 1;
   }
 }
 

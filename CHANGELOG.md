@@ -4,6 +4,12 @@ All notable changes to Billy Debug are documented in this file.
 
 The format is based on Keep a Changelog, and this project follows Semantic Versioning.
 
+## [0.1.11] - 2026-12-20
+
+### Fixed
+
+- Issue #8: Level 01 mirrors every alternate parallax background tile, so the left and right edges of `assets/bg-level1.png` meet without a vertical seam.
+
 ## [0.1.10] - 2026-12-20
 
 ### Added
