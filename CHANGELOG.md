@@ -4,6 +4,12 @@ All notable changes to Billy Debug are documented in this file.
 
 The format is based on Keep a Changelog, and this project follows Semantic Versioning.
 
+## [0.1.8] - 2026-12-20
+
+### Changed
+
+- Issue #10: the phone controls are a compact layout. `◄` and `►` sit on the bottom-left and walk, and `↑` sits on the bottom-right and jumps. The unused up and down buttons are gone. Two fingers can still walk and jump together.
+
 ## [0.1.7] - 2026-12-19
 
 ### Changed

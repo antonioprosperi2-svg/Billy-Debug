@@ -3,9 +3,9 @@ import { BILLY_HIT_H, BILLY_HIT_W, createBilly } from './billy.js';
 
 const VIEW_W = 960;
 const VIEW_H = 540;
-// The touch cluster ends at margin + 3 * btnSize (388). The sprite is wider than the hitbox,
+// The left/right cluster ends around x = 206. The sprite is wider than the hitbox,
 // so the start keeps the drawn body to the right of the buttons.
-const BUTTON_CLEAR_X = 420;
+const BUTTON_CLEAR_X = 240;
 const WALL = 32;
 
 /**

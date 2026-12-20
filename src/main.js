@@ -1,5 +1,6 @@
 import { BeeEngine, BeeTilemapLoader } from 'beeengine';
 import { createLevelOne } from './level.js';
+import { layoutTouchControls } from './touch-controls.js';
 
 const GAME_KEYS = new Set([
   'ArrowLeft',
@@ -111,12 +112,7 @@ async function boot() {
 
   const game = new BeeEngine(canvas, 960, 540);
   game.ctx.imageSmoothingEnabled = true;
-  // 120 canvas pixels is about 70 CSS pixels on a landscape phone: a full fingertip.
-  // With margin 28 the arrow cluster ends at x = 388. Billy starts to the right of that.
-  const touch = game.enableTouchControls();
-  touch.btnSize = 120;
-  touch.margin = 28;
-  touch.updatePositions();
+  layoutTouchControls(game.enableTouchControls());
 
   try {
     const billyUrl = new URL('../assets/billy.png', import.meta.url).href;
