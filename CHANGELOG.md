@@ -4,11 +4,17 @@ All notable changes to Billy Debug are documented in this file.
 
 The format is based on Keep a Changelog, and this project follows Semantic Versioning.
 
+## [0.1.14] - 2026-12-21
+
+### Changed
+
+- Issue #15: falling into the pit restarts level 01. Billy goes back to the start, every collected reward comes back, and the reward counter returns to 0.
+
 ## [0.1.13] - 2026-12-21
 
 ### Fixed
 
-- Issue #N: Billy's helmet and head are no longer clipped at the left and right edges of Level 01. The side walls now leave room for the full sprite width.
+- Issue #14: Billy's helmet and head are no longer clipped at the left and right edges of Level 01. The side walls now leave room for the full sprite width.
 
 ## [0.1.12] - 2026-12-21
 

@@ -130,6 +130,16 @@ function readRewards(mapJson) {
   return rewards;
 }
 
+function resetRewards(scene) {
+  const rewards = scene.rewards || [];
+  for (let i = 0; i < rewards.length; i++) {
+    const reward = rewards[i];
+    if (!reward) continue;
+    reward.collected = false;
+  }
+  scene.collected = 0;
+}
+
 function rewardOverlapsBilly(billy, reward) {
   const half = REWARD_SIZE / 2;
   const left = reward.x - half;
@@ -306,6 +316,7 @@ export function createLevelOne(game, billyImage, tilemap, mapJson, background, r
       billy.worldY = spawn.y;
       billy.vx = 0;
       billy.vy = 0;
+      resetRewards(this);
     },
 
     update() {
