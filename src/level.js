@@ -7,6 +7,7 @@ const VIEW_H = 540;
 // so the start keeps the drawn body to the right of the buttons.
 const BUTTON_CLEAR_X = 240;
 const WALL = 32;
+const SPRITE_SIDE_INSET = Math.ceil((BILLY_SIZE - BILLY_HIT_W) / 2);
 const REWARD_SIZE = 40;
 const REWARD_BOB = 4;
 const REWARD_BOB_SPEED = 2.4;
@@ -239,8 +240,8 @@ export function createLevelOne(game, billyImage, tilemap, mapJson, background, r
         addSolid(game, solids, collider.x, collider.y, collider.width, collider.height);
       }
 
-      addSolid(game, solids, -WALL, 0, WALL, worldHeight);
-      addSolid(game, solids, worldWidth, 0, WALL, worldHeight);
+      addSolid(game, solids, SPRITE_SIDE_INSET - WALL, 0, WALL, worldHeight);
+      addSolid(game, solids, worldWidth - SPRITE_SIDE_INSET, 0, WALL, worldHeight);
 
       const spawn = findSpawn(solids, worldWidth, worldHeight);
       const billy = createBilly(

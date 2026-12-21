@@ -4,6 +4,12 @@ All notable changes to Billy Debug are documented in this file.
 
 The format is based on Keep a Changelog, and this project follows Semantic Versioning.
 
+## [0.1.13] - 2026-12-21
+
+### Fixed
+
+- Issue #N: Billy's helmet and head are no longer clipped at the left and right edges of Level 01. The side walls now leave room for the full sprite width.
+
 ## [0.1.12] - 2026-12-21
 
 ### Added
