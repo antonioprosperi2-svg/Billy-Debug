@@ -3,13 +3,13 @@
 ![Billy-Debug](https://beeenginejs.com/wp-content/uploads/2026/12/006bdc8b4ec868b21ae2199325cd8d391628ea632df0319d739286adf53bc2ca.png)
 # Billy Debug
 
-**Versione 0.1.11**. Il gioco è giocabile nel browser su PC e, in orizzontale, su telefono. Si può aprire su GitHub Pages.
+**Versione 0.1.12**. Il gioco è giocabile nel browser su PC e, in orizzontale, su telefono. Si può aprire su GitHub Pages.
 
 Billy Debug è un platform 2D. Billy è il figlio di [BeeEngine](https://www.npmjs.com/package/beeengine) e di BeeLadybug: attraversa livelli fatti di codice e sistema i bug con la chiave inglese. BeeEngine è il motore che esegue il gioco. BeeLadybug è la compagna di debug di BeeEngine, la console e l'overlay delle hitbox inclusi nel motore. Billy eredita entrambi: un personaggio che cammina nel codice, e un mondo che sembra una scheda in riparazione.
 
 Questo repository è il gioco. Non è un fork del motore.
 
-## Questa versione (0.1.11)
+## Questa versione (0.1.12)
 
 Il livello 01, Boot Sequence, è il primo stage giocabile.
 
@@ -18,9 +18,10 @@ Il livello 01, Boot Sequence, è il primo stage giocabile.
 - Idle, corsa, salto, caduta e atterraggio partono da un unico sprite sheet. Si capovolge in orizzontale quando va a sinistra.
 - Il livello 01 si carica dalla mappa Tiled JSON `maps/livell1.json`. `BeeTilemapLoader` disegna `assets/tileset.png` sopra lo sfondo `assets/bg-level1.png`. L'immagine riempie l'altezza della vista e scorre piano dietro le piattaforme. Una copia sì e una no è specchiata, così i bordi si incontrano senza una cucitura verticale. I tile solidi del layer `platforms` diventano piattaforme invisibili, così Billy può starci sopra.
 - La scheda del browser e la scorciatoia della schermata Home usano l'icona di Billy Debug `assets/favicon.png`.
+- Il livello 01 ha premi collezionabili da `assets/reward-bit.png`, messi sui punti `rewards` di `maps/livell1.json`. Fluttuano piano e spariscono quando Billy li tocca, senza bloccarlo. Un contatore in alto a destra mostra quanti ne ha raccolti.
 - I controlli sono sulla pagina. Sul telefono il gioco si gioca in orizzontale e riempie lo schermo visibile. Il primo tocco entra a schermo intero, così le barre del browser non coprono i pulsanti. BeeTouchControls disegna pulsanti compatti: ◄ e ► in basso a sinistra camminano, e ↑ in basso a destra salta. Due dita possono tenere una direzione e saltare insieme. In verticale la pagina chiede di girare il telefono. Aggiungere Billy Debug alla schermata Home lo apre senza le barre del browser.
 
-Non in questa versione: nemici, collezionabili, audio e l'animazione della chiave inglese (la quarta riga dello sheet). `assets/tiles.jpeg` è un riferimento di stile. È un JPEG senza trasparenza, non viene ritagliato e il gioco non lo disegna.
+Non in questa versione: nemici, audio e l'animazione della chiave inglese (la quarta riga dello sheet). `assets/tiles.jpeg` è un riferimento di stile. È un JPEG senza trasparenza, non viene ritagliato e il gioco non lo disegna.
 
 ## Controlli
 
@@ -88,11 +89,12 @@ Billy-Debug/
 ├── .nojekyll                  # GitHub Pages tiene node_modules e la import map
 ├── index.html                 # pagina, import map, canvas, controlli
 ├── manifest.webmanifest       # schermata Home: schermo intero, orizzontale
-├── package.json               # versione 0.1.11, dipendenza beeengine ^2.15.0
+├── package.json               # versione 0.1.12, dipendenza beeengine ^2.15.0
 ├── package-lock.json
 ├── assets/
 │   ├── billy.png              # sheet 1024×1024, 4×4 frame da 256×256
 │   ├── favicon.png            # icona 512×512 per la scheda e la schermata Home
+│   ├── reward-bit.png         # premio collezionabile 128×128
 │   ├── tiles.jpeg             # riferimento di stile, non usato come texture
 │   ├── tileset.png            # tile disegnati dal livello 01
 │   └── bg-level1.png          # sfondo parallasse del livello 01
@@ -111,7 +113,7 @@ Billy-Debug/
 
 Frame di `assets/billy.png`:
 
-| Riga | Frame | Uso in 0.1.11 |
+| Riga | Frame | Uso in 0.1.12 |
 | --- | --- | --- |
 | 1 | 0–3 | Idle |
 | 2 | 4–7 | Corsa |

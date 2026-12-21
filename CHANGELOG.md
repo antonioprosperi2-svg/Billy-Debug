@@ -4,6 +4,12 @@ All notable changes to Billy Debug are documented in this file.
 
 The format is based on Keep a Changelog, and this project follows Semantic Versioning.
 
+## [0.1.12] - 2026-12-21
+
+### Added
+
+- Issue #2: Level 01 has collectible rewards (`assets/reward-bit.png`) placed from the "rewards" object layer of `maps/livell1.json`. They float gently, disappear as soon as Billy touches them without blocking him, and a counter in the top-right corner shows how many he has collected, away from the touch buttons.
+
 ## [0.1.11] - 2026-12-20
 
 ### Fixed

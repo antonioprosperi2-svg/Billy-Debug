@@ -7,6 +7,9 @@ const VIEW_H = 540;
 // so the start keeps the drawn body to the right of the buttons.
 const BUTTON_CLEAR_X = 240;
 const WALL = 32;
+const REWARD_SIZE = 40;
+const REWARD_BOB = 4;
+const REWARD_BOB_SPEED = 2.4;
 
 /**
  * BeeEntity clears isGrounded at the end of integrate, before the animator runs.
@@ -106,6 +109,36 @@ function findSpawn(solids, worldWidth, worldHeight) {
   return { x: Math.max(0, ground.worldX), y: Math.max(0, y) };
 }
 
+function readRewards(mapJson) {
+  const layers = mapJson && Array.isArray(mapJson.layers) ? mapJson.layers : [];
+  const layer = layers.find((entry) => entry && entry.type === 'objectgroup' && entry.name === 'rewards');
+  if (!layer || !Array.isArray(layer.objects)) return [];
+
+  const rewards = [];
+  for (let i = 0; i < layer.objects.length; i++) {
+    const point = layer.objects[i];
+    if (!point || point.point !== true) continue;
+    if (!Number.isFinite(point.x) || !Number.isFinite(point.y)) continue;
+    rewards.push({
+      x: point.x,
+      y: point.y,
+      phase: rewards.length * 0.9,
+      collected: false
+    });
+  }
+  return rewards;
+}
+
+function rewardOverlapsBilly(billy, reward) {
+  const half = REWARD_SIZE / 2;
+  const left = reward.x - half;
+  const top = reward.y - half;
+  return billy.worldX < left + REWARD_SIZE
+    && billy.worldX + billy.width > left
+    && billy.worldY < top + REWARD_SIZE
+    && billy.worldY + billy.height > top;
+}
+
 const PARALLAX = 0.25;
 
 function drawBackdrop(ctx, camera, background) {
@@ -146,7 +179,7 @@ function drawBackdrop(ctx, camera, background) {
   }
 }
 
-function drawHud(ctx) {
+function drawHud(ctx, collected, total, rewardImage) {
   ctx.save();
   ctx.font = '600 15px ui-monospace, Consolas, monospace';
   ctx.fillStyle = '#e7fff2';
@@ -162,10 +195,28 @@ function drawHud(ctx) {
   gradient.addColorStop(1, 'rgba(0, 0, 0, 0.4)');
   ctx.fillStyle = gradient;
   ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+
+  if (total > 0) {
+    const label = `${collected} / ${total}`;
+    const icon = 18;
+    const right = VIEW_W - 20;
+    ctx.font = '600 15px ui-monospace, Consolas, monospace';
+    ctx.fillStyle = '#e7fff2';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillText(label, right, 28);
+    const textWidth = ctx.measureText(label).width;
+    if (rewardImage && rewardImage.width > 0 && rewardImage.height > 0) {
+      ctx.imageSmoothingEnabled = true;
+      ctx.drawImage(rewardImage, right - textWidth - 8 - icon, 28 - 14, icon, icon);
+    }
+    ctx.textAlign = 'left';
+  }
+
   ctx.restore();
 }
 
-export function createLevelOne(game, billyImage, tilemap, mapJson, background) {
+export function createLevelOne(game, billyImage, tilemap, mapJson, background, rewardImage) {
   const mapWidth = mapJson && mapJson.width ? mapJson.width * mapJson.tilewidth : VIEW_W;
   const mapHeight = mapJson && mapJson.height ? mapJson.height * mapJson.tileheight : VIEW_H;
   const worldWidth = Math.max(VIEW_W, mapWidth);
@@ -212,9 +263,13 @@ export function createLevelOne(game, billyImage, tilemap, mapJson, background) {
       this.worldWidth = worldWidth;
       this.worldHeight = worldHeight;
       this.tilemap = tilemap;
+      this.rewards = readRewards(mapJson);
+      this.collected = 0;
+      this.rewardTime = 0;
+      this.rewardClock = 0;
     },
 
-    lateUpdate() {
+    lateUpdate(dt) {
       const billy = this.billy;
       const spawn = this.spawn;
       if (!billy || billy.destroyed || !spawn) return;
@@ -227,6 +282,24 @@ export function createLevelOne(game, billyImage, tilemap, mapJson, background) {
       game.collisions.run();
       settleOnGround(billy, this.solids || []);
       if (isStandingOn(billy, this.solids || [])) billy.isGrounded = true;
+
+      let step = dt;
+      if (!Number.isFinite(step)) {
+        const now = performance.now();
+        step = this.rewardClock ? (now - this.rewardClock) / 1000 : 0;
+        this.rewardClock = now;
+      }
+      if (step > 0) this.rewardTime += step;
+
+      const rewards = this.rewards || [];
+      for (let i = 0; i < rewards.length; i++) {
+        const reward = rewards[i];
+        if (!reward || reward.collected) continue;
+        if (!rewardOverlapsBilly(billy, reward)) continue;
+        reward.collected = true;
+        this.collected += 1;
+      }
+
       if (billy.worldY <= this.worldHeight) return;
       billy.worldX = spawn.x;
       billy.worldY = spawn.y;
@@ -250,16 +323,36 @@ export function createLevelOne(game, billyImage, tilemap, mapJson, background) {
     drawWorld(ctx) {
       if (!ctx) return;
       drawBackdrop(ctx, game.camera, background);
-      if (!this.tilemap || typeof this.tilemap.render !== 'function') return;
+      if (this.tilemap && typeof this.tilemap.render === 'function') {
+        ctx.save();
+        ctx.imageSmoothingEnabled = false;
+        this.tilemap.render(ctx);
+        ctx.restore();
+      }
+
+      if (!rewardImage || !(rewardImage.width > 0) || !(rewardImage.height > 0)) return;
+      const rewards = this.rewards || [];
       ctx.save();
-      ctx.imageSmoothingEnabled = false;
-      this.tilemap.render(ctx);
+      ctx.imageSmoothingEnabled = true;
+      for (let i = 0; i < rewards.length; i++) {
+        const reward = rewards[i];
+        if (!reward || reward.collected) continue;
+        const bobY = Math.sin(this.rewardTime * REWARD_BOB_SPEED + reward.phase) * REWARD_BOB;
+        ctx.drawImage(
+          rewardImage,
+          reward.x - REWARD_SIZE / 2,
+          reward.y - REWARD_SIZE / 2 + bobY,
+          REWARD_SIZE,
+          REWARD_SIZE
+        );
+      }
       ctx.restore();
     },
 
     draw(ctx) {
       if (!ctx) return;
-      drawHud(ctx);
+      const rewards = this.rewards || [];
+      drawHud(ctx, this.collected || 0, rewards.length, rewardImage);
     }
   };
 }
