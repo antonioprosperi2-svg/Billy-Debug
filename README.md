@@ -4,16 +4,17 @@
 
 # Billy Debug
 
-**Version 0.1.14**. The game is playable in the browser on a PC and, in landscape, on a phone. It can be opened on GitHub Pages.
+**Version 0.1.15**. The game is playable in the browser on a PC and, in landscape, on a phone. It can be opened on GitHub Pages.
 
 Billy Debug is a 2D platform game. Billy is the child of [BeeEngine](https://www.npmjs.com/package/beeengine) and BeeLadybug: he crosses levels made of code and fixes bugs with his wrench. BeeEngine is the engine that runs the game. BeeLadybug is BeeEngine's debug companion, the console and hitbox overlay that ships inside the engine. Billy inherits both: a character who walks through code, and a world that looks like a board under repair.
 
 This repository is the game. It is not a fork of the engine.
 
-## This version (0.1.14)
+## This version (0.1.15)
 
 Level 01, Boot Sequence, is the first playable stage.
 
+- A jump pressed just before landing is remembered, and Billy jumps as soon as he touches the ground.
 - Falling into the pit restarts level 01 from the start, with all rewards back and the counter at 0.
 - Billy's helmet and head stay fully visible at the left and right edges of Level 01.
 - Billy stands on the ground and on the platforms. He does not fall through them. His collision box matches his visible boots, so he starts falling as soon as his boots leave an edge. He stands steady on a platform, without jitter.
@@ -92,7 +93,7 @@ Billy-Debug/
 ├── .nojekyll                  # GitHub Pages keeps node_modules and the import map
 ├── index.html                 # page, import map, canvas, controls
 ├── manifest.webmanifest       # home screen: fullscreen, landscape
-├── package.json               # version 0.1.14, dependency beeengine ^2.15.0
+├── package.json               # version 0.1.15, dependency beeengine ^2.15.0
 ├── package-lock.json
 ├── assets/
 │   ├── billy.png              # 1024×1024 sheet, 4×4 frames of 256×256
@@ -116,7 +117,7 @@ Billy-Debug/
 
 `assets/billy.png` frames:
 
-| Row | Frames | Use in 0.1.14 |
+| Row | Frames | Use in 0.1.15 |
 | --- | --- | --- |
 | 1 | 0–3 | Idle |
 | 2 | 4–7 | Run |

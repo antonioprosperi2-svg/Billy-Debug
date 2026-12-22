@@ -7,6 +7,7 @@ export const BILLY_HIT_H = 96;
 
 export const BILLY_SPEED = 350;
 export const BILLY_JUMP_FORCE = -760;
+export const BILLY_JUMP_BUFFER = 0.13; // seconds
 export const BILLY_RISE_GRAVITY = 1350;
 export const BILLY_FALL_GRAVITY = 2100;
 export const BILLY_MAX_FALL_SPEED = 900;
@@ -43,6 +44,8 @@ export function createBilly(image, x, y, isOnGround) {
   billy.gravity = BILLY_RISE_GRAVITY;
   billy.landingTolerance = 36;
   billy.maxFallSpeed = BILLY_MAX_FALL_SPEED;
+  billy.jumpBuffer = 0;
+  billy.jumpWasDown = false;
   billy.update = function updateBilly(dt, input, engine) {
     // Gravity changes only in the air. A grounded Billy keeps the engine jump
     // check, and BeePlayer still allows that jump only while he is grounded.
@@ -51,7 +54,27 @@ export function createBilly(image, x, y, isOnGround) {
     } else if (this.vy >= 0) {
       this.vy = 0;
     }
+
+    // BeePlayer jumps on wasPressed of these keys. The touch action button sets Space.
+    const jumpDown = !!(input && (
+      input.isPressed('Space') || input.isPressed('ArrowUp') || input.isPressed('KeyW')
+    ));
+    const jumpPressed = !!(input && (
+      input.wasPressed('Space') || input.wasPressed('ArrowUp') || input.wasPressed('KeyW')
+    ));
+    if (jumpDown && !this.jumpWasDown) this.jumpBuffer = BILLY_JUMP_BUFFER;
+    else this.jumpBuffer = Math.max(0, this.jumpBuffer - dt);
+
+    const engineWillJump = this.isGrounded && jumpPressed;
+    if (this.isGrounded && this.jumpBuffer > 0 && !engineWillJump) {
+      this.jump();
+      this.jumpBuffer = 0;
+    }
+
+    const groundedBeforeJump = this.isGrounded;
     BeePlayer.prototype.update.call(this, dt, input, engine);
+    if (groundedBeforeJump && jumpPressed) this.jumpBuffer = 0;
+    this.jumpWasDown = jumpDown;
   };
   billy.drawLayer = BEE_DRAW.YSORT;
   billy.sprite = sprite;

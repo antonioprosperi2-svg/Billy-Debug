@@ -4,6 +4,12 @@ All notable changes to Billy Debug are documented in this file.
 
 The format is based on Keep a Changelog, and this project follows Semantic Versioning.
 
+## [0.1.15] - 2026-12-22
+
+### Added
+
+- Issue #19: jump buffering. A jump pressed up to about 0.13 seconds before Billy lands is remembered, and he jumps as soon as he touches the ground, with both keyboard and touch controls.
+
 ## [0.1.14] - 2026-12-21
 
 ### Changed

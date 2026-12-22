@@ -316,6 +316,8 @@ export function createLevelOne(game, billyImage, tilemap, mapJson, background, r
       billy.worldY = spawn.y;
       billy.vx = 0;
       billy.vy = 0;
+      billy.jumpBuffer = 0;
+      billy.jumpWasDown = false;
       resetRewards(this);
     },
 
