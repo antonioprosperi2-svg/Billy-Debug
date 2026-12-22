@@ -1,4 +1,5 @@
 import { BeePlatform } from 'beeengine';
+import { BeeDialogue } from 'beeengine/plugins';
 import { BILLY_HIT_H, BILLY_HIT_W, BILLY_SIZE, createBilly } from './billy.js';
 
 const VIEW_W = 960;
@@ -11,6 +12,43 @@ const SPRITE_SIDE_INSET = Math.ceil((BILLY_SIZE - BILLY_HIT_W) / 2);
 const REWARD_SIZE = 40;
 const REWARD_BOB = 4;
 const REWARD_BOB_SPEED = 2.4;
+// Touch buttons are 84px with a 20px margin, so the dialogue box stays above that strip.
+const DIALOGUE_BOTTOM = VIEW_H - 84 - 20 - 12;
+const INTRO_TREE = {
+  start: 'boot',
+  nodes: {
+    boot: {
+      id: 'boot',
+      speaker: 'Billy',
+      text: "Boot sequence started. I'm Billy Debug!",
+      next: 'bits'
+    },
+    bits: {
+      id: 'bits',
+      speaker: 'Billy',
+      text: 'Collect every code bit on the way.',
+      next: 'pits'
+    },
+    pits: {
+      id: 'pits',
+      speaker: 'Billy',
+      text: "Watch out for the pits. Let's fix some bugs!"
+    }
+  }
+};
+
+function jumpKeyDown(input) {
+  return !!(input && (
+    input.isPressed('Space') || input.isPressed('ArrowUp') || input.isPressed('KeyW')
+  ));
+}
+
+function silentInput() {
+  return {
+    isPressed() { return false; },
+    wasPressed() { return false; }
+  };
+}
 
 /**
  * BeeEntity clears isGrounded at the end of integrate, before the animator runs.
@@ -263,6 +301,33 @@ export function createLevelOne(game, billyImage, tilemap, mapJson, background, r
       game.addEntity(billy);
       game.collisions.add('player', billy);
 
+      // Future hooks: BeeQuest and BeePost can listen to this dialogue later.
+      if (!this.dialogue) {
+        this.dialogue = new BeeDialogue({ engine: game });
+        this.dialogue.load(INTRO_TREE);
+      }
+      if (!this.introShown) {
+        this.dialogue.start();
+        this.introShown = true;
+      }
+      this.dialogueLockX = billy.worldX;
+      const scene = this;
+      const moveBilly = billy.update.bind(billy);
+      billy.update = function updateBillyDuringIntro(dt, input, engine) {
+        const blocking = scene.dialogue && (scene.dialogue.isOpen() || scene.dialogueHold);
+        if (!blocking) {
+          moveBilly(dt, input, engine);
+          return;
+        }
+        const held = jumpKeyDown(input);
+        this.jumpBuffer = 0;
+        this.jumpWasDown = held;
+        moveBilly(dt, silentInput(), engine);
+        this.vx = 0;
+        this.jumpBuffer = 0;
+        this.jumpWasDown = held;
+      };
+
       game.camera = game.createCamera(VIEW_W, VIEW_H);
       game.camera.setBounds(0, 0, worldWidth, worldHeight);
       game.camera.follow(billy, 0.14);
@@ -311,6 +376,12 @@ export function createLevelOne(game, billyImage, tilemap, mapJson, background, r
         this.collected += 1;
       }
 
+      if (this.dialogue && (this.dialogue.isOpen() || this.dialogueHold)) {
+        billy.worldX = this.dialogueLockX;
+        billy.vx = 0;
+        billy.jumpBuffer = 0;
+      }
+
       if (billy.worldY <= this.worldHeight) return;
       billy.worldX = spawn.x;
       billy.worldY = spawn.y;
@@ -321,7 +392,7 @@ export function createLevelOne(game, billyImage, tilemap, mapJson, background, r
       resetRewards(this);
     },
 
-    update() {
+    update(dt, input) {
       // A flush landing does not overlap the slab, so the engine can miss the ground.
       // Snap him back to the platform top and mark him grounded before the jump is read.
       const solids = this.solids || [];
@@ -332,6 +403,19 @@ export function createLevelOne(game, billyImage, tilemap, mapJson, background, r
         settleOnGround(actor, solids);
         if (isStandingOn(actor, solids)) actor.isGrounded = true;
       }
+
+      const dialogue = this.dialogue;
+      if (dialogue && dialogue.isOpen() && input) {
+        dialogue.handleInput(input);
+        if (dialogue.isOpen() && (input.wasPressed('Enter') || input.wasPressed('NumpadEnter'))) {
+          dialogue.advance();
+        }
+        if (dialogue.isOpen() && input.mouse && input.mouse.wasPressed) {
+          dialogue.advance();
+        }
+      }
+      if (dialogue && dialogue.isOpen()) this.dialogueHold = true;
+      else if (this.dialogueHold && !jumpKeyDown(input)) this.dialogueHold = false;
     },
 
     drawWorld(ctx) {
@@ -367,6 +451,17 @@ export function createLevelOne(game, billyImage, tilemap, mapJson, background, r
       if (!ctx) return;
       const rewards = this.rewards || [];
       drawHud(ctx, this.collected || 0, rewards.length, rewardImage);
+      if (!this.dialogue || !this.dialogue.isOpen()) return;
+      const width = 720;
+      this.dialogue.draw(ctx, {
+        x: (VIEW_W - width) / 2,
+        y: DIALOGUE_BOTTOM - 96,
+        width,
+        height: 96,
+        font: '16px ui-monospace, Consolas, monospace',
+        textColor: '#e7fff2',
+        speakerColor: '#ffe08a'
+      });
     }
   };
 }

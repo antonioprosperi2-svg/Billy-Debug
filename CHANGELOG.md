@@ -4,6 +4,12 @@ All notable changes to Billy Debug are documented in this file.
 
 The format is based on Keep a Changelog, and this project follows Semantic Versioning.
 
+## [0.1.16] - 2026-12-22
+
+### Added
+
+- Issue #9: short intro dialogue with BeeDialogue at the start of Level 01 ("Boot Sequence"). It advances with keyboard or touch, pauses Billy while open, and does not replay after a pit fall.
+
 ## [0.1.15] - 2026-12-22
 
 ### Added

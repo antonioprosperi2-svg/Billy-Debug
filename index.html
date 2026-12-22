@@ -16,7 +16,8 @@
   <script type="importmap">
   {
     "imports": {
-      "beeengine": "./node_modules/beeengine/BeeEngine.js"
+      "beeengine": "./node_modules/beeengine/BeeEngine.js",
+      "beeengine/plugins": "./node_modules/beeengine/src/plugins/index.js"
     }
   }
   </script>
@@ -50,18 +51,20 @@
         <li><kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd> — walk</li>
         <li><kbd>Space</kbd> — jump</li>
         <li><kbd>↑</kbd> and <kbd>W</kbd> also jump</li>
+        <li><kbd>Space</kbd> or <kbd>Enter</kbd> advances Billy's intro dialogue</li>
       </ul>
       <p>On a phone, turn it to landscape. The first touch on the game hides the browser bars. Then use the buttons on the game:</p>
       <ul>
         <li>Bottom-left <kbd>◄</kbd> <kbd>►</kbd> — walk</li>
         <li>Bottom-right <kbd>↑</kbd> — jump</li>
+        <li>Tap the game or press <kbd>↑</kbd> to advance the intro dialogue</li>
       </ul>
       <p>Hold a walk button and the jump button together to jump while walking. In portrait, the page asks you to turn the phone sideways. Add Billy Debug to the home screen to open it without the browser bars.</p>
     </section>
   </main>
 
   <footer class="site-footer">
-    <p>Billy Debug 0.1.15 · built with BeeEngine 2.15.0</p>
+    <p>Billy Debug 0.1.16 · built with BeeEngine 2.15.0</p>
   </footer>
 
   <script type="module" src="src/main.js"></script>
