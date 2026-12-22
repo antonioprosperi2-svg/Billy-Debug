@@ -4,6 +4,12 @@ All notable changes to Billy Debug are documented in this file.
 
 The format is based on Keep a Changelog, and this project follows Semantic Versioning.
 
+## [0.1.17] - 2026-12-22
+
+### Added
+
+- Issue #3: Level 01 has four enemies from `assets/enemies-level1.png` (spider, ladybug, drone, caterpillar), placed from their object layers in `maps/livell1.json`. Ground enemies patrol their platform without falling off and the drone hovers. Jumping on an enemy defeats it; touching it from the side restarts the level with all rewards and enemies restored. Enemies wait while the intro dialogue is open, and the start of the level is safe.
+
 ## [0.1.16] - 2026-12-22
 
 ### Added

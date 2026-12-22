@@ -121,6 +121,8 @@ async function boot() {
     const background = await game.assets.loadImage('bg-level1', bgUrl);
     const rewardUrl = new URL('../assets/reward-bit.png', import.meta.url).href;
     const rewardImage = await game.assets.loadImage('reward-bit', rewardUrl);
+    const enemiesUrl = new URL('../assets/enemies-level1.png', import.meta.url).href;
+    const enemiesImage = await game.assets.loadImage('enemies-level1', enemiesUrl);
 
     const mapUrl = new URL('../maps/livell1.json', import.meta.url).href;
     const response = await fetch(mapUrl);
@@ -131,7 +133,7 @@ async function boot() {
     tilemap.load(mapJson);
     if (!tilemap.isLoaded) throw new Error('The level map could not be read.');
 
-    game.scenes.add('level-one', createLevelOne(game, image, tilemap, mapJson, background, rewardImage));
+    game.scenes.add('level-one', createLevelOne(game, image, tilemap, mapJson, background, rewardImage, enemiesImage));
     game.setScene('level-one');
     game.start();
     hideStatus();

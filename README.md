@@ -4,16 +4,17 @@
 
 # Billy Debug
 
-**Version 0.1.16**. The game is playable in the browser on a PC and, in landscape, on a phone. It can be opened on GitHub Pages.
+**Version 0.1.17**. The game is playable in the browser on a PC and, in landscape, on a phone. It can be opened on GitHub Pages.
 
 Billy Debug is a 2D platform game. Billy is the child of [BeeEngine](https://www.npmjs.com/package/beeengine) and BeeLadybug: he crosses levels made of code and fixes bugs with his wrench. BeeEngine is the engine that runs the game. BeeLadybug is BeeEngine's debug companion, the console and hitbox overlay that ships inside the engine. Billy inherits both: a character who walks through code, and a world that looks like a board under repair.
 
 This repository is the game. It is not a fork of the engine.
 
-## This version (0.1.16)
+## This version (0.1.17)
 
 Level 01, Boot Sequence, is the first playable stage.
 
+- Level 01 has four enemies: spider, ladybug, drone, and caterpillar. Jump on them to defeat them. Touching one from the side restarts the level.
 - At the start of Level 01, Billy introduces himself with a short BeeDialogue.
 - A jump pressed just before landing is remembered, and Billy jumps as soon as he touches the ground.
 - Falling into the pit restarts level 01 from the start, with all rewards back and the counter at 0.
@@ -26,7 +27,7 @@ Level 01, Boot Sequence, is the first playable stage.
 - Level 01 has collectible rewards from `assets/reward-bit.png`, placed on the `rewards` points in `maps/livell1.json`. They float gently and disappear when Billy touches them, without blocking him. A counter in the top-right corner shows how many he has collected.
 - Controls are shown on the page. On a phone the game is played in landscape and fills the visible screen. The first touch enters fullscreen so the browser bars do not cover the buttons. BeeTouchControls draws compact buttons: bottom-left ◄ and ► walk, and bottom-right ↑ jumps. Two fingers can hold a direction and jump together. Portrait asks the player to turn the phone. Adding Billy Debug to the home screen opens it without the browser bars.
 
-Not in this version: enemies, sound, and the wrench animation (the fourth row of the sheet). `assets/tiles.jpeg` is a style reference. It is a JPEG without transparency, it is not cut up, and the game does not draw it.
+Not in this version: sound, and the wrench animation (the fourth row of the sheet). `assets/tiles.jpeg` is a style reference. It is a JPEG without transparency, it is not cut up, and the game does not draw it.
 
 ## Controls
 
@@ -94,7 +95,7 @@ Billy-Debug/
 ├── .nojekyll                  # GitHub Pages keeps node_modules and the import map
 ├── index.html                 # page, import map, canvas, controls
 ├── manifest.webmanifest       # home screen: fullscreen, landscape
-├── package.json               # version 0.1.16, dependency beeengine ^2.15.0
+├── package.json               # version 0.1.17, dependency beeengine ^2.15.0
 ├── package-lock.json
 ├── assets/
 │   ├── billy.png              # 1024×1024 sheet, 4×4 frames of 256×256
@@ -102,6 +103,7 @@ Billy-Debug/
 │   ├── reward-bit.png         # 128×128 collectible reward
 │   ├── tiles.jpeg             # style reference, not used as a texture
 │   ├── tileset.png            # tiles drawn by Level 01
+│   ├── enemies-level1.png     # spider, ladybug, drone, and caterpillar
 │   └── bg-level1.png          # parallax background for Level 01
 ├── maps/
 │   └── livell1.json           # Tiled map for Level 01
@@ -110,6 +112,7 @@ Billy-Debug/
 │   ├── touch-controls.js      # compact phone buttons
 │   ├── level.js               # level 01 from the Tiled map, backdrop, collision
 │   ├── billy.js               # sheet, clips, animator
+│   ├── enemies.js             # Level 01 enemies, patrol, and drawing
 │   ├── circuit-platform.js    # platforms drawn as circuit boards
 │   └── style.css
 └── scripts/
@@ -118,7 +121,7 @@ Billy-Debug/
 
 `assets/billy.png` frames:
 
-| Row | Frames | Use in 0.1.16 |
+| Row | Frames | Use in 0.1.17 |
 | --- | --- | --- |
 | 1 | 0–3 | Idle |
 | 2 | 4–7 | Run |

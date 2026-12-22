@@ -1,6 +1,7 @@
 import { BeePlatform } from 'beeengine';
 import { BeeDialogue } from 'beeengine/plugins';
-import { BILLY_HIT_H, BILLY_HIT_W, BILLY_SIZE, createBilly } from './billy.js';
+import { BILLY_HIT_H, BILLY_HIT_W, BILLY_JUMP_FORCE, BILLY_SIZE, createBilly } from './billy.js';
+import { HIT_TIME, drawEnemies, readEnemies, resetEnemies, updateEnemies } from './enemies.js';
 
 const VIEW_W = 960;
 const VIEW_H = 540;
@@ -48,6 +49,37 @@ function silentInput() {
     isPressed() { return false; },
     wasPressed() { return false; }
   };
+}
+
+function patrolNearSpawn(enemy, spawnX) {
+  if (!enemy || enemy.flying) return false;
+  const left = enemy.minX;
+  const right = enemy.maxX + enemy.width;
+  const nearest = spawnX < left ? left : spawnX > right ? right : spawnX;
+  return Math.abs(nearest - spawnX) < 200;
+}
+
+function overlapsEnemy(billy, enemy) {
+  return billy.worldX < enemy.x + enemy.width
+    && billy.worldX + billy.width > enemy.x
+    && billy.worldY < enemy.y + enemy.height
+    && billy.worldY + billy.height > enemy.y;
+}
+
+function restartFromSpawn(scene) {
+  const billy = scene.billy;
+  const spawn = scene.spawn;
+  if (!billy || !spawn) return;
+  billy.worldX = spawn.x;
+  billy.worldY = spawn.y;
+  billy.vx = 0;
+  billy.vy = 0;
+  billy.jumpBuffer = 0;
+  billy.jumpWasDown = false;
+  resetRewards(scene);
+  resetEnemies(scene.enemies);
+  scene.safeTimer = 1.0;
+  scene.billyPrevBottom = spawn.y + billy.height;
 }
 
 /**
@@ -265,7 +297,7 @@ function drawHud(ctx, collected, total, rewardImage) {
   ctx.restore();
 }
 
-export function createLevelOne(game, billyImage, tilemap, mapJson, background, rewardImage) {
+export function createLevelOne(game, billyImage, tilemap, mapJson, background, rewardImage, enemiesImage) {
   const mapWidth = mapJson && mapJson.width ? mapJson.width * mapJson.tilewidth : VIEW_W;
   const mapHeight = mapJson && mapJson.height ? mapJson.height * mapJson.tileheight : VIEW_H;
   const worldWidth = Math.max(VIEW_W, mapWidth);
@@ -343,6 +375,10 @@ export function createLevelOne(game, billyImage, tilemap, mapJson, background, r
       this.collected = 0;
       this.rewardTime = 0;
       this.rewardClock = 0;
+      const spawned = readEnemies(mapJson, solids);
+      this.enemies = spawned.filter((enemy) => !patrolNearSpawn(enemy, spawn.x));
+      this.safeTimer = 1.0;
+      this.billyPrevBottom = billy.worldY + billy.height;
     },
 
     lateUpdate(dt) {
@@ -355,6 +391,11 @@ export function createLevelOne(game, billyImage, tilemap, mapJson, background, r
       }
       // Movement runs after the first collision pass, so a second pass stops
       // him on the wall or platform he reached during this frame.
+      const fallVy = billy.vy;
+      const prevBottom = Number.isFinite(this.billyPrevBottom)
+        ? this.billyPrevBottom
+        : billy.worldY + billy.height;
+
       game.collisions.run();
       settleOnGround(billy, this.solids || []);
       if (isStandingOn(billy, this.solids || [])) billy.isGrounded = true;
@@ -376,20 +417,39 @@ export function createLevelOne(game, billyImage, tilemap, mapJson, background, r
         this.collected += 1;
       }
 
-      if (this.dialogue && (this.dialogue.isOpen() || this.dialogueHold)) {
+      const introOpen = this.dialogue && (this.dialogue.isOpen() || this.dialogueHold);
+      if (introOpen) {
         billy.worldX = this.dialogueLockX;
         billy.vx = 0;
         billy.jumpBuffer = 0;
+      } else {
+        if (step > 0) this.safeTimer = Math.max(0, (this.safeTimer || 0) - step);
+        updateEnemies(this.enemies, step);
+
+        const enemies = this.enemies || [];
+        let restart = false;
+        for (let i = 0; i < enemies.length; i++) {
+          const enemy = enemies[i];
+          if (!enemy || !enemy.alive) continue;
+          if (!overlapsEnemy(billy, enemy)) continue;
+
+          const midpoint = enemy.y + enemy.height / 2;
+          if (fallVy > 0 && prevBottom < midpoint) {
+            enemy.alive = false;
+            enemy.hitTimer = HIT_TIME;
+            billy.vy = BILLY_JUMP_FORCE * 0.6;
+            billy.isGrounded = false;
+          } else if (this.safeTimer <= 0) {
+            restart = true;
+          }
+        }
+        if (restart) restartFromSpawn(this);
       }
 
+      this.billyPrevBottom = billy.worldY + billy.height;
+
       if (billy.worldY <= this.worldHeight) return;
-      billy.worldX = spawn.x;
-      billy.worldY = spawn.y;
-      billy.vx = 0;
-      billy.vy = 0;
-      billy.jumpBuffer = 0;
-      billy.jumpWasDown = false;
-      resetRewards(this);
+      restartFromSpawn(this);
     },
 
     update(dt, input) {
@@ -427,6 +487,8 @@ export function createLevelOne(game, billyImage, tilemap, mapJson, background, r
         this.tilemap.render(ctx);
         ctx.restore();
       }
+
+      drawEnemies(ctx, this.enemies, enemiesImage);
 
       if (!rewardImage || !(rewardImage.width > 0) || !(rewardImage.height > 0)) return;
       const rewards = this.rewards || [];
