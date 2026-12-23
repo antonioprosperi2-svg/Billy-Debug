@@ -4,6 +4,12 @@ All notable changes to Billy Debug are documented in this file.
 
 The format is based on Keep a Changelog, and this project follows Semantic Versioning.
 
+## [0.1.18] - 2026-12-23
+
+### Added
+
+- Game Over screen with Retry and Home buttons (Issue #22).
+
 ## [0.1.17] - 2026-12-22
 
 ### Added

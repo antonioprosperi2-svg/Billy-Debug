@@ -15,6 +15,14 @@ const REWARD_BOB = 4;
 const REWARD_BOB_SPEED = 2.4;
 // Touch buttons are 84px with a 20px margin, so the dialogue box stays above that strip.
 const DIALOGUE_BOTTOM = VIEW_H - 84 - 20 - 12;
+const GAME_OVER_OVERLAY = 'rgba(0, 0, 0, 0.6)';
+const GAME_OVER_TITLE = '#e7fff2';
+const GAME_OVER_BUTTON_FILL = 'rgba(7, 17, 26, 0.82)';
+const GAME_OVER_BUTTON_STROKE = 'rgba(61, 255, 154, 0.75)';
+const GAME_OVER_ICON = '#e7fff2';
+const GAME_OVER_BUTTON_R = 36;
+const GAME_OVER_BUTTON_Y = 318;
+const GAME_OVER_BUTTON_GAP = 56;
 const INTRO_TREE = {
   start: 'boot',
   nodes: {
@@ -80,6 +88,92 @@ function restartFromSpawn(scene) {
   resetEnemies(scene.enemies);
   scene.safeTimer = 1.0;
   scene.billyPrevBottom = spawn.y + billy.height;
+  scene.gameOver = false;
+  scene.gameOverHold = true;
+  if (scene.camera && typeof scene.camera.follow === 'function') {
+    scene.camera.follow(billy, 0.14);
+  }
+}
+
+function triggerGameOver(scene) {
+  if (!scene || scene.gameOver) return;
+  scene.gameOver = true;
+  const billy = scene.billy;
+  if (billy) {
+    billy.vx = 0;
+    billy.vy = 0;
+    billy.jumpBuffer = 0;
+  }
+  if (scene.camera && typeof scene.camera.follow === 'function') {
+    scene.camera.follow(null);
+  }
+}
+
+function hitGameOverButton(button, x, y) {
+  if (!button || !Number.isFinite(x) || !Number.isFinite(y)) return false;
+  const dx = x - button.x;
+  const dy = y - button.y;
+  return dx * dx + dy * dy <= button.radius * button.radius;
+}
+
+function drawRetryIcon(ctx, x, y) {
+  ctx.beginPath();
+  ctx.arc(x, y, 14, Math.PI * 0.15, Math.PI * 1.65);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(x + 12, y - 8);
+  ctx.lineTo(x + 16, y + 2);
+  ctx.lineTo(x + 4, y - 1);
+  ctx.closePath();
+  ctx.fill();
+}
+
+function drawHomeIcon(ctx, x, y) {
+  ctx.beginPath();
+  ctx.moveTo(x, y - 14);
+  ctx.lineTo(x + 15, y - 1);
+  ctx.lineTo(x + 10, y - 1);
+  ctx.lineTo(x + 10, y + 13);
+  ctx.lineTo(x - 10, y + 13);
+  ctx.lineTo(x - 10, y - 1);
+  ctx.lineTo(x - 15, y - 1);
+  ctx.closePath();
+  ctx.fill();
+}
+
+function drawGameOver(ctx, scene) {
+  const retry = { x: VIEW_W / 2 - GAME_OVER_BUTTON_GAP, y: GAME_OVER_BUTTON_Y, radius: GAME_OVER_BUTTON_R };
+  const home = { x: VIEW_W / 2 + GAME_OVER_BUTTON_GAP, y: GAME_OVER_BUTTON_Y, radius: GAME_OVER_BUTTON_R };
+  scene.gameOverButtons = { retry, home };
+
+  ctx.save();
+  ctx.fillStyle = GAME_OVER_OVERLAY;
+  ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+
+  ctx.fillStyle = GAME_OVER_TITLE;
+  ctx.font = '700 42px ui-monospace, Consolas, monospace';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('GAME OVER', VIEW_W / 2, 210);
+
+  const buttons = [retry, home];
+  for (let i = 0; i < buttons.length; i++) {
+    const button = buttons[i];
+    ctx.beginPath();
+    ctx.arc(button.x, button.y, button.radius, 0, Math.PI * 2);
+    ctx.fillStyle = GAME_OVER_BUTTON_FILL;
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = GAME_OVER_BUTTON_STROKE;
+    ctx.stroke();
+    ctx.strokeStyle = GAME_OVER_ICON;
+    ctx.fillStyle = GAME_OVER_ICON;
+    ctx.lineWidth = 3;
+    ctx.lineCap = 'round';
+    if (i === 0) drawRetryIcon(ctx, button.x, button.y);
+    else drawHomeIcon(ctx, button.x, button.y);
+  }
+  ctx.restore();
 }
 
 /**
@@ -346,7 +440,14 @@ export function createLevelOne(game, billyImage, tilemap, mapJson, background, r
       const scene = this;
       const moveBilly = billy.update.bind(billy);
       billy.update = function updateBillyDuringIntro(dt, input, engine) {
-        const blocking = scene.dialogue && (scene.dialogue.isOpen() || scene.dialogueHold);
+        if (scene.gameOver) {
+          this.vx = 0;
+          this.vy = 0;
+          this.jumpBuffer = 0;
+          return;
+        }
+        const blocking = scene.gameOverHold
+          || (scene.dialogue && (scene.dialogue.isOpen() || scene.dialogueHold));
         if (!blocking) {
           moveBilly(dt, input, engine);
           return;
@@ -365,6 +466,7 @@ export function createLevelOne(game, billyImage, tilemap, mapJson, background, r
       game.camera.follow(billy, 0.14);
       game.camera.x = 0;
       game.camera.y = 0;
+      this.camera = game.camera;
       this.solids = solids;
       this.billy = billy;
       this.spawn = spawn;
@@ -379,12 +481,19 @@ export function createLevelOne(game, billyImage, tilemap, mapJson, background, r
       this.enemies = spawned.filter((enemy) => !patrolNearSpawn(enemy, spawn.x));
       this.safeTimer = 1.0;
       this.billyPrevBottom = billy.worldY + billy.height;
+      this.gameOver = false;
+      this.gameOverHold = false;
     },
 
     lateUpdate(dt) {
       const billy = this.billy;
       const spawn = this.spawn;
       if (!billy || billy.destroyed || !spawn) return;
+      if (this.gameOver) {
+        billy.vx = 0;
+        billy.vy = 0;
+        return;
+      }
       if (billy.worldY < 0) {
         billy.worldY = 0;
         if (billy.vy < 0) billy.vy = 0;
@@ -443,16 +552,40 @@ export function createLevelOne(game, billyImage, tilemap, mapJson, background, r
             restart = true;
           }
         }
-        if (restart) restartFromSpawn(this);
+        if (restart) triggerGameOver(this);
       }
 
       this.billyPrevBottom = billy.worldY + billy.height;
 
       if (billy.worldY <= this.worldHeight) return;
-      restartFromSpawn(this);
+      triggerGameOver(this);
     },
 
     update(dt, input) {
+      if (this.gameOver) {
+        if (input && (input.wasPressed('Enter') || input.wasPressed('NumpadEnter'))) {
+          restartFromSpawn(this);
+          return;
+        }
+        if (input && input.mouse && input.mouse.wasPressed && this.gameOverButtons) {
+          const x = input.mouse.x;
+          const y = input.mouse.y;
+          if (hitGameOverButton(this.gameOverButtons.retry, x, y)) {
+            restartFromSpawn(this);
+            return;
+          }
+          if (hitGameOverButton(this.gameOverButtons.home, x, y)) {
+            // Home will open the title screen in the next version.
+            restartFromSpawn(this);
+          }
+        }
+        return;
+      }
+
+      if (this.gameOverHold && !jumpKeyDown(input) && !(input && input.mouse && input.mouse.pressed)) {
+        this.gameOverHold = false;
+      }
+
       // A flush landing does not overlap the slab, so the engine can miss the ground.
       // Snap him back to the platform top and mark him grounded before the jump is read.
       const solids = this.solids || [];
@@ -513,6 +646,10 @@ export function createLevelOne(game, billyImage, tilemap, mapJson, background, r
       if (!ctx) return;
       const rewards = this.rewards || [];
       drawHud(ctx, this.collected || 0, rewards.length, rewardImage);
+      if (this.gameOver) {
+        drawGameOver(ctx, this);
+        return;
+      }
       if (!this.dialogue || !this.dialogue.isOpen()) return;
       const width = 720;
       this.dialogue.draw(ctx, {
