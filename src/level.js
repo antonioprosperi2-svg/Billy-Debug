@@ -56,6 +56,19 @@ function jumpKeyDown(input) {
   ));
 }
 
+// Level 01 is only a few pixels taller than the view. Follow would lift the
+// camera on the lower ground, then drop it again when Billy jumps.
+function lockLevelCameraY(camera, worldHeight) {
+  if (!camera) return 0;
+  const lockY = Math.max(0, worldHeight - VIEW_H);
+  const worldWidth = camera.bounds && Number.isFinite(camera.bounds.width)
+    ? camera.bounds.width
+    : VIEW_W;
+  camera.setBounds(0, lockY, worldWidth, VIEW_H);
+  camera.y = lockY;
+  return lockY;
+}
+
 function silentInput() {
   return {
     isPressed() { return false; },
@@ -97,6 +110,7 @@ function restartFromSpawn(scene) {
   if (scene.camera && typeof scene.camera.follow === 'function') {
     scene.camera.follow(billy, 0.14);
   }
+  lockLevelCameraY(scene.camera, scene.worldHeight);
 }
 
 function triggerGameOver(scene) {
@@ -622,7 +636,7 @@ export function createLevelOne(game, billyImage, tilemap, mapJson, background, r
       game.camera.setBounds(0, 0, worldWidth, worldHeight);
       game.camera.follow(billy, 0.14);
       game.camera.x = 0;
-      game.camera.y = 0;
+      lockLevelCameraY(game.camera, worldHeight);
       this.camera = game.camera;
       this.solids = solids;
       this.billy = billy;
@@ -720,6 +734,7 @@ export function createLevelOne(game, billyImage, tilemap, mapJson, background, r
       }
 
       this.billyPrevBottom = billy.worldY + billy.height;
+      lockLevelCameraY(this.camera, this.worldHeight);
       updateSteps(this, game, stepSound, step);
 
       if (billy.worldY <= this.worldHeight) return;

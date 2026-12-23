@@ -4,16 +4,17 @@
 
 # Billy Debug
 
-**Version 0.1.22**. The game is playable in the browser on a PC and, in landscape, on a phone. It can be opened on GitHub Pages.
+**Version 0.1.23**. The game is playable in the browser on a PC and, in landscape, on a phone. It can be opened on GitHub Pages.
 
 Billy Debug is a 2D platform game. Billy is the child of [BeeEngine](https://www.npmjs.com/package/beeengine) and BeeLadybug: he crosses levels made of code and fixes bugs with his wrench. BeeEngine is the engine that runs the game. BeeLadybug is BeeEngine's debug companion, the console and hitbox overlay that ships inside the engine. Billy inherits both: a character who walks through code, and a world that looks like a board under repair.
 
 This repository is the game. It is not a fork of the engine.
 
-## This version (0.1.22)
+## This version (0.1.23)
 
 Level 01, Boot Sequence, is the first playable stage.
 
+- Jumping no longer moves the Level 01 platforms down. The camera still follows Billy left and right.
 - On a phone in landscape, jumping no longer moves the whole game view. The canvas, HUD, and touch buttons stay still.
 - Billy plays a jump sound when a jump really starts, including a buffered jump. Footsteps play while he walks on the ground.
 - Level 01 plays its music in a loop. Tap 🔊 or press M to mute or unmute. The choice stays after a reload. The mute button also silences the jump and step sounds.
@@ -100,7 +101,7 @@ Billy-Debug/
 ├── .nojekyll                  # GitHub Pages keeps node_modules and the import map
 ├── index.html                 # page, import map, canvas, controls
 ├── manifest.webmanifest       # home screen: fullscreen, landscape
-├── package.json               # version 0.1.22, dependency beeengine ^2.15.0
+├── package.json               # version 0.1.23, dependency beeengine ^2.15.0
 ├── package-lock.json
 ├── CREDITS-AUDIO.md           # music and sound credits
 ├── assets/
@@ -134,7 +135,7 @@ Billy-Debug/
 
 `assets/billy.png` frames:
 
-| Row | Frames | Use in 0.1.22 |
+| Row | Frames | Use in 0.1.23 |
 | --- | --- | --- |
 | 1 | 0–3 | Idle |
 | 2 | 4–7 | Run |

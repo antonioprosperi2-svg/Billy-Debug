@@ -4,6 +4,12 @@ All notable changes to Billy Debug are documented in this file.
 
 The format is based on Keep a Changelog, and this project follows Semantic Versioning.
 
+## [0.1.23] - 2026-12-23
+
+### Fixed
+
+- Jumping no longer moves the Level 01 platforms down. The camera still scrolls left and right.
+
 ## [0.1.22] - 2026-12-23
 
 ### Fixed

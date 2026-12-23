@@ -3,16 +3,17 @@
 ![Billy-Debug](https://beeenginejs.com/wp-content/uploads/2026/12/006bdc8b4ec868b21ae2199325cd8d391628ea632df0319d739286adf53bc2ca.png)
 # Billy Debug
 
-**Versione 0.1.22**. Il gioco è giocabile nel browser su PC e, in orizzontale, su telefono. Si può aprire su GitHub Pages.
+**Versione 0.1.23**. Il gioco è giocabile nel browser su PC e, in orizzontale, su telefono. Si può aprire su GitHub Pages.
 
 Billy Debug è un platform 2D. Billy è il figlio di [BeeEngine](https://www.npmjs.com/package/beeengine) e di BeeLadybug: attraversa livelli fatti di codice e sistema i bug con la chiave inglese. BeeEngine è il motore che esegue il gioco. BeeLadybug è la compagna di debug di BeeEngine, la console e l'overlay delle hitbox inclusi nel motore. Billy eredita entrambi: un personaggio che cammina nel codice, e un mondo che sembra una scheda in riparazione.
 
 Questo repository è il gioco. Non è un fork del motore.
 
-## Questa versione (0.1.22)
+## Questa versione (0.1.23)
 
 Il livello 01, Boot Sequence, è il primo stage giocabile.
 
+- Il salto non fa più scendere le piattaforme del livello 01. La telecamera segue ancora Billy a sinistra e a destra.
 - Sul telefono in orizzontale, il salto non sposta più tutta la vista di gioco. Canvas, HUD e pulsanti touch restano fermi.
 - Billy riproduce un suono di salto quando il salto parte davvero, anche se era stato premuto poco prima. I passi si sentono mentre cammina a terra.
 - Il livello 01 riproduce la sua musica in loop. Tocca 🔊 o premi M per silenziare o riattivare. La scelta resta dopo un ricaricamento. Il pulsante mute silenzia anche salto e passi.
@@ -99,7 +100,7 @@ Billy-Debug/
 ├── .nojekyll                  # GitHub Pages tiene node_modules e la import map
 ├── index.html                 # pagina, import map, canvas, controlli
 ├── manifest.webmanifest       # schermata Home: schermo intero, orizzontale
-├── package.json               # versione 0.1.22, dipendenza beeengine ^2.15.0
+├── package.json               # versione 0.1.23, dipendenza beeengine ^2.15.0
 ├── package-lock.json
 ├── CREDITS-AUDIO.md           # crediti di musica e suoni
 ├── assets/
@@ -133,7 +134,7 @@ Billy-Debug/
 
 Frame di `assets/billy.png`:
 
-| Riga | Frame | Uso in 0.1.22 |
+| Riga | Frame | Uso in 0.1.23 |
 | --- | --- | --- |
 | 1 | 0–3 | Idle |
 | 2 | 4–7 | Corsa |
