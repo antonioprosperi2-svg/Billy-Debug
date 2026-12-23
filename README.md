@@ -4,16 +4,17 @@
 
 # Billy Debug
 
-**Version 0.1.23**. The game is playable in the browser on a PC and, in landscape, on a phone. It can be opened on GitHub Pages.
+**Version 0.1.24**. The game is playable in the browser on a PC and, in landscape, on a phone. It can be opened on GitHub Pages.
 
 Billy Debug is a 2D platform game. Billy is the child of [BeeEngine](https://www.npmjs.com/package/beeengine) and BeeLadybug: he crosses levels made of code and fixes bugs with his wrench. BeeEngine is the engine that runs the game. BeeLadybug is BeeEngine's debug companion, the console and hitbox overlay that ships inside the engine. Billy inherits both: a character who walks through code, and a world that looks like a board under repair.
 
 This repository is the game. It is not a fork of the engine.
 
-## This version (0.1.23)
+## This version (0.1.24)
 
 Level 01, Boot Sequence, is the first playable stage.
 
+- Bigger 3D touch buttons drawn from images, with a larger touch area. Left and right sit at the bottom-left, jump sits at the bottom-right, and a pressed button draws smaller and darker.
 - Jumping no longer moves the Level 01 platforms down. The camera still follows Billy left and right.
 - On a phone in landscape, jumping no longer moves the whole game view. The canvas, HUD, and touch buttons stay still.
 - Billy plays a jump sound when a jump really starts, including a buffered jump. Footsteps play while he walks on the ground.
@@ -30,7 +31,7 @@ Level 01, Boot Sequence, is the first playable stage.
 - Level 01 is loaded from the Tiled JSON map `maps/livell1.json`. `BeeTilemapLoader` draws `assets/tileset.png` over the background `assets/bg-level1.png`. That image fills the view height and scrolls slowly behind the platforms. Every alternate copy is mirrored, so the edges meet without a vertical seam. The solid tiles of the `platforms` layer are invisible platforms, so Billy can stand on them.
 - The browser tab and the home-screen shortcut use the Billy Debug icon `assets/favicon.png`.
 - Level 01 has collectible rewards from `assets/reward-bit.png`, placed on the `rewards` points in `maps/livell1.json`. They float gently and disappear when Billy touches them, without blocking him. A counter in the top-right corner shows how many he has collected.
-- Controls are shown on the page. On a phone the game is played in landscape and fills the visible screen. The first touch enters fullscreen so the browser bars do not cover the buttons. BeeTouchControls draws compact buttons: bottom-left ◄ and ► walk, and bottom-right ↑ jumps. Two fingers can hold a direction and jump together. Portrait asks the player to turn the phone. Adding Billy Debug to the home screen opens it without the browser bars.
+- Controls are shown on the page. On a phone the game is played in landscape and fills the visible screen. The first touch enters fullscreen so the browser bars do not cover the buttons. BeeTouchControls draws the button images `assets/touch-left.png`, `assets/touch-right.png`, and `assets/touch-jump.png`: bottom-left left and right walk, and bottom-right jump. The touch area is larger than the drawing. Two fingers can hold a direction and jump together. Portrait asks the player to turn the phone. Adding Billy Debug to the home screen opens it without the browser bars.
 
 Not in this version: reward, stomp, Game Over, landing, and double-jump sounds, title music, and the wrench animation (the fourth row of the sheet). `assets/tiles.jpeg` is a style reference. It is a JPEG without transparency, it is not cut up, and the game does not draw it.
 
@@ -43,11 +44,11 @@ Click the game first, so the page has keyboard focus.
 | Left / Right arrows, or A / D | Walk |
 | Space | Jump |
 | Up arrow, or W | Jump (BeePlayer reads these as well) |
-| Bottom-left ◄ / ► buttons | Walk |
-| Bottom-right ↑ button | Jump |
+| Bottom-left left / right buttons | Walk |
+| Bottom-right jump button | Jump |
 | Tap 🔊, or press M | Mute or unmute the music |
 
-On a phone, turn it to landscape. The first touch on the game enters fullscreen and hides the browser bars. The game fills the visible screen and keeps the 960×540 proportions, including after leaving fullscreen and after rotating the phone. Hold a direction and the action button together to jump while walking. In portrait, the page asks you to turn the phone sideways. Add Billy Debug to the home screen to open it in landscape without the browser bars. The on-screen buttons are BeeEngine's `BeeTouchControls`, turned on with `enableTouchControls()` and laid out in `src/touch-controls.js`. Keyboard controls and the page layout stay the same on a PC.
+On a phone, turn it to landscape. The first touch on the game enters fullscreen and hides the browser bars. The game fills the visible screen and keeps the 960×540 proportions, including after leaving fullscreen and after rotating the phone. Hold a direction and the action button together to jump while walking. In portrait, the page asks you to turn the phone sideways. Add Billy Debug to the home screen to open it in landscape without the browser bars. The on-screen buttons are BeeEngine's `BeeTouchControls`, turned on with `enableTouchControls()` and laid out in `src/touch-controls.js`. They use the 3D button images, and a press draws the button smaller and darker. If an image cannot load, the old circle buttons stay available. Keyboard controls and the page layout stay the same on a PC.
 
 ## Install
 
@@ -101,13 +102,16 @@ Billy-Debug/
 ├── .nojekyll                  # GitHub Pages keeps node_modules and the import map
 ├── index.html                 # page, import map, canvas, controls
 ├── manifest.webmanifest       # home screen: fullscreen, landscape
-├── package.json               # version 0.1.23, dependency beeengine ^2.15.0
+├── package.json               # version 0.1.24, dependency beeengine ^2.15.0
 ├── package-lock.json
 ├── CREDITS-AUDIO.md           # music and sound credits
 ├── assets/
 │   ├── billy.png              # 1024×1024 sheet, 4×4 frames of 256×256
 │   ├── favicon.png            # 512×512 icon for the tab and the home screen
 │   ├── reward-bit.png         # 128×128 collectible reward
+│   ├── touch-left.png         # 128×128 left touch button
+│   ├── touch-right.png        # 128×128 right touch button
+│   ├── touch-jump.png         # 128×128 jump touch button
 │   ├── tiles.jpeg             # style reference, not used as a texture
 │   ├── tileset.png            # tiles drawn by Level 01
 │   ├── enemies-level1.png     # spider, ladybug, drone, and caterpillar
@@ -123,7 +127,7 @@ Billy-Debug/
 │   └── livell1.json           # Tiled map for Level 01
 ├── src/
 │   ├── main.js                # boot, map load, keyboard and touch controls
-│   ├── touch-controls.js      # compact phone buttons
+│   ├── touch-controls.js      # phone buttons drawn from images
 │   ├── level.js               # level 01 from the Tiled map, backdrop, collision
 │   ├── billy.js               # sheet, clips, animator
 │   ├── enemies.js             # Level 01 enemies, patrol, and drawing
@@ -135,7 +139,7 @@ Billy-Debug/
 
 `assets/billy.png` frames:
 
-| Row | Frames | Use in 0.1.23 |
+| Row | Frames | Use in 0.1.24 |
 | --- | --- | --- |
 | 1 | 0–3 | Idle |
 | 2 | 4–7 | Run |

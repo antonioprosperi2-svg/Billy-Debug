@@ -4,6 +4,12 @@ All notable changes to Billy Debug are documented in this file.
 
 The format is based on Keep a Changelog, and this project follows Semantic Versioning.
 
+## [0.1.24] - 2026-12-23
+
+### Changed
+
+- Bigger 3D touch buttons drawn from images, with a larger touch area.
+
 ## [0.1.23] - 2026-12-23
 
 ### Fixed

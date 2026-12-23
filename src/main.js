@@ -44,6 +44,16 @@ async function loadOptionalSound(game, name, baseName) {
   }
 }
 
+async function loadOptionalImage(game, name, url) {
+  try {
+    const image = await game.assets.loadImage(name, url);
+    if (image && image.width > 0 && image.height > 0) return image;
+    return null;
+  } catch (error) {
+    return null;
+  }
+}
+
 function keepGameKeys() {
   window.addEventListener('keydown', (event) => {
     const tag = document.activeElement && document.activeElement.tagName;
@@ -145,12 +155,23 @@ async function boot() {
 
   const game = new BeeEngine(canvas, 960, 540);
   game.ctx.imageSmoothingEnabled = true;
-  layoutTouchControls(game.enableTouchControls());
+  const touchControls = layoutTouchControls(game.enableTouchControls());
   if (game.audio && typeof game.audio.mute === 'function') {
     game.audio.mute('master', readMuted());
   }
 
   try {
+    const touchLeftUrl = new URL('../assets/touch-left.png', import.meta.url).href;
+    const touchRightUrl = new URL('../assets/touch-right.png', import.meta.url).href;
+    const touchJumpUrl = new URL('../assets/touch-jump.png', import.meta.url).href;
+    if (touchControls) {
+      touchControls.buttonImages = {
+        left: await loadOptionalImage(game, 'touch-left', touchLeftUrl),
+        right: await loadOptionalImage(game, 'touch-right', touchRightUrl),
+        action: await loadOptionalImage(game, 'touch-jump', touchJumpUrl)
+      };
+    }
+
     const billyUrl = new URL('../assets/billy.png', import.meta.url).href;
     const image = await game.assets.loadImage('billy', billyUrl);
     const bgUrl = new URL('../assets/bg-level1.png', import.meta.url).href;

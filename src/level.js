@@ -13,8 +13,8 @@ const SPRITE_SIDE_INSET = Math.ceil((BILLY_SIZE - BILLY_HIT_W) / 2);
 const REWARD_SIZE = 40;
 const REWARD_BOB = 4;
 const REWARD_BOB_SPEED = 2.4;
-// Touch buttons are 84px with a 20px margin, so the dialogue box stays above that strip.
-const DIALOGUE_BOTTOM = VIEW_H - 84 - 20 - 12;
+// Touch buttons are 120px with a 20px margin, so the dialogue box stays above that strip.
+const DIALOGUE_BOTTOM = VIEW_H - 120 - 20 - 12;
 const GAME_OVER_OVERLAY = 'rgba(0, 0, 0, 0.6)';
 const GAME_OVER_TITLE = '#e7fff2';
 const GAME_OVER_BUTTON_FILL = 'rgba(7, 17, 26, 0.82)';
