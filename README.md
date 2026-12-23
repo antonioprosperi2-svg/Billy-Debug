@@ -4,16 +4,17 @@
 
 # Billy Debug
 
-**Version 0.1.19**. The game is playable in the browser on a PC and, in landscape, on a phone. It can be opened on GitHub Pages.
+**Version 0.1.20**. The game is playable in the browser on a PC and, in landscape, on a phone. It can be opened on GitHub Pages.
 
 Billy Debug is a 2D platform game. Billy is the child of [BeeEngine](https://www.npmjs.com/package/beeengine) and BeeLadybug: he crosses levels made of code and fixes bugs with his wrench. BeeEngine is the engine that runs the game. BeeLadybug is BeeEngine's debug companion, the console and hitbox overlay that ships inside the engine. Billy inherits both: a character who walks through code, and a world that looks like a board under repair.
 
 This repository is the game. It is not a fork of the engine.
 
-## This version (0.1.19)
+## This version (0.1.20)
 
 Level 01, Boot Sequence, is the first playable stage.
 
+- Level 01 plays its music in a loop. Tap 🔊 or press M to mute or unmute. The choice stays after a reload.
 - When Billy dies, a Game Over screen shows Retry and Home. Both restart Level 01 for now. The screen uses the Billy Debug UI images.
 - Level 01 has four enemies: spider, ladybug, drone, and caterpillar. Jump on them to defeat them. Touching one from the side shows Game Over.
 - At the start of Level 01, Billy introduces himself with a short BeeDialogue.
@@ -28,7 +29,7 @@ Level 01, Boot Sequence, is the first playable stage.
 - Level 01 has collectible rewards from `assets/reward-bit.png`, placed on the `rewards` points in `maps/livell1.json`. They float gently and disappear when Billy touches them, without blocking him. A counter in the top-right corner shows how many he has collected.
 - Controls are shown on the page. On a phone the game is played in landscape and fills the visible screen. The first touch enters fullscreen so the browser bars do not cover the buttons. BeeTouchControls draws compact buttons: bottom-left ◄ and ► walk, and bottom-right ↑ jumps. Two fingers can hold a direction and jump together. Portrait asks the player to turn the phone. Adding Billy Debug to the home screen opens it without the browser bars.
 
-Not in this version: sound, and the wrench animation (the fourth row of the sheet). `assets/tiles.jpeg` is a style reference. It is a JPEG without transparency, it is not cut up, and the game does not draw it.
+Not in this version: sound effects, title music, and the wrench animation (the fourth row of the sheet). `assets/tiles.jpeg` is a style reference. It is a JPEG without transparency, it is not cut up, and the game does not draw it.
 
 ## Controls
 
@@ -41,6 +42,7 @@ Click the game first, so the page has keyboard focus.
 | Up arrow, or W | Jump (BeePlayer reads these as well) |
 | Bottom-left ◄ / ► buttons | Walk |
 | Bottom-right ↑ button | Jump |
+| Tap 🔊, or press M | Mute or unmute the music |
 
 On a phone, turn it to landscape. The first touch on the game enters fullscreen and hides the browser bars. The game fills the visible screen and keeps the 960×540 proportions, including after leaving fullscreen and after rotating the phone. Hold a direction and the action button together to jump while walking. In portrait, the page asks you to turn the phone sideways. Add Billy Debug to the home screen to open it in landscape without the browser bars. The on-screen buttons are BeeEngine's `BeeTouchControls`, turned on with `enableTouchControls()` and laid out in `src/touch-controls.js`. Keyboard controls and the page layout stay the same on a PC.
 
@@ -96,8 +98,9 @@ Billy-Debug/
 ├── .nojekyll                  # GitHub Pages keeps node_modules and the import map
 ├── index.html                 # page, import map, canvas, controls
 ├── manifest.webmanifest       # home screen: fullscreen, landscape
-├── package.json               # version 0.1.19, dependency beeengine ^2.15.0
+├── package.json               # version 0.1.20, dependency beeengine ^2.15.0
 ├── package-lock.json
+├── CREDITS-AUDIO.md           # music and sound credits
 ├── assets/
 │   ├── billy.png              # 1024×1024 sheet, 4×4 frames of 256×256
 │   ├── favicon.png            # 512×512 icon for the tab and the home screen
@@ -105,7 +108,10 @@ Billy-Debug/
 │   ├── tiles.jpeg             # style reference, not used as a texture
 │   ├── tileset.png            # tiles drawn by Level 01
 │   ├── enemies-level1.png     # spider, ladybug, drone, and caterpillar
-│   └── bg-level1.png          # parallax background for Level 01
+│   ├── bg-level1.png          # parallax background for Level 01
+│   └── audio/
+│       ├── music-level1.ogg   # Level 01 music
+│       └── music-level1.mp3   # Level 01 music for browsers without Ogg
 ├── maps/
 │   └── livell1.json           # Tiled map for Level 01
 ├── src/
@@ -122,7 +128,7 @@ Billy-Debug/
 
 `assets/billy.png` frames:
 
-| Row | Frames | Use in 0.1.19 |
+| Row | Frames | Use in 0.1.20 |
 | --- | --- | --- |
 | 1 | 0–3 | Idle |
 | 2 | 4–7 | Run |
@@ -136,6 +142,7 @@ Billy-Debug/
   - npm: https://www.npmjs.com/package/beeengine
   - source: https://github.com/antonioprosperi2-svg/BeeEngine-V2.0
 - **BeeLadybug** is part of BeeEngine (the debug console and hitbox overlay). Billy is named as its child in the fiction of the game. This version does not turn the overlay on. In BeeEngine it is opened with F2 after `enableLadybug()`.
+- **Audio** — Level 01 music and the planned sound effects are listed in [CREDITS-AUDIO.md](CREDITS-AUDIO.md).
 
 Engine bugs and engine features belong in the BeeEngine project (BeeEngine-V2.5.0), not in edits under `node_modules/beeengine`.
 

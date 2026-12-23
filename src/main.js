@@ -13,6 +13,27 @@ const GAME_KEYS = new Set([
   'KeyW'
 ]);
 
+const MUTE_KEY = 'billy-debug-muted';
+
+function readMuted() {
+  try {
+    return localStorage.getItem(MUTE_KEY) === 'true';
+  } catch (error) {
+    return false;
+  }
+}
+
+function musicUrl() {
+  let ogg = '';
+  try {
+    ogg = new Audio().canPlayType('audio/ogg; codecs="vorbis"');
+  } catch (error) {
+    ogg = '';
+  }
+  const file = ogg ? 'music-level1.ogg' : 'music-level1.mp3';
+  return new URL(`../assets/audio/${file}`, import.meta.url).href;
+}
+
 function keepGameKeys() {
   window.addEventListener('keydown', (event) => {
     const tag = document.activeElement && document.activeElement.tagName;
@@ -113,6 +134,9 @@ async function boot() {
   const game = new BeeEngine(canvas, 960, 540);
   game.ctx.imageSmoothingEnabled = true;
   layoutTouchControls(game.enableTouchControls());
+  if (game.audio && typeof game.audio.mute === 'function') {
+    game.audio.mute('master', readMuted());
+  }
 
   try {
     const billyUrl = new URL('../assets/billy.png', import.meta.url).href;
@@ -131,6 +155,12 @@ async function boot() {
       retry: await game.assets.loadImage('ui-retry', retryUrl),
       home: await game.assets.loadImage('ui-home', homeUrl)
     };
+    let musicTrack = null;
+    try {
+      musicTrack = await game.assets.loadSound('music-level1', musicUrl());
+    } catch (error) {
+      musicTrack = null;
+    }
 
     const mapUrl = new URL('../maps/livell1.json', import.meta.url).href;
     const response = await fetch(mapUrl);
@@ -141,7 +171,7 @@ async function boot() {
     tilemap.load(mapJson);
     if (!tilemap.isLoaded) throw new Error('The level map could not be read.');
 
-    game.scenes.add('level-one', createLevelOne(game, image, tilemap, mapJson, background, rewardImage, enemiesImage, uiImages));
+    game.scenes.add('level-one', createLevelOne(game, image, tilemap, mapJson, background, rewardImage, enemiesImage, uiImages, musicTrack));
     game.setScene('level-one');
     game.start();
     hideStatus();

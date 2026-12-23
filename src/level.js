@@ -23,6 +23,10 @@ const GAME_OVER_ICON = '#e7fff2';
 const GAME_OVER_BUTTON_R = 36;
 const GAME_OVER_BUTTON_Y = 318;
 const GAME_OVER_BUTTON_GAP = 56;
+const MUTE_KEY = 'billy-debug-muted';
+const MUTE_BUTTON_R = 22;
+const MUTE_BUTTON_X = VIEW_W - 42;
+const MUTE_BUTTON_Y = 66;
 const INTRO_TREE = {
   start: 'boot',
   nodes: {
@@ -143,6 +147,79 @@ function drawHomeIcon(ctx, x, y) {
 
 function uiReady(image) {
   return !!(image && image.width > 0 && image.height > 0);
+}
+
+function muteButton() {
+  return { x: MUTE_BUTTON_X, y: MUTE_BUTTON_Y, radius: MUTE_BUTTON_R };
+}
+
+function hitMuteButton(x, y) {
+  if (!Number.isFinite(x) || !Number.isFinite(y)) return false;
+  const button = muteButton();
+  const dx = x - button.x;
+  const dy = y - button.y;
+  return dx * dx + dy * dy <= button.radius * button.radius;
+}
+
+function isMuted(game) {
+  return !!(game && game.audio && game.audio.master && game.audio.master.mute);
+}
+
+function setMuted(game, muted) {
+  if (game && game.audio && typeof game.audio.mute === 'function') {
+    game.audio.mute('master', muted === true);
+  }
+  try {
+    localStorage.setItem(MUTE_KEY, muted === true ? 'true' : 'false');
+  } catch (error) {
+    // Private mode can block storage. The mixer still keeps the choice for this visit.
+  }
+}
+
+function toggleMute(game) {
+  setMuted(game, !isMuted(game));
+}
+
+function handleMuteInput(game, input) {
+  if (!input) return false;
+  if (input.wasPressed('KeyM')) {
+    toggleMute(game);
+    return true;
+  }
+  if (input.mouse && input.mouse.wasPressed && hitMuteButton(input.mouse.x, input.mouse.y)) {
+    toggleMute(game);
+    return true;
+  }
+  return false;
+}
+
+function startLevelMusic(scene, game, musicTrack) {
+  if (!scene || scene.musicStarted || !musicTrack) return;
+  scene.musicStarted = true;
+  if (!game || !game.audio || typeof game.audio.music !== 'function') return;
+  try {
+    game.audio.music(musicTrack, { loop: true, volume: 0.5 });
+  } catch (error) {
+    // Autoplay or a missing decoder must not stop the level.
+  }
+}
+
+function drawMuteButton(ctx, game) {
+  const button = muteButton();
+  const muted = isMuted(game);
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(button.x, button.y, button.radius, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(7, 17, 26, 0.72)';
+  ctx.fill();
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = 'rgba(61, 255, 154, 0.75)';
+  ctx.stroke();
+  ctx.font = '20px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(muted ? '🔇' : '🔊', button.x, button.y + 1);
+  ctx.restore();
 }
 
 function drawGameOver(ctx, scene, uiImages) {
@@ -409,7 +486,7 @@ function drawHud(ctx, collected, total, rewardImage) {
   ctx.restore();
 }
 
-export function createLevelOne(game, billyImage, tilemap, mapJson, background, rewardImage, enemiesImage, uiImages) {
+export function createLevelOne(game, billyImage, tilemap, mapJson, background, rewardImage, enemiesImage, uiImages, musicTrack) {
   const mapWidth = mapJson && mapJson.width ? mapJson.width * mapJson.tilewidth : VIEW_W;
   const mapHeight = mapJson && mapJson.height ? mapJson.height * mapJson.tileheight : VIEW_H;
   const worldWidth = Math.max(VIEW_W, mapWidth);
@@ -501,6 +578,7 @@ export function createLevelOne(game, billyImage, tilemap, mapJson, background, r
       this.billyPrevBottom = billy.worldY + billy.height;
       this.gameOver = false;
       this.gameOverHold = false;
+      startLevelMusic(this, game, musicTrack);
     },
 
     lateUpdate(dt) {
@@ -580,6 +658,8 @@ export function createLevelOne(game, billyImage, tilemap, mapJson, background, r
     },
 
     update(dt, input) {
+      if (handleMuteInput(game, input)) return;
+
       if (this.gameOver) {
         if (input && (input.wasPressed('Enter') || input.wasPressed('NumpadEnter'))) {
           restartFromSpawn(this);
@@ -666,19 +746,22 @@ export function createLevelOne(game, billyImage, tilemap, mapJson, background, r
       drawHud(ctx, this.collected || 0, rewards.length, rewardImage);
       if (this.gameOver) {
         drawGameOver(ctx, this, uiImages);
+        drawMuteButton(ctx, game);
         return;
       }
-      if (!this.dialogue || !this.dialogue.isOpen()) return;
-      const width = 720;
-      this.dialogue.draw(ctx, {
-        x: (VIEW_W - width) / 2,
-        y: DIALOGUE_BOTTOM - 96,
-        width,
-        height: 96,
-        font: '16px ui-monospace, Consolas, monospace',
-        textColor: '#e7fff2',
-        speakerColor: '#ffe08a'
-      });
+      if (this.dialogue && this.dialogue.isOpen()) {
+        const width = 720;
+        this.dialogue.draw(ctx, {
+          x: (VIEW_W - width) / 2,
+          y: DIALOGUE_BOTTOM - 96,
+          width,
+          height: 96,
+          font: '16px ui-monospace, Consolas, monospace',
+          textColor: '#e7fff2',
+          speakerColor: '#ffe08a'
+        });
+      }
+      drawMuteButton(ctx, game);
     }
   };
 }

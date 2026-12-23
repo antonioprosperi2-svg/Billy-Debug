@@ -4,6 +4,12 @@ All notable changes to Billy Debug are documented in this file.
 
 The format is based on Keep a Changelog, and this project follows Semantic Versioning.
 
+## [0.1.20] - 2026-12-23
+
+### Added
+
+- Level 01 music in a loop and mute button (Issue #23).
+
 ## [0.1.19] - 2026-12-23
 
 ### Changed
