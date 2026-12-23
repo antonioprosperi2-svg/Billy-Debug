@@ -204,6 +204,59 @@ function startLevelMusic(scene, game, musicTrack) {
   }
 }
 
+const JUMP_VOLUME = 0.6;
+const STEP_VOLUME = 0.3;
+const STEP_INTERVAL = 0.3;
+
+function playSfx(game, sound, volume) {
+  if (!sound || !game || !game.audio || typeof game.audio.play !== 'function') return null;
+  try {
+    return game.audio.play(sound, { bus: 'sfx', volume });
+  } catch (error) {
+    return null;
+  }
+}
+
+function resetSteps(scene) {
+  if (!scene) return;
+  scene.stepTimer = 0;
+  scene.stepReady = true;
+}
+
+function stepStillPlaying(scene) {
+  if (scene.stepVoice && !scene.stepVoice.stopped) return true;
+  const started = scene.stepStartedAt;
+  const duration = scene.stepDuration;
+  if (!started || !(duration > 0)) return false;
+  return (performance.now() - started) / 1000 < duration;
+}
+
+function updateSteps(scene, game, stepSound, dt) {
+  const billy = scene && scene.billy;
+  const walking = !!(billy
+    && !scene.gameOver
+    && isStandingOn(billy, scene.solids || [])
+    && Math.abs(billy.vx) > 1);
+  if (!walking) {
+    resetSteps(scene);
+    return;
+  }
+  if (stepStillPlaying(scene)) return;
+
+  const step = Number.isFinite(dt) && dt > 0 ? dt : 0;
+  if (!scene.stepReady) {
+    scene.stepTimer = (scene.stepTimer || 0) + step;
+    if (scene.stepTimer < STEP_INTERVAL) return;
+  }
+
+  const voice = playSfx(game, stepSound, STEP_VOLUME);
+  scene.stepVoice = voice;
+  scene.stepStartedAt = performance.now();
+  scene.stepDuration = stepSound && Number.isFinite(stepSound.duration) ? stepSound.duration : 0;
+  scene.stepTimer = 0;
+  scene.stepReady = false;
+}
+
 function drawMuteButton(ctx, game) {
   const button = muteButton();
   const muted = isMuted(game);
@@ -486,7 +539,10 @@ function drawHud(ctx, collected, total, rewardImage) {
   ctx.restore();
 }
 
-export function createLevelOne(game, billyImage, tilemap, mapJson, background, rewardImage, enemiesImage, uiImages, musicTrack) {
+export function createLevelOne(game, billyImage, tilemap, mapJson, background, rewardImage, enemiesImage, uiImages, musicTrack, soundEffects) {
+  const sfx = soundEffects && typeof soundEffects === 'object' ? soundEffects : {};
+  const jumpSound = sfx.jump || null;
+  const stepSound = sfx.step || null;
   const mapWidth = mapJson && mapJson.width ? mapJson.width * mapJson.tilewidth : VIEW_W;
   const mapHeight = mapJson && mapJson.height ? mapJson.height * mapJson.tileheight : VIEW_H;
   const worldWidth = Math.max(VIEW_W, mapWidth);
@@ -521,6 +577,12 @@ export function createLevelOne(game, billyImage, tilemap, mapJson, background, r
       );
       game.addEntity(billy);
       game.collisions.add('player', billy);
+      const rawJump = billy.jump.bind(billy);
+      billy.jump = function jumpAndPlay() {
+        const grounded = this.isGrounded;
+        rawJump();
+        if (grounded && !this.isGrounded) playSfx(game, jumpSound, JUMP_VOLUME);
+      };
 
       // Future hooks: BeeQuest and BeePost can listen to this dialogue later.
       if (!this.dialogue) {
@@ -578,6 +640,11 @@ export function createLevelOne(game, billyImage, tilemap, mapJson, background, r
       this.billyPrevBottom = billy.worldY + billy.height;
       this.gameOver = false;
       this.gameOverHold = false;
+      this.stepTimer = 0;
+      this.stepReady = true;
+      this.stepVoice = null;
+      this.stepStartedAt = 0;
+      this.stepDuration = 0;
       startLevelMusic(this, game, musicTrack);
     },
 
@@ -588,6 +655,7 @@ export function createLevelOne(game, billyImage, tilemap, mapJson, background, r
       if (this.gameOver) {
         billy.vx = 0;
         billy.vy = 0;
+        resetSteps(this);
         return;
       }
       if (billy.worldY < 0) {
@@ -652,9 +720,11 @@ export function createLevelOne(game, billyImage, tilemap, mapJson, background, r
       }
 
       this.billyPrevBottom = billy.worldY + billy.height;
+      updateSteps(this, game, stepSound, step);
 
       if (billy.worldY <= this.worldHeight) return;
       triggerGameOver(this);
+      resetSteps(this);
     },
 
     update(dt, input) {

@@ -23,15 +23,25 @@ function readMuted() {
   }
 }
 
-function musicUrl() {
-  let ogg = '';
+function canPlayOgg() {
   try {
-    ogg = new Audio().canPlayType('audio/ogg; codecs="vorbis"');
+    return !!new Audio().canPlayType('audio/ogg; codecs="vorbis"');
   } catch (error) {
-    ogg = '';
+    return false;
   }
-  const file = ogg ? 'music-level1.ogg' : 'music-level1.mp3';
+}
+
+function audioUrl(baseName) {
+  const file = canPlayOgg() ? `${baseName}.ogg` : `${baseName}.mp3`;
   return new URL(`../assets/audio/${file}`, import.meta.url).href;
+}
+
+async function loadOptionalSound(game, name, baseName) {
+  try {
+    return await game.assets.loadSound(name, audioUrl(baseName));
+  } catch (error) {
+    return null;
+  }
 }
 
 function keepGameKeys() {
@@ -155,12 +165,11 @@ async function boot() {
       retry: await game.assets.loadImage('ui-retry', retryUrl),
       home: await game.assets.loadImage('ui-home', homeUrl)
     };
-    let musicTrack = null;
-    try {
-      musicTrack = await game.assets.loadSound('music-level1', musicUrl());
-    } catch (error) {
-      musicTrack = null;
-    }
+    const musicTrack = await loadOptionalSound(game, 'music-level1', 'music-level1');
+    const soundEffects = {
+      jump: await loadOptionalSound(game, 'sfx-jump', 'sfx-jump'),
+      step: await loadOptionalSound(game, 'sfx-step', 'sfx-step')
+    };
 
     const mapUrl = new URL('../maps/livell1.json', import.meta.url).href;
     const response = await fetch(mapUrl);
@@ -171,7 +180,7 @@ async function boot() {
     tilemap.load(mapJson);
     if (!tilemap.isLoaded) throw new Error('The level map could not be read.');
 
-    game.scenes.add('level-one', createLevelOne(game, image, tilemap, mapJson, background, rewardImage, enemiesImage, uiImages, musicTrack));
+    game.scenes.add('level-one', createLevelOne(game, image, tilemap, mapJson, background, rewardImage, enemiesImage, uiImages, musicTrack, soundEffects));
     game.setScene('level-one');
     game.start();
     hideStatus();

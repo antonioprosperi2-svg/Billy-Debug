@@ -4,6 +4,12 @@ All notable changes to Billy Debug are documented in this file.
 
 The format is based on Keep a Changelog, and this project follows Semantic Versioning.
 
+## [0.1.21] - 2026-12-23
+
+### Added
+
+- Jump and step sound effects.
+
 ## [0.1.20] - 2026-12-23
 
 ### Added

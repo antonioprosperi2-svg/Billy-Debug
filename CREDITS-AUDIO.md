@@ -18,6 +18,8 @@ Licenza completa: [CC0 1.0 Universal (Public Domain Dedication)](https://creativ
 | `assets/audio/sfx-gameover.ogg` / `.mp3` | `Lose/OGG/Lose.ogg` (da *Sound effects Mini Pack1.5*) | phoenix1291 (SwissArcadeGameEntertainment) | [OpenGameArt](https://opengameart.org/content/sound-effects-mini-pack15) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | No (consigliato comunque) |
 | `assets/audio/sfx-step.ogg` / `.mp3` | `Ejimas1.ogg` (da *Step sound (walking)*) | IgnasD | [OpenGameArt](https://opengameart.org/content/step-sound-walking) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | No (consigliato comunque) |
 | `assets/audio/sfx-click.ogg` / `.mp3` | `Audio/click_001.ogg` (da *Interface Sounds*) | Kenney | [Kenney.nl](https://kenney.nl/assets/interface-sounds) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | No (consigliato comunque) |
+| `assets/audio/sfx-doublejump.ogg` / `.mp3` | Effetto originale (doppio salto) | Creato su misura per Billy Debug | — | Di proprietà del progetto Billy Debug | No |
+| `assets/audio/sfx-land.ogg` / `.mp3` | Effetto originale (atterraggio) | Creato su misura per Billy Debug | — | Di proprietà del progetto Billy Debug | No |
 
 ---
 
