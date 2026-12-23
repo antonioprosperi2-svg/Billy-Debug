@@ -141,7 +141,11 @@ function drawHomeIcon(ctx, x, y) {
   ctx.fill();
 }
 
-function drawGameOver(ctx, scene) {
+function uiReady(image) {
+  return !!(image && image.width > 0 && image.height > 0);
+}
+
+function drawGameOver(ctx, scene, uiImages) {
   const retry = { x: VIEW_W / 2 - GAME_OVER_BUTTON_GAP, y: GAME_OVER_BUTTON_Y, radius: GAME_OVER_BUTTON_R };
   const home = { x: VIEW_W / 2 + GAME_OVER_BUTTON_GAP, y: GAME_OVER_BUTTON_Y, radius: GAME_OVER_BUTTON_R };
   scene.gameOverButtons = { retry, home };
@@ -150,15 +154,29 @@ function drawGameOver(ctx, scene) {
   ctx.fillStyle = GAME_OVER_OVERLAY;
   ctx.fillRect(0, 0, VIEW_W, VIEW_H);
 
-  ctx.fillStyle = GAME_OVER_TITLE;
-  ctx.font = '700 42px ui-monospace, Consolas, monospace';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText('GAME OVER', VIEW_W / 2, 210);
+  const images = uiImages && typeof uiImages === 'object' ? uiImages : {};
+  ctx.imageSmoothingEnabled = true;
+
+  if (uiReady(images.gameOver)) {
+    ctx.drawImage(images.gameOver, (VIEW_W - 320) / 2, 210 - 30, 320, 60);
+  } else {
+    ctx.fillStyle = GAME_OVER_TITLE;
+    ctx.font = '700 42px ui-monospace, Consolas, monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('GAME OVER', VIEW_W / 2, 210);
+  }
 
   const buttons = [retry, home];
+  const buttonImages = [images.retry, images.home];
   for (let i = 0; i < buttons.length; i++) {
     const button = buttons[i];
+    const picture = buttonImages[i];
+    if (uiReady(picture)) {
+      const size = button.radius * 2;
+      ctx.drawImage(picture, button.x - button.radius, button.y - button.radius, size, size);
+      continue;
+    }
     ctx.beginPath();
     ctx.arc(button.x, button.y, button.radius, 0, Math.PI * 2);
     ctx.fillStyle = GAME_OVER_BUTTON_FILL;
@@ -391,7 +409,7 @@ function drawHud(ctx, collected, total, rewardImage) {
   ctx.restore();
 }
 
-export function createLevelOne(game, billyImage, tilemap, mapJson, background, rewardImage, enemiesImage) {
+export function createLevelOne(game, billyImage, tilemap, mapJson, background, rewardImage, enemiesImage, uiImages) {
   const mapWidth = mapJson && mapJson.width ? mapJson.width * mapJson.tilewidth : VIEW_W;
   const mapHeight = mapJson && mapJson.height ? mapJson.height * mapJson.tileheight : VIEW_H;
   const worldWidth = Math.max(VIEW_W, mapWidth);
@@ -647,7 +665,7 @@ export function createLevelOne(game, billyImage, tilemap, mapJson, background, r
       const rewards = this.rewards || [];
       drawHud(ctx, this.collected || 0, rewards.length, rewardImage);
       if (this.gameOver) {
-        drawGameOver(ctx, this);
+        drawGameOver(ctx, this, uiImages);
         return;
       }
       if (!this.dialogue || !this.dialogue.isOpen()) return;

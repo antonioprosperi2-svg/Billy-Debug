@@ -4,6 +4,12 @@ All notable changes to Billy Debug are documented in this file.
 
 The format is based on Keep a Changelog, and this project follows Semantic Versioning.
 
+## [0.1.19] - 2026-12-23
+
+### Changed
+
+- Game Over screen uses ui-gameover, ui-retry and ui-home images (Issue #N).
+
 ## [0.1.18] - 2026-12-23
 
 ### Added

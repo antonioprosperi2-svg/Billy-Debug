@@ -1,6 +1,6 @@
 {
   "name": "billy-debug",
-  "version": "0.1.18",
+  "version": "0.1.19",
   "description": "Billy Debug is a 2D platform game. Billy, child of BeeEngine and BeeLadybug, crosses levels made of code and fixes bugs with his wrench.",
   "scripts": {
     "start": "node scripts/serve.js"

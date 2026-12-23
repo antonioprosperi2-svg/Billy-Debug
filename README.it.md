@@ -3,17 +3,17 @@
 ![Billy-Debug](https://beeenginejs.com/wp-content/uploads/2026/12/006bdc8b4ec868b21ae2199325cd8d391628ea632df0319d739286adf53bc2ca.png)
 # Billy Debug
 
-**Versione 0.1.18**. Il gioco è giocabile nel browser su PC e, in orizzontale, su telefono. Si può aprire su GitHub Pages.
+**Versione 0.1.19**. Il gioco è giocabile nel browser su PC e, in orizzontale, su telefono. Si può aprire su GitHub Pages.
 
 Billy Debug è un platform 2D. Billy è il figlio di [BeeEngine](https://www.npmjs.com/package/beeengine) e di BeeLadybug: attraversa livelli fatti di codice e sistema i bug con la chiave inglese. BeeEngine è il motore che esegue il gioco. BeeLadybug è la compagna di debug di BeeEngine, la console e l'overlay delle hitbox inclusi nel motore. Billy eredita entrambi: un personaggio che cammina nel codice, e un mondo che sembra una scheda in riparazione.
 
 Questo repository è il gioco. Non è un fork del motore.
 
-## Questa versione (0.1.18)
+## Questa versione (0.1.19)
 
 Il livello 01, Boot Sequence, è il primo stage giocabile.
 
-- Quando Billy muore, una schermata Game Over mostra Retry e Home. Per ora entrambi riavviano il livello 01.
+- Quando Billy muore, una schermata Game Over mostra Retry e Home. Per ora entrambi riavviano il livello 01. La schermata usa le immagini UI di Billy Debug.
 - Il livello 01 ha quattro nemici: ragno, coccinella, drone e bruco. Saltargli sopra li sconfigge. Toccarli di lato mostra Game Over.
 - All'inizio del livello 01 Billy si presenta con un breve dialogo BeeDialogue.
 - Un salto premuto poco prima di atterrare viene ricordato e Billy salta appena tocca terra.
@@ -95,7 +95,7 @@ Billy-Debug/
 ├── .nojekyll                  # GitHub Pages tiene node_modules e la import map
 ├── index.html                 # pagina, import map, canvas, controlli
 ├── manifest.webmanifest       # schermata Home: schermo intero, orizzontale
-├── package.json               # versione 0.1.18, dipendenza beeengine ^2.15.0
+├── package.json               # versione 0.1.19, dipendenza beeengine ^2.15.0
 ├── package-lock.json
 ├── assets/
 │   ├── billy.png              # sheet 1024×1024, 4×4 frame da 256×256
@@ -121,7 +121,7 @@ Billy-Debug/
 
 Frame di `assets/billy.png`:
 
-| Riga | Frame | Uso in 0.1.18 |
+| Riga | Frame | Uso in 0.1.19 |
 | --- | --- | --- |
 | 1 | 0–3 | Idle |
 | 2 | 4–7 | Corsa |
