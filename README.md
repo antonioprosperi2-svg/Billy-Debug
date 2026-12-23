@@ -4,16 +4,17 @@
 
 # Billy Debug
 
-**Version 0.1.25**. The game is playable in the browser on a PC and, in landscape, on a phone. It can be opened on GitHub Pages.
+**Version 0.1.26**. The game is playable in the browser on a PC and, in landscape, on a phone. It can be opened on GitHub Pages.
 
 Billy Debug is a 2D platform game. Billy is the child of [BeeEngine](https://www.npmjs.com/package/beeengine) and BeeLadybug: he crosses levels made of code and fixes bugs with his wrench. BeeEngine is the engine that runs the game. BeeLadybug is BeeEngine's debug companion, the console and hitbox overlay that ships inside the engine. Billy inherits both: a character who walks through code, and a world that looks like a board under repair.
 
 This repository is the game. It is not a fork of the engine.
 
-## This version (0.1.25)
+## This version (0.1.26)
 
 Level 01, Boot Sequence, is the first playable stage.
 
+- Level 01 goal: a wrench floats at the `goal` point in `maps/livell1.json`. When Billy touches it, he stops, faces right, and types at the computer for about 1.5 seconds. The computer is decoration on the `arredi` layer: it is drawn, and it is not solid. Then the wrench disappears, Billy raises the wrench, a teleport effect plays, and the screen fades to **BUG 1/5 FIXED!** with the bits collected. Retry and Home restart Level 01. Taking the wrench plays the reward sound. During that sequence enemies cannot hurt Billy, and he cannot fall. If the map has no `goal` object, the level plays as before.
 - Reward and stomp sound effects. Collecting a bit plays the reward sound, and jumping on an enemy plays the stomp sound. A side hit does not play the stomp. Fast pickups restart the reward sound instead of stacking it.
 - Bigger 3D touch buttons drawn from images, with a larger touch area. Left and right sit at the bottom-left, jump sits at the bottom-right, and a pressed button draws smaller and darker.
 - Jumping no longer moves the Level 01 platforms down. The camera still follows Billy left and right.
@@ -34,7 +35,7 @@ Level 01, Boot Sequence, is the first playable stage.
 - Level 01 has collectible rewards from `assets/reward-bit.png`, placed on the `rewards` points in `maps/livell1.json`. They float gently and disappear when Billy touches them, without blocking him. A counter in the top-right corner shows how many he has collected.
 - Controls are shown on the page. On a phone the game is played in landscape and fills the visible screen. The first touch enters fullscreen so the browser bars do not cover the buttons. BeeTouchControls draws the button images `assets/touch-left.png`, `assets/touch-right.png`, and `assets/touch-jump.png`: bottom-left left and right walk, and bottom-right jump. The touch area is larger than the drawing. Two fingers can hold a direction and jump together. Portrait asks the player to turn the phone. Adding Billy Debug to the home screen opens it without the browser bars.
 
-Not in this version: Game Over, landing, and double-jump sounds, title music, and the wrench animation (the fourth row of the sheet). `assets/tiles.jpeg` is a style reference. It is a JPEG without transparency, it is not cut up, and the game does not draw it.
+Not in this version: Game Over, landing, and double-jump sounds, and title music. `assets/tiles.jpeg` is a style reference. It is a JPEG without transparency, it is not cut up, and the game does not draw it.
 
 ## Controls
 
@@ -103,12 +104,15 @@ Billy-Debug/
 ├── .nojekyll                  # GitHub Pages keeps node_modules and the import map
 ├── index.html                 # page, import map, canvas, controls
 ├── manifest.webmanifest       # home screen: fullscreen, landscape
-├── package.json               # version 0.1.25, dependency beeengine ^2.15.0
+├── package.json               # version 0.1.26, dependency beeengine ^2.15.0
 ├── package-lock.json
 ├── CREDITS-AUDIO.md           # music and sound credits
 ├── assets/
 │   ├── billy.png              # 1024×1024 sheet, 4×4 frames of 256×256
+│   ├── billy-typing.png       # 1024×256 sheet, 4 frames of 256×256, Billy typing
 │   ├── favicon.png            # 512×512 icon for the tab and the home screen
+│   ├── fx-teleport.png        # 1536×256 sheet, 6 frames of 256×256, teleport effect
+│   ├── goal-wrench.png        # 128×32 sheet, 4 frames of 32×32, floating wrench
 │   ├── reward-bit.png         # 128×128 collectible reward
 │   ├── touch-left.png         # 128×128 left touch button
 │   ├── touch-right.png        # 128×128 right touch button
@@ -117,6 +121,9 @@ Billy-Debug/
 │   ├── tileset.png            # tiles drawn by Level 01
 │   ├── enemies-level1.png     # spider, ladybug, drone, and caterpillar
 │   ├── bg-level1.png          # parallax background for Level 01
+│   ├── ui-gameover.png        # Game Over title
+│   ├── ui-retry.png           # Retry button
+│   ├── ui-home.png            # Home button
 │   └── audio/
 │       ├── music-level1.ogg   # Level 01 music
 │       ├── music-level1.mp3   # Level 01 music for browsers without Ogg
@@ -144,12 +151,12 @@ Billy-Debug/
 
 `assets/billy.png` frames:
 
-| Row | Frames | Use in 0.1.25 |
+| Row | Frames | Use in 0.1.26 |
 | --- | --- | --- |
 | 1 | 0–3 | Idle |
 | 2 | 4–7 | Run |
 | 3 | 8–11 | Jump, fall, and landing |
-| 4 | 12–15 | Wrench. Not played yet |
+| 4 | 12–15 | Wrench victory pose, played once at the Level 01 goal |
 
 ## Credits
 

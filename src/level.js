@@ -1,4 +1,4 @@
-import { BeePlatform } from 'beeengine';
+import { BeeAnimatedSprite, BeePlatform, BeeSpriteSheet } from 'beeengine';
 import { BeeDialogue } from 'beeengine/plugins';
 import { BILLY_HIT_H, BILLY_HIT_W, BILLY_JUMP_FORCE, BILLY_SIZE, createBilly } from './billy.js';
 import { HIT_TIME, drawEnemies, readEnemies, resetEnemies, updateEnemies } from './enemies.js';
@@ -13,6 +13,12 @@ const SPRITE_SIDE_INSET = Math.ceil((BILLY_SIZE - BILLY_HIT_W) / 2);
 const REWARD_SIZE = 40;
 const REWARD_BOB = 4;
 const REWARD_BOB_SPEED = 2.4;
+const WRENCH_FRAME = 32;
+const WRENCH_SIZE = 32;
+const WRENCH_BOB = 4;
+const WRENCH_BOB_SPEED = 2.4;
+const TYPING_TIME = 1.5;
+const GOAL_FRAME = 256;
 // Touch buttons are 120px with a 20px margin, so the dialogue box stays above that strip.
 const DIALOGUE_BOTTOM = VIEW_H - 120 - 20 - 12;
 const GAME_OVER_OVERLAY = 'rgba(0, 0, 0, 0.6)';
@@ -541,6 +547,146 @@ function rewardOverlapsBilly(billy, reward) {
     && billy.worldY + billy.height > top;
 }
 
+function readGoal(mapJson) {
+  const layers = mapJson && Array.isArray(mapJson.layers) ? mapJson.layers : [];
+  const layer = layers.find((entry) => entry && entry.type === 'objectgroup' && entry.name === 'goal');
+  if (!layer || !Array.isArray(layer.objects)) return null;
+
+  for (let i = 0; i < layer.objects.length; i++) {
+    const point = layer.objects[i];
+    if (!point || point.point !== true) continue;
+    if (!Number.isFinite(point.x) || !Number.isFinite(point.y)) continue;
+    return { x: point.x, y: point.y };
+  }
+  return null;
+}
+
+function makeSheetSprite(image, frame, count, clip, fps, loop) {
+  if (!image || !(image.width > 0) || !(image.height > 0)) return null;
+  const sheet = new BeeSpriteSheet(image, frame, frame, {
+    framesPerRow: count,
+    frameCount: count
+  });
+  const frames = [];
+  for (let i = 0; i < count; i++) frames.push(i);
+  return new BeeAnimatedSprite(sheet, {
+    animation: clip,
+    animations: {
+      [clip]: { frames, fps, loop }
+    }
+  });
+}
+
+function wrenchOverlapsBilly(billy, goal) {
+  if (!billy || !goal) return false;
+  const half = WRENCH_SIZE / 2;
+  const left = goal.x - half;
+  const top = goal.y - half;
+  return billy.worldX < left + WRENCH_SIZE
+    && billy.worldX + billy.width > left
+    && billy.worldY < top + WRENCH_SIZE
+    && billy.worldY + billy.height > top;
+}
+
+function holdGoalBilly(scene) {
+  const billy = scene && scene.billy;
+  if (!billy) return;
+  billy.vx = 0;
+  billy.vy = 0;
+  billy.jumpBuffer = 0;
+  if (Number.isFinite(scene.goalLockX)) billy.worldX = scene.goalLockX;
+  if (Number.isFinite(scene.goalLockY)) billy.worldY = scene.goalLockY;
+}
+
+function startGoalSequence(scene, game, rewardSound) {
+  if (!scene || scene.goalPhase) return;
+  scene.goalPhase = 'typing';
+  scene.goalTimer = 0;
+  const billy = scene.billy;
+  if (billy) {
+    scene.goalLockX = billy.worldX;
+    scene.goalLockY = billy.worldY;
+    billy.vx = 0;
+    billy.vy = 0;
+    billy.jumpBuffer = 0;
+    billy.goalPose = 'typing';
+    billy.animator = null;
+    if (billy.sprite) billy.sprite.flipX = false;
+    if (billy.typingSprite) billy.typingSprite.play('type', { restart: true });
+  }
+  restartSfx(game, scene, 'rewardVoice', rewardSound, REWARD_VOLUME);
+}
+
+function finishGoalFade(scene, game, transition, run) {
+  if (run) {
+    run.collected = scene.collected || 0;
+    run.total = (scene.rewards || []).length;
+  }
+  if (transition && typeof transition.to === 'function') {
+    const started = transition.to('level-clear', { duration: 500, color: '#000000' });
+    if (started) return;
+  }
+  if (game && game.scenes && typeof game.scenes.change === 'function') {
+    game.scenes.change('level-clear');
+  }
+}
+
+function updateGoalSequence(scene, game, transition, run, dt) {
+  if (!scene || !scene.goalPhase) return;
+  holdGoalBilly(scene);
+  const step = Number.isFinite(dt) && dt > 0 ? dt : 0;
+  const billy = scene.billy;
+
+  if (scene.goalPhase === 'typing') {
+    if (billy && billy.typingSprite) billy.typingSprite.update(step);
+    scene.goalTimer = (scene.goalTimer || 0) + step;
+    if (scene.goalTimer < TYPING_TIME) return;
+    scene.goalPhase = 'victory';
+    scene.wrenchGone = true;
+    if (billy) {
+      billy.goalPose = 'victory';
+      if (billy.sprite) billy.sprite.play('victory', { loop: false, restart: true });
+    }
+    return;
+  }
+
+  if (scene.goalPhase === 'victory') {
+    if (billy && billy.sprite) billy.sprite.update(step);
+    if (billy && billy.sprite && !billy.sprite.finished) return;
+    scene.goalPhase = 'teleport';
+    if (billy) {
+      billy.goalPose = 'teleport';
+      if (billy.teleportSprite) billy.teleportSprite.play('teleport', { loop: false, restart: true });
+    }
+    return;
+  }
+
+  if (scene.goalPhase === 'teleport') {
+    if (billy && billy.teleportSprite) billy.teleportSprite.update(step);
+    if (billy && billy.teleportSprite && !billy.teleportSprite.finished) return;
+    if (billy) {
+      billy.visible = false;
+      billy.goalPose = 'hidden';
+    }
+    scene.goalPhase = 'fade';
+    finishGoalFade(scene, game, transition, run);
+  }
+}
+
+function drawWrench(ctx, scene, wrenchSprite) {
+  if (!ctx || !scene || !scene.goal || scene.wrenchGone || !wrenchSprite) return;
+  const bobY = Math.sin((scene.rewardTime || 0) * WRENCH_BOB_SPEED) * WRENCH_BOB;
+  ctx.save();
+  ctx.imageSmoothingEnabled = true;
+  wrenchSprite.draw(
+    ctx,
+    scene.goal.x - WRENCH_SIZE / 2,
+    scene.goal.y - WRENCH_SIZE / 2 + bobY,
+    { width: WRENCH_SIZE, height: WRENCH_SIZE }
+  );
+  ctx.restore();
+}
+
 const PARALLAX = 0.25;
 
 function drawBackdrop(ctx, camera, background) {
@@ -618,12 +764,16 @@ function drawHud(ctx, collected, total, rewardImage) {
   ctx.restore();
 }
 
-export function createLevelOne(game, billyImage, tilemap, mapJson, background, rewardImage, enemiesImage, uiImages, musicTrack, soundEffects) {
+export function createLevelOne(game, billyImage, tilemap, mapJson, background, rewardImage, enemiesImage, uiImages, musicTrack, soundEffects, goalImages, transition, run) {
   const sfx = soundEffects && typeof soundEffects === 'object' ? soundEffects : {};
   const jumpSound = sfx.jump || null;
   const stepSound = sfx.step || null;
   const rewardSound = sfx.reward || null;
   const stompSound = sfx.stomp || null;
+  const goalArt = goalImages && typeof goalImages === 'object' ? goalImages : {};
+  const typingSprite = makeSheetSprite(goalArt.typing, GOAL_FRAME, 4, 'type', 8, true);
+  const wrenchSprite = makeSheetSprite(goalArt.wrench, WRENCH_FRAME, 4, 'float', 8, true);
+  const teleportSprite = makeSheetSprite(goalArt.teleport, GOAL_FRAME, 6, 'teleport', 10, false);
   const mapWidth = mapJson && mapJson.width ? mapJson.width * mapJson.tilewidth : VIEW_W;
   const mapHeight = mapJson && mapJson.height ? mapJson.height * mapJson.tileheight : VIEW_H;
   const worldWidth = Math.max(VIEW_W, mapWidth);
@@ -656,6 +806,10 @@ export function createLevelOne(game, billyImage, tilemap, mapJson, background, r
         spawn.y,
         (actor) => isStandingOn(actor, solids)
       );
+      billy.typingSprite = typingSprite;
+      billy.teleportSprite = teleportSprite;
+      billy.goalPose = null;
+      billy.visible = true;
       game.addEntity(billy);
       game.collisions.add('player', billy);
       const rawJump = billy.jump.bind(billy);
@@ -678,7 +832,7 @@ export function createLevelOne(game, billyImage, tilemap, mapJson, background, r
       const scene = this;
       const moveBilly = billy.update.bind(billy);
       billy.update = function updateBillyDuringIntro(dt, input, engine) {
-        if (scene.gameOver) {
+        if (scene.gameOver || scene.goalPhase) {
           this.vx = 0;
           this.vy = 0;
           this.jumpBuffer = 0;
@@ -724,6 +878,12 @@ export function createLevelOne(game, billyImage, tilemap, mapJson, background, r
       this.billyPrevVy = 0;
       this.gameOver = false;
       this.gameOverHold = false;
+      this.goal = readGoal(mapJson);
+      this.goalPhase = null;
+      this.goalTimer = 0;
+      this.goalLockX = null;
+      this.goalLockY = null;
+      this.wrenchGone = false;
       this.stepTimer = 0;
       this.stepReady = true;
       this.stepVoice = null;
@@ -740,6 +900,21 @@ export function createLevelOne(game, billyImage, tilemap, mapJson, background, r
         billy.vx = 0;
         billy.vy = 0;
         resetSteps(this);
+        return;
+      }
+      if (this.goalPhase) {
+        holdGoalBilly(this);
+        resetSteps(this);
+        let goalStep = dt;
+        if (!Number.isFinite(goalStep)) {
+          const now = performance.now();
+          goalStep = this.rewardClock ? (now - this.rewardClock) / 1000 : 0;
+          this.rewardClock = now;
+        }
+        if (goalStep > 0) this.rewardTime += goalStep;
+        if (wrenchSprite) wrenchSprite.update(goalStep);
+        updateGoalSequence(this, game, transition, run, goalStep);
+        lockLevelCameraY(this.camera, this.worldHeight);
         return;
       }
       if (billy.worldY < 0) {
@@ -769,6 +944,7 @@ export function createLevelOne(game, billyImage, tilemap, mapJson, background, r
         this.rewardClock = now;
       }
       if (step > 0) this.rewardTime += step;
+      if (wrenchSprite) wrenchSprite.update(step);
 
       const rewards = this.rewards || [];
       for (let i = 0; i < rewards.length; i++) {
@@ -778,6 +954,14 @@ export function createLevelOne(game, billyImage, tilemap, mapJson, background, r
         reward.collected = true;
         this.collected += 1;
         restartSfx(game, this, 'rewardVoice', rewardSound, REWARD_VOLUME);
+      }
+
+      if (this.goal && wrenchOverlapsBilly(billy, this.goal)) {
+        startGoalSequence(this, game, rewardSound);
+        holdGoalBilly(this);
+        resetSteps(this);
+        lockLevelCameraY(this.camera, this.worldHeight);
+        return;
       }
 
       const introOpen = this.dialogue && (this.dialogue.isOpen() || this.dialogueHold);
@@ -824,6 +1008,8 @@ export function createLevelOne(game, billyImage, tilemap, mapJson, background, r
 
     update(dt, input) {
       if (handleMuteInput(game, input)) return;
+
+      if (this.goalPhase) return;
 
       if (this.gameOver) {
         if (input && (input.wasPressed('Enter') || input.wasPressed('NumpadEnter'))) {
@@ -891,23 +1077,26 @@ export function createLevelOne(game, billyImage, tilemap, mapJson, background, r
 
       drawEnemies(ctx, this.enemies, enemiesImage);
 
-      if (!rewardImage || !(rewardImage.width > 0) || !(rewardImage.height > 0)) return;
-      const rewards = this.rewards || [];
-      ctx.save();
-      ctx.imageSmoothingEnabled = true;
-      for (let i = 0; i < rewards.length; i++) {
-        const reward = rewards[i];
-        if (!reward || reward.collected) continue;
-        const bobY = Math.sin(this.rewardTime * REWARD_BOB_SPEED + reward.phase) * REWARD_BOB;
-        ctx.drawImage(
-          rewardImage,
-          reward.x - REWARD_SIZE / 2,
-          reward.y - REWARD_SIZE / 2 + bobY,
-          REWARD_SIZE,
-          REWARD_SIZE
-        );
+      if (rewardImage && rewardImage.width > 0 && rewardImage.height > 0) {
+        const rewards = this.rewards || [];
+        ctx.save();
+        ctx.imageSmoothingEnabled = true;
+        for (let i = 0; i < rewards.length; i++) {
+          const reward = rewards[i];
+          if (!reward || reward.collected) continue;
+          const bobY = Math.sin(this.rewardTime * REWARD_BOB_SPEED + reward.phase) * REWARD_BOB;
+          ctx.drawImage(
+            rewardImage,
+            reward.x - REWARD_SIZE / 2,
+            reward.y - REWARD_SIZE / 2 + bobY,
+            REWARD_SIZE,
+            REWARD_SIZE
+          );
+        }
+        ctx.restore();
       }
-      ctx.restore();
+
+      drawWrench(ctx, this, wrenchSprite);
     },
 
     draw(ctx) {
@@ -932,6 +1121,116 @@ export function createLevelOne(game, billyImage, tilemap, mapJson, background, r
         });
       }
       drawMuteButton(ctx, game);
+      if (transition && typeof transition.draw === 'function') transition.draw(ctx);
+    }
+  };
+}
+
+function leaveClearScreen(game, transition) {
+  if (transition && typeof transition.isBusy === 'function' && transition.isBusy()) return;
+  if (transition && typeof transition.to === 'function') {
+    const started = transition.to('level-one', { duration: 400, color: '#000000' });
+    if (started) return;
+  }
+  if (game && game.scenes && typeof game.scenes.change === 'function') {
+    game.scenes.change('level-one');
+  }
+}
+
+export function createLevelClear(game, uiImages, transition, run) {
+  return {
+    entities: [],
+
+    enter() {
+      this.clearButtons = null;
+      this.clearHold = true;
+      if (game.camera && typeof game.camera.follow === 'function') {
+        game.camera.follow(null);
+        game.camera.x = 0;
+        game.camera.y = 0;
+      }
+    },
+
+    update(dt, input) {
+      if (handleMuteInput(game, input)) return;
+      if (transition && typeof transition.isBusy === 'function' && transition.isBusy()) return;
+
+      if (this.clearHold) {
+        const jumpHeld = jumpKeyDown(input);
+        const mouseHeld = !!(input && input.mouse && input.mouse.pressed);
+        if (!jumpHeld && !mouseHeld) this.clearHold = false;
+        return;
+      }
+
+      if (input && (input.wasPressed('Enter') || input.wasPressed('NumpadEnter'))) {
+        leaveClearScreen(game, transition);
+        return;
+      }
+      if (input && input.mouse && input.mouse.wasPressed && this.clearButtons) {
+        const x = input.mouse.x;
+        const y = input.mouse.y;
+        if (hitGameOverButton(this.clearButtons.retry, x, y) || hitGameOverButton(this.clearButtons.home, x, y)) {
+          leaveClearScreen(game, transition);
+        }
+      }
+    },
+
+    drawWorld(ctx) {
+      if (!ctx) return;
+      ctx.fillStyle = '#07111a';
+      ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+    },
+
+    draw(ctx) {
+      if (!ctx) return;
+      const retry = { x: VIEW_W / 2 - GAME_OVER_BUTTON_GAP, y: GAME_OVER_BUTTON_Y, radius: GAME_OVER_BUTTON_R };
+      const home = { x: VIEW_W / 2 + GAME_OVER_BUTTON_GAP, y: GAME_OVER_BUTTON_Y, radius: GAME_OVER_BUTTON_R };
+      this.clearButtons = { retry, home };
+
+      const collected = run && Number.isFinite(run.collected) ? run.collected : 0;
+      const total = run && Number.isFinite(run.total) ? run.total : 0;
+
+      ctx.save();
+      ctx.fillStyle = '#07111a';
+      ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+      ctx.fillStyle = GAME_OVER_TITLE;
+      ctx.font = '700 42px ui-monospace, Consolas, monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('BUG 1/5 FIXED!', VIEW_W / 2, 190);
+      ctx.font = '600 22px ui-monospace, Consolas, monospace';
+      ctx.fillStyle = 'rgba(176, 236, 202, 0.92)';
+      ctx.fillText(`${collected} / ${total}`, VIEW_W / 2, 246);
+
+      const images = uiImages && typeof uiImages === 'object' ? uiImages : {};
+      ctx.imageSmoothingEnabled = true;
+      const buttons = [retry, home];
+      const buttonImages = [images.retry, images.home];
+      for (let i = 0; i < buttons.length; i++) {
+        const button = buttons[i];
+        const picture = buttonImages[i];
+        if (uiReady(picture)) {
+          const size = button.radius * 2;
+          ctx.drawImage(picture, button.x - button.radius, button.y - button.radius, size, size);
+          continue;
+        }
+        ctx.beginPath();
+        ctx.arc(button.x, button.y, button.radius, 0, Math.PI * 2);
+        ctx.fillStyle = GAME_OVER_BUTTON_FILL;
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = GAME_OVER_BUTTON_STROKE;
+        ctx.stroke();
+        ctx.strokeStyle = GAME_OVER_ICON;
+        ctx.fillStyle = GAME_OVER_ICON;
+        ctx.lineWidth = 3;
+        ctx.lineCap = 'round';
+        if (i === 0) drawRetryIcon(ctx, button.x, button.y);
+        else drawHomeIcon(ctx, button.x, button.y);
+      }
+      ctx.restore();
+      drawMuteButton(ctx, game);
+      if (transition && typeof transition.draw === 'function') transition.draw(ctx);
     }
   };
 }

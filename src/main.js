@@ -1,5 +1,6 @@
 import { BeeEngine, BeeTilemapLoader } from 'beeengine';
-import { createLevelOne } from './level.js';
+import { BeeTransition } from '../node_modules/beeengine/src/plugins/BeeTransition.js';
+import { createLevelClear, createLevelOne } from './level.js';
 import { layoutTouchControls } from './touch-controls.js';
 
 const GAME_KEYS = new Set([
@@ -188,6 +189,14 @@ async function boot() {
       retry: await game.assets.loadImage('ui-retry', retryUrl),
       home: await game.assets.loadImage('ui-home', homeUrl)
     };
+    const typingUrl = new URL('../assets/billy-typing.png', import.meta.url).href;
+    const wrenchUrl = new URL('../assets/goal-wrench.png', import.meta.url).href;
+    const teleportUrl = new URL('../assets/fx-teleport.png', import.meta.url).href;
+    const goalImages = {
+      typing: await game.assets.loadImage('billy-typing', typingUrl),
+      wrench: await game.assets.loadImage('goal-wrench', wrenchUrl),
+      teleport: await game.assets.loadImage('fx-teleport', teleportUrl)
+    };
     const musicTrack = await loadOptionalSound(game, 'music-level1', 'music-level1');
     const soundEffects = {
       jump: await loadOptionalSound(game, 'sfx-jump', 'sfx-jump'),
@@ -205,7 +214,10 @@ async function boot() {
     tilemap.load(mapJson);
     if (!tilemap.isLoaded) throw new Error('The level map could not be read.');
 
-    game.scenes.add('level-one', createLevelOne(game, image, tilemap, mapJson, background, rewardImage, enemiesImage, uiImages, musicTrack, soundEffects));
+    const transition = new BeeTransition({ engine: game });
+    const run = { collected: 0, total: 0 };
+    game.scenes.add('level-one', createLevelOne(game, image, tilemap, mapJson, background, rewardImage, enemiesImage, uiImages, musicTrack, soundEffects, goalImages, transition, run));
+    game.scenes.add('level-clear', createLevelClear(game, uiImages, transition, run));
     game.setScene('level-one');
     game.start();
     hideStatus();

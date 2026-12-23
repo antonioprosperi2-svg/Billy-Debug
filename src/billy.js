@@ -18,7 +18,8 @@ const BOOT_PAD = ((FRAME - 248) / FRAME) * BILLY_SIZE;
 
 /**
  * Row 3 of the sheet is jump, fall, and landing.
- * BeeAnimator picks among those poses. The wrench row is unused in this version.
+ * BeeAnimator picks among those poses. Row 4 is the wrench victory pose,
+ * played once at the Level 01 goal.
  */
 export function createBilly(image, x, y, isOnGround) {
   const sheet = new BeeSpriteSheet(image, FRAME, FRAME, {
@@ -33,7 +34,8 @@ export function createBilly(image, x, y, isOnGround) {
       run: { frames: [4, 5, 6, 7], fps: 12, loop: true },
       jump: { frames: [8, 9], fps: 10, loop: true },
       fall: { frames: [10], fps: 6, loop: true },
-      land: { frames: [11], fps: 10, loop: false }
+      land: { frames: [11], fps: 10, loop: false },
+      victory: { frames: [12, 13, 14, 15], fps: 8, loop: false }
     }
   });
 
@@ -78,13 +80,28 @@ export function createBilly(image, x, y, isOnGround) {
   };
   billy.drawLayer = BEE_DRAW.YSORT;
   billy.sprite = sprite;
+  billy.goalPose = null;
+  billy.typingSprite = null;
+  billy.teleportSprite = null;
   billy.draw = function drawBilly(ctx) {
-    if (!ctx || !this.sprite) return;
-    if (this.vx < 0) this.sprite.flipX = true;
-    if (this.vx > 0) this.sprite.flipX = false;
+    if (!ctx || this.visible === false) return;
     const drawX = this.worldX + (this.width - BILLY_SIZE) / 2;
     const drawY = this.worldY + this.height - BILLY_SIZE + BOOT_PAD;
-    this.sprite.draw(ctx, drawX, drawY, { width: BILLY_SIZE, height: BILLY_SIZE });
+    if (this.goalPose === 'typing' && this.typingSprite) {
+      this.typingSprite.flipX = false;
+      this.typingSprite.draw(ctx, drawX, drawY, { width: BILLY_SIZE, height: BILLY_SIZE });
+    } else if (this.sprite) {
+      if (this.goalPose === 'victory') this.sprite.flipX = false;
+      else {
+        if (this.vx < 0) this.sprite.flipX = true;
+        if (this.vx > 0) this.sprite.flipX = false;
+      }
+      this.sprite.draw(ctx, drawX, drawY, { width: BILLY_SIZE, height: BILLY_SIZE });
+    }
+    if (this.goalPose === 'teleport' && this.teleportSprite) {
+      this.teleportSprite.flipX = false;
+      this.teleportSprite.draw(ctx, drawX, drawY, { width: BILLY_SIZE, height: BILLY_SIZE });
+    }
   };
 
   const moving = (actor) => Math.abs(actor.vx) > 1;
