@@ -15,6 +15,7 @@
 html {
   max-width: 100%;
   overflow-x: hidden;
+  overscroll-behavior: none;
 }
 
 body {
@@ -23,6 +24,7 @@ body {
   min-height: 100dvh;
   max-width: 100%;
   overflow-x: hidden;
+  overscroll-behavior: none;
   background:
     radial-gradient(ellipse at top, rgba(24, 72, 52, 0.35), transparent 55%),
     var(--bg);
@@ -214,11 +216,13 @@ kbd {
   body {
     height: var(--view-h, 100dvh);
     overflow: hidden;
+    overscroll-behavior: none;
+    touch-action: none;
   }
 
   body {
     position: fixed;
-    top: var(--view-top, 0px);
+    top: 0;
     left: 0;
     right: 0;
     display: flex;

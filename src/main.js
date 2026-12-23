@@ -84,10 +84,12 @@ function fitVisibleScreen() {
   const viewport = window.visualViewport;
   const width = viewport ? viewport.width : window.innerWidth;
   const height = viewport ? viewport.height : window.innerHeight;
-  const top = viewport ? viewport.offsetTop : 0;
+  // Keep the canvas pinned. visualViewport.offsetTop can jump while a finger
+  // holds the jump button, and following it moved the whole picture.
+  // Height and width still follow the visible viewport when the browser bar is showing.
   root.style.setProperty('--view-w', `${width}px`);
   root.style.setProperty('--view-h', `${height}px`);
-  root.style.setProperty('--view-top', `${top}px`);
+  root.style.setProperty('--view-top', '0px');
 }
 
 function fitSoon() {
