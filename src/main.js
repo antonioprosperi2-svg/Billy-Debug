@@ -191,7 +191,9 @@ async function boot() {
     const musicTrack = await loadOptionalSound(game, 'music-level1', 'music-level1');
     const soundEffects = {
       jump: await loadOptionalSound(game, 'sfx-jump', 'sfx-jump'),
-      step: await loadOptionalSound(game, 'sfx-step', 'sfx-step')
+      step: await loadOptionalSound(game, 'sfx-step', 'sfx-step'),
+      reward: await loadOptionalSound(game, 'sfx-reward', 'sfx-reward'),
+      stomp: await loadOptionalSound(game, 'sfx-stomp', 'sfx-stomp')
     };
 
     const mapUrl = new URL('../maps/livell1.json', import.meta.url).href;

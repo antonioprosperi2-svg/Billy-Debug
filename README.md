@@ -4,21 +4,22 @@
 
 # Billy Debug
 
-**Version 0.1.24**. The game is playable in the browser on a PC and, in landscape, on a phone. It can be opened on GitHub Pages.
+**Version 0.1.25**. The game is playable in the browser on a PC and, in landscape, on a phone. It can be opened on GitHub Pages.
 
 Billy Debug is a 2D platform game. Billy is the child of [BeeEngine](https://www.npmjs.com/package/beeengine) and BeeLadybug: he crosses levels made of code and fixes bugs with his wrench. BeeEngine is the engine that runs the game. BeeLadybug is BeeEngine's debug companion, the console and hitbox overlay that ships inside the engine. Billy inherits both: a character who walks through code, and a world that looks like a board under repair.
 
 This repository is the game. It is not a fork of the engine.
 
-## This version (0.1.24)
+## This version (0.1.25)
 
 Level 01, Boot Sequence, is the first playable stage.
 
+- Reward and stomp sound effects. Collecting a bit plays the reward sound, and jumping on an enemy plays the stomp sound. A side hit does not play the stomp. Fast pickups restart the reward sound instead of stacking it.
 - Bigger 3D touch buttons drawn from images, with a larger touch area. Left and right sit at the bottom-left, jump sits at the bottom-right, and a pressed button draws smaller and darker.
 - Jumping no longer moves the Level 01 platforms down. The camera still follows Billy left and right.
 - On a phone in landscape, jumping no longer moves the whole game view. The canvas, HUD, and touch buttons stay still.
-- Billy plays a jump sound when a jump really starts, including a buffered jump. Footsteps play while he walks on the ground.
-- Level 01 plays its music in a loop. Tap 🔊 or press M to mute or unmute. The choice stays after a reload. The mute button also silences the jump and step sounds.
+- Billy plays a jump sound when a jump really starts, including a buffered jump. Footsteps play while he walks on the ground. Collecting a bit plays the reward sound, and defeating an enemy by jumping on it plays the stomp sound.
+- Level 01 plays its music in a loop. Tap 🔊 or press M to mute or unmute. The choice stays after a reload. The mute button also silences the jump, step, reward, and stomp sounds.
 - When Billy dies, a Game Over screen shows Retry and Home. Both restart Level 01 for now. The screen uses the Billy Debug UI images.
 - Level 01 has four enemies: spider, ladybug, drone, and caterpillar. Jump on them to defeat them. Touching one from the side shows Game Over.
 - At the start of Level 01, Billy introduces himself with a short BeeDialogue.
@@ -33,7 +34,7 @@ Level 01, Boot Sequence, is the first playable stage.
 - Level 01 has collectible rewards from `assets/reward-bit.png`, placed on the `rewards` points in `maps/livell1.json`. They float gently and disappear when Billy touches them, without blocking him. A counter in the top-right corner shows how many he has collected.
 - Controls are shown on the page. On a phone the game is played in landscape and fills the visible screen. The first touch enters fullscreen so the browser bars do not cover the buttons. BeeTouchControls draws the button images `assets/touch-left.png`, `assets/touch-right.png`, and `assets/touch-jump.png`: bottom-left left and right walk, and bottom-right jump. The touch area is larger than the drawing. Two fingers can hold a direction and jump together. Portrait asks the player to turn the phone. Adding Billy Debug to the home screen opens it without the browser bars.
 
-Not in this version: reward, stomp, Game Over, landing, and double-jump sounds, title music, and the wrench animation (the fourth row of the sheet). `assets/tiles.jpeg` is a style reference. It is a JPEG without transparency, it is not cut up, and the game does not draw it.
+Not in this version: Game Over, landing, and double-jump sounds, title music, and the wrench animation (the fourth row of the sheet). `assets/tiles.jpeg` is a style reference. It is a JPEG without transparency, it is not cut up, and the game does not draw it.
 
 ## Controls
 
@@ -102,7 +103,7 @@ Billy-Debug/
 ├── .nojekyll                  # GitHub Pages keeps node_modules and the import map
 ├── index.html                 # page, import map, canvas, controls
 ├── manifest.webmanifest       # home screen: fullscreen, landscape
-├── package.json               # version 0.1.24, dependency beeengine ^2.15.0
+├── package.json               # version 0.1.25, dependency beeengine ^2.15.0
 ├── package-lock.json
 ├── CREDITS-AUDIO.md           # music and sound credits
 ├── assets/
@@ -122,7 +123,11 @@ Billy-Debug/
 │       ├── sfx-jump.ogg       # jump sound
 │       ├── sfx-jump.mp3       # jump sound for browsers without Ogg
 │       ├── sfx-step.ogg       # footstep sound
-│       └── sfx-step.mp3       # footstep sound for browsers without Ogg
+│       ├── sfx-step.mp3       # footstep sound for browsers without Ogg
+│       ├── sfx-reward.ogg     # reward sound
+│       ├── sfx-reward.mp3     # reward sound for browsers without Ogg
+│       ├── sfx-stomp.ogg      # stomp sound
+│       └── sfx-stomp.mp3      # stomp sound for browsers without Ogg
 ├── maps/
 │   └── livell1.json           # Tiled map for Level 01
 ├── src/
@@ -139,7 +144,7 @@ Billy-Debug/
 
 `assets/billy.png` frames:
 
-| Row | Frames | Use in 0.1.24 |
+| Row | Frames | Use in 0.1.25 |
 | --- | --- | --- |
 | 1 | 0–3 | Idle |
 | 2 | 4–7 | Run |

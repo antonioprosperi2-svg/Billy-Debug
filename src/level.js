@@ -223,6 +223,8 @@ function startLevelMusic(scene, game, musicTrack) {
 
 const JUMP_VOLUME = 0.6;
 const STEP_VOLUME = 0.3;
+const REWARD_VOLUME = 0.8;
+const STOMP_VOLUME = 0.8;
 const STEP_INTERVAL = 0.3;
 
 function playSfx(game, sound, volume) {
@@ -232,6 +234,21 @@ function playSfx(game, sound, volume) {
   } catch (error) {
     return null;
   }
+}
+
+function restartSfx(game, scene, voiceKey, sound, volume) {
+  if (!scene) return null;
+  const previous = scene[voiceKey];
+  if (previous && previous.stopped !== true) {
+    try {
+      if (game && game.audio && typeof game.audio.stop === 'function') game.audio.stop(previous);
+      else if (typeof previous.stop === 'function') previous.stop(0);
+    } catch (error) {
+      // A missing voice must not stop the next effect.
+    }
+  }
+  scene[voiceKey] = playSfx(game, sound, volume);
+  return scene[voiceKey];
 }
 
 function resetSteps(scene) {
@@ -605,6 +622,8 @@ export function createLevelOne(game, billyImage, tilemap, mapJson, background, r
   const sfx = soundEffects && typeof soundEffects === 'object' ? soundEffects : {};
   const jumpSound = sfx.jump || null;
   const stepSound = sfx.step || null;
+  const rewardSound = sfx.reward || null;
+  const stompSound = sfx.stomp || null;
   const mapWidth = mapJson && mapJson.width ? mapJson.width * mapJson.tilewidth : VIEW_W;
   const mapHeight = mapJson && mapJson.height ? mapJson.height * mapJson.tileheight : VIEW_H;
   const worldWidth = Math.max(VIEW_W, mapWidth);
@@ -758,6 +777,7 @@ export function createLevelOne(game, billyImage, tilemap, mapJson, background, r
         if (!rewardOverlapsBilly(billy, reward)) continue;
         reward.collected = true;
         this.collected += 1;
+        restartSfx(game, this, 'rewardVoice', rewardSound, REWARD_VOLUME);
       }
 
       const introOpen = this.dialogue && (this.dialogue.isOpen() || this.dialogueHold);
@@ -782,6 +802,7 @@ export function createLevelOne(game, billyImage, tilemap, mapJson, background, r
             enemy.hitTimer = HIT_TIME;
             billy.vy = BILLY_JUMP_FORCE * 0.6;
             billy.isGrounded = false;
+            restartSfx(game, this, 'stompVoice', stompSound, STOMP_VOLUME);
           } else if (this.safeTimer <= 0) {
             restart = true;
           }

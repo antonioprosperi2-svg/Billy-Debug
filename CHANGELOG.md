@@ -4,6 +4,12 @@ All notable changes to Billy Debug are documented in this file.
 
 The format is based on Keep a Changelog, and this project follows Semantic Versioning.
 
+## [0.1.25] - 2026-12-23
+
+### Added
+
+- Reward and stomp sound effects.
+
 ## [0.1.24] - 2026-12-23
 
 ### Changed
