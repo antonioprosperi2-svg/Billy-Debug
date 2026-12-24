@@ -4,6 +4,12 @@ All notable changes to Billy Debug are documented in this file.
 
 The format is based on Keep a Changelog, and this project follows Semantic Versioning.
 
+## [0.1.27] - 2026-12-24
+
+### Added
+
+- Lives HUD: 3 lives shown with Billy and ladybugs; Game Over only when all lives are lost.
+
 ## [0.1.26] - 2026-12-23
 
 ### Added

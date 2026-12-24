@@ -84,7 +84,7 @@ export function createBilly(image, x, y, isOnGround) {
   billy.typingSprite = null;
   billy.teleportSprite = null;
   billy.draw = function drawBilly(ctx) {
-    if (!ctx || this.visible === false) return;
+    if (!ctx || this.visible === false || this.hurtBlink) return;
     const drawX = this.worldX + (this.width - BILLY_SIZE) / 2;
     const drawY = this.worldY + this.height - BILLY_SIZE + BOOT_PAD;
     if (this.goalPose === 'typing' && this.typingSprite) {

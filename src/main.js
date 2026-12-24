@@ -189,6 +189,14 @@ async function boot() {
       retry: await game.assets.loadImage('ui-retry', retryUrl),
       home: await game.assets.loadImage('ui-home', homeUrl)
     };
+    const livesPanelUrl = new URL('../assets/hud-lives-panel.png', import.meta.url).href;
+    const hudBillyUrl = new URL('../assets/hud-billy.png', import.meta.url).href;
+    const lifeLadybugUrl = new URL('../assets/life-ladybug.png', import.meta.url).href;
+    const livesImages = {
+      panel: await loadOptionalImage(game, 'hud-lives-panel', livesPanelUrl),
+      billy: await loadOptionalImage(game, 'hud-billy', hudBillyUrl),
+      ladybug: await loadOptionalImage(game, 'life-ladybug', lifeLadybugUrl)
+    };
     const typingUrl = new URL('../assets/billy-typing.png', import.meta.url).href;
     const wrenchUrl = new URL('../assets/goal-wrench.png', import.meta.url).href;
     const teleportUrl = new URL('../assets/fx-teleport.png', import.meta.url).href;
@@ -216,7 +224,7 @@ async function boot() {
 
     const transition = new BeeTransition({ engine: game });
     const run = { collected: 0, total: 0 };
-    game.scenes.add('level-one', createLevelOne(game, image, tilemap, mapJson, background, rewardImage, enemiesImage, uiImages, musicTrack, soundEffects, goalImages, transition, run));
+    game.scenes.add('level-one', createLevelOne(game, image, tilemap, mapJson, background, rewardImage, enemiesImage, uiImages, musicTrack, soundEffects, goalImages, transition, run, livesImages));
     game.scenes.add('level-clear', createLevelClear(game, uiImages, transition, run));
     game.setScene('level-one');
     game.start();

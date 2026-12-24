@@ -19,6 +19,19 @@ const WRENCH_BOB = 4;
 const WRENCH_BOB_SPEED = 2.4;
 const TYPING_TIME = 1.5;
 const GOAL_FRAME = 256;
+const START_LIVES = 3;
+const LIVES_PANEL_X = 12;
+const LIVES_PANEL_Y = 8;
+const LIVES_BILLY_X = 8;
+const LIVES_BILLY_Y = 24;
+const LIVES_BILLY_W = 48;
+const LIVES_BILLY_H = 68;
+const LIVES_BUG_W = 32;
+const LIVES_BUG_H = 32;
+const LIVES_BUG_X = [74, 114, 154];
+const LIVES_BUG_Y = 26;
+const LIVES_FPS = 6;
+const HURT_BLINK = 0.1;
 // Touch buttons are 120px with a 20px margin, so the dialogue box stays above that strip.
 const DIALOGUE_BOTTOM = VIEW_H - 120 - 20 - 12;
 const GAME_OVER_OVERLAY = 'rgba(0, 0, 0, 0.6)';
@@ -116,6 +129,7 @@ function restartFromSpawn(scene) {
   scene.billyPrevVy = 0;
   scene.gameOver = false;
   scene.gameOverHold = true;
+  if (scene.billy) scene.billy.hurtBlink = false;
   if (scene.camera && typeof scene.camera.follow === 'function') {
     scene.camera.follow(billy, 0.14);
   }
@@ -130,10 +144,38 @@ function triggerGameOver(scene) {
     billy.vx = 0;
     billy.vy = 0;
     billy.jumpBuffer = 0;
+    billy.hurtBlink = false;
   }
   if (scene.camera && typeof scene.camera.follow === 'function') {
     scene.camera.follow(null);
   }
+}
+
+function loseLife(scene) {
+  if (!scene || scene.gameOver) return;
+  const lives = Number.isFinite(scene.lives) ? scene.lives : START_LIVES;
+  scene.lives = Math.max(0, lives - 1);
+  if (scene.lives > 0) {
+    restartFromSpawn(scene);
+    return;
+  }
+  triggerGameOver(scene);
+}
+
+function restartLevel(scene) {
+  if (!scene) return;
+  scene.lives = START_LIVES;
+  restartFromSpawn(scene);
+}
+
+function updateHurtBlink(scene) {
+  const billy = scene && scene.billy;
+  if (!billy) return;
+  if (scene.gameOver || scene.goalPhase || !(scene.safeTimer > 0)) {
+    billy.hurtBlink = false;
+    return;
+  }
+  billy.hurtBlink = Math.floor((scene.rewardTime || 0) / HURT_BLINK) % 2 === 0;
 }
 
 function hitGameOverButton(button, x, y) {
@@ -727,14 +769,71 @@ function drawBackdrop(ctx, camera, background) {
   }
 }
 
-function drawHud(ctx, collected, total, rewardImage) {
+function livesArtReady(images) {
+  return !!(images
+    && uiReady(images.panel)
+    && uiReady(images.billy)
+    && uiReady(images.ladybug));
+}
+
+function drawLivesHud(ctx, scene, livesImages) {
+  if (!ctx || !scene) return;
+  const lives = Number.isFinite(scene.lives) ? scene.lives : START_LIVES;
   ctx.save();
-  ctx.font = '600 15px ui-monospace, Consolas, monospace';
-  ctx.fillStyle = '#e7fff2';
-  ctx.fillText('BILLY DEBUG', 20, 28);
-  ctx.font = '12px ui-monospace, Consolas, monospace';
-  ctx.fillStyle = 'rgba(176, 236, 202, 0.88)';
-  ctx.fillText('LEVEL 01  ·  BOOT SEQUENCE', 20, 48);
+  ctx.imageSmoothingEnabled = false;
+
+  if (!livesArtReady(livesImages)) {
+    ctx.font = '700 18px ui-monospace, Consolas, monospace';
+    ctx.fillStyle = '#e7fff2';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(`x${lives}`, LIVES_PANEL_X + 98, LIVES_PANEL_Y + 48);
+    ctx.restore();
+    return;
+  }
+
+  ctx.drawImage(livesImages.panel, LIVES_PANEL_X, LIVES_PANEL_Y);
+
+  const billyFrame = Math.floor((scene.hudTime || 0) * LIVES_FPS) % 4;
+  ctx.drawImage(
+    livesImages.billy,
+    billyFrame * LIVES_BILLY_W,
+    0,
+    LIVES_BILLY_W,
+    LIVES_BILLY_H,
+    LIVES_PANEL_X + LIVES_BILLY_X,
+    LIVES_PANEL_Y + LIVES_BILLY_Y,
+    LIVES_BILLY_W,
+    LIVES_BILLY_H
+  );
+
+  for (let i = 0; i < START_LIVES; i++) {
+    const frame = i < lives ? 0 : 1;
+    ctx.drawImage(
+      livesImages.ladybug,
+      frame * LIVES_BUG_W,
+      0,
+      LIVES_BUG_W,
+      LIVES_BUG_H,
+      LIVES_PANEL_X + LIVES_BUG_X[i],
+      LIVES_PANEL_Y + LIVES_BUG_Y,
+      LIVES_BUG_W,
+      LIVES_BUG_H
+    );
+  }
+  ctx.restore();
+}
+
+function drawHud(ctx, collected, total, rewardImage, hideTitle) {
+  ctx.save();
+  if (!hideTitle) {
+    ctx.font = '600 15px ui-monospace, Consolas, monospace';
+    ctx.fillStyle = '#e7fff2';
+    ctx.fillText('BILLY DEBUG', 20, 28);
+    ctx.font = '12px ui-monospace, Consolas, monospace';
+    ctx.fillStyle = 'rgba(176, 236, 202, 0.88)';
+    ctx.fillText('LEVEL 01  ·  BOOT SEQUENCE', 20, 48);
+  }
 
   const gradient = ctx.createLinearGradient(0, 0, 0, VIEW_H);
   gradient.addColorStop(0, 'rgba(0, 0, 0, 0.38)');
@@ -764,7 +863,7 @@ function drawHud(ctx, collected, total, rewardImage) {
   ctx.restore();
 }
 
-export function createLevelOne(game, billyImage, tilemap, mapJson, background, rewardImage, enemiesImage, uiImages, musicTrack, soundEffects, goalImages, transition, run) {
+export function createLevelOne(game, billyImage, tilemap, mapJson, background, rewardImage, enemiesImage, uiImages, musicTrack, soundEffects, goalImages, transition, run, livesImages) {
   const sfx = soundEffects && typeof soundEffects === 'object' ? soundEffects : {};
   const jumpSound = sfx.jump || null;
   const stepSound = sfx.step || null;
@@ -872,6 +971,9 @@ export function createLevelOne(game, billyImage, tilemap, mapJson, background, r
       const spawned = readEnemies(mapJson, solids);
       this.enemies = spawned.filter((enemy) => !patrolNearSpawn(enemy, spawn.x));
       this.safeTimer = 1.0;
+      this.lives = START_LIVES;
+      this.hudTime = 0;
+      billy.hurtBlink = false;
       this.billyPrevBottom = billy.worldY + billy.height;
       this.billyPrevX = billy.worldX;
       this.billyPrevY = billy.worldY;
@@ -912,6 +1014,7 @@ export function createLevelOne(game, billyImage, tilemap, mapJson, background, r
           this.rewardClock = now;
         }
         if (goalStep > 0) this.rewardTime += goalStep;
+        if (billy) billy.hurtBlink = false;
         if (wrenchSprite) wrenchSprite.update(goalStep);
         updateGoalSequence(this, game, transition, run, goalStep);
         lockLevelCameraY(this.camera, this.worldHeight);
@@ -943,7 +1046,10 @@ export function createLevelOne(game, billyImage, tilemap, mapJson, background, r
         step = this.rewardClock ? (now - this.rewardClock) / 1000 : 0;
         this.rewardClock = now;
       }
-      if (step > 0) this.rewardTime += step;
+      if (step > 0) {
+        this.rewardTime += step;
+        this.hudTime = (this.hudTime || 0) + step;
+      }
       if (wrenchSprite) wrenchSprite.update(step);
 
       const rewards = this.rewards || [];
@@ -991,8 +1097,10 @@ export function createLevelOne(game, billyImage, tilemap, mapJson, background, r
             restart = true;
           }
         }
-        if (restart) triggerGameOver(this);
+        if (restart) loseLife(this);
       }
+
+      updateHurtBlink(this);
 
       this.billyPrevBottom = billy.worldY + billy.height;
       this.billyPrevX = billy.worldX;
@@ -1002,7 +1110,7 @@ export function createLevelOne(game, billyImage, tilemap, mapJson, background, r
       updateSteps(this, game, stepSound, step);
 
       if (billy.worldY <= this.worldHeight) return;
-      triggerGameOver(this);
+      loseLife(this);
       resetSteps(this);
     },
 
@@ -1013,19 +1121,19 @@ export function createLevelOne(game, billyImage, tilemap, mapJson, background, r
 
       if (this.gameOver) {
         if (input && (input.wasPressed('Enter') || input.wasPressed('NumpadEnter'))) {
-          restartFromSpawn(this);
+          restartLevel(this);
           return;
         }
         if (input && input.mouse && input.mouse.wasPressed && this.gameOverButtons) {
           const x = input.mouse.x;
           const y = input.mouse.y;
           if (hitGameOverButton(this.gameOverButtons.retry, x, y)) {
-            restartFromSpawn(this);
+            restartLevel(this);
             return;
           }
           if (hitGameOverButton(this.gameOverButtons.home, x, y)) {
             // Home will open the title screen in the next version.
-            restartFromSpawn(this);
+            restartLevel(this);
           }
         }
         return;
@@ -1102,7 +1210,11 @@ export function createLevelOne(game, billyImage, tilemap, mapJson, background, r
     draw(ctx) {
       if (!ctx) return;
       const rewards = this.rewards || [];
-      drawHud(ctx, this.collected || 0, rewards.length, rewardImage);
+      const showLivesHud = !this.gameOver && !this.goalPhase;
+      drawHud(ctx, this.collected || 0, rewards.length, rewardImage, showLivesHud);
+      if (showLivesHud) {
+        drawLivesHud(ctx, this, livesImages);
+      }
       if (this.gameOver) {
         drawGameOver(ctx, this, uiImages);
         drawMuteButton(ctx, game);

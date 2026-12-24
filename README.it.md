@@ -3,16 +3,17 @@
 ![Billy-Debug](https://beeenginejs.com/wp-content/uploads/2026/12/006bdc8b4ec868b21ae2199325cd8d391628ea632df0319d739286adf53bc2ca.png)
 # Billy Debug
 
-**Versione 0.1.26**. Il gioco è giocabile nel browser su PC e, in orizzontale, su telefono. Si può aprire su GitHub Pages.
+**Versione 0.1.27**. Il gioco è giocabile nel browser su PC e, in orizzontale, su telefono. Si può aprire su GitHub Pages.
 
 Billy Debug è un platform 2D. Billy è il figlio di [BeeEngine](https://www.npmjs.com/package/beeengine) e di BeeLadybug: attraversa livelli fatti di codice e sistema i bug con la chiave inglese. BeeEngine è il motore che esegue il gioco. BeeLadybug è la compagna di debug di BeeEngine, la console e l'overlay delle hitbox inclusi nel motore. Billy eredita entrambi: un personaggio che cammina nel codice, e un mondo che sembra una scheda in riparazione.
 
 Questo repository è il gioco. Non è un fork del motore.
 
-## Questa versione (0.1.26)
+## Questa versione (0.1.27)
 
 Il livello 01, Boot Sequence, è il primo stage giocabile.
 
+- HUD delle vite: il livello 01 parte con 3 vite. Un pannello in alto a sinistra, dove c'era la scritta BILLY DEBUG, mostra Billy e tre coccinelle. Una vita rimasta usa la coccinella piena, e una vita persa usa la coccinella vuota. Toccare un nemico di lato, o cadere sotto il mondo, costa 1 vita. Billy riparte dallo spawn, premi e nemici si resettano, e lampeggia mentre è protetto. Game Over compare solo quando tutte e 3 le vite sono perse. Retry e Invio riportano 3 vite. L'HUD resta nascosto sulla schermata Game Over e durante la sequenza dell'obiettivo.
 - Obiettivo del livello 01: una chiave inglese fluttua sul punto `goal` di `maps/livell1.json`. Quando Billy la tocca, si ferma, guarda a destra e digita al computer per circa 1,5 secondi. Il computer è un arredo del layer `arredi`: viene disegnato e non è solido. Poi la chiave sparisce, Billy alza la chiave inglese, parte l'effetto di teletrasporto e lo schermo sfuma su **BUG 1/5 FIXED!** con i bit raccolti. Retry e Home riavviano il livello 01. Prendere la chiave riproduce il suono del premio. Durante quella sequenza i nemici non possono ferire Billy, e lui non può cadere. Se la mappa non ha un oggetto `goal`, il livello si gioca come prima.
 - Effetti sonori di premio e di salto sul nemico. Raccogliere un bit riproduce il suono del premio, e saltare su un nemico riproduce il suono dello stomp. Un colpo di lato non riproduce lo stomp. Se i premi arrivano in fretta, il suono riparte invece di sovrapporsi.
 - Pulsanti touch 3D più grandi, disegnati dalle immagini, con un'area di tocco più ampia. Sinistra e destra stanno in basso a sinistra, il salto in basso a destra, e un pulsante premuto si disegna più piccolo e più scuro.
@@ -20,11 +21,11 @@ Il livello 01, Boot Sequence, è il primo stage giocabile.
 - Sul telefono in orizzontale, il salto non sposta più tutta la vista di gioco. Canvas, HUD e pulsanti touch restano fermi.
 - Billy riproduce un suono di salto quando il salto parte davvero, anche se era stato premuto poco prima. I passi si sentono mentre cammina a terra. Raccogliere un bit riproduce il suono del premio, e sconfiggere un nemico saltandoci sopra riproduce il suono dello stomp.
 - Il livello 01 riproduce la sua musica in loop. Tocca 🔊 o premi M per silenziare o riattivare. La scelta resta dopo un ricaricamento. Il pulsante mute silenzia anche salto, passi, premio e stomp.
-- Quando Billy muore, una schermata Game Over mostra Retry e Home. Per ora entrambi riavviano il livello 01. La schermata usa le immagini UI di Billy Debug.
-- Il livello 01 ha quattro nemici: ragno, coccinella, drone e bruco. Saltargli sopra li sconfigge. Toccarli di lato mostra Game Over.
+- Quando tutte le vite sono perse, una schermata Game Over mostra Retry e Home. Per ora entrambi riavviano il livello 01. La schermata usa le immagini UI di Billy Debug.
+- Il livello 01 ha quattro nemici: ragno, coccinella, drone e bruco. Saltargli sopra li sconfigge. Toccarli di lato costa 1 vita.
 - All'inizio del livello 01 Billy si presenta con un breve dialogo BeeDialogue.
 - Un salto premuto poco prima di atterrare viene ricordato e Billy salta appena tocca terra.
-- Cadere nel fosso mostra Game Over. Retry riporta Billy all'inizio, con tutte le ricompense di nuovo al loro posto e il contatore a 0.
+- Cadere nel fosso costa 1 vita. Se restano vite, Billy torna all'inizio, con tutte le ricompense di nuovo al loro posto e il contatore a 0.
 - Il casco e la testa di Billy restano interamente visibili ai bordi sinistro e destro del livello 01.
 - Billy sta sul terreno e sulle piattaforme. Non le attraversa cadendo. Il suo riquadro di collisione segue gli stivali visibili, così inizia a cadere appena gli stivali lasciano un bordo. Resta fermo sulla piattaforma, senza tremolio.
 - Cammina a sinistra e a destra, e salta. Il movimento è più deciso: camminata più veloce, salita scattante e caduta più pesante. Billy non può uscire dalla cima del livello.
@@ -103,7 +104,7 @@ Billy-Debug/
 ├── .nojekyll                  # GitHub Pages tiene node_modules e la import map
 ├── index.html                 # pagina, import map, canvas, controlli
 ├── manifest.webmanifest       # schermata Home: schermo intero, orizzontale
-├── package.json               # versione 0.1.26, dipendenza beeengine ^2.15.0
+├── package.json               # versione 0.1.27, dipendenza beeengine ^2.15.0
 ├── package-lock.json
 ├── CREDITS-AUDIO.md           # crediti di musica e suoni
 ├── assets/
@@ -112,6 +113,9 @@ Billy-Debug/
 │   ├── favicon.png            # icona 512×512 per la scheda e la schermata Home
 │   ├── fx-teleport.png        # sheet 1536×256, 6 frame da 256×256, effetto teletrasporto
 │   ├── goal-wrench.png        # sheet 128×32, 4 frame da 32×32, chiave inglese fluttuante
+│   ├── hud-billy.png          # sheet 192×68, 4 frame da 48×68, Billy idle dell'HUD
+│   ├── hud-lives-panel.png    # pannello HUD delle vite 196×96
+│   ├── life-ladybug.png       # sheet 64×32, 2 frame da 32×32, vita piena e vita persa
 │   ├── reward-bit.png         # premio collezionabile 128×128
 │   ├── touch-left.png         # pulsante touch sinistra 128×128
 │   ├── touch-right.png        # pulsante touch destra 128×128
@@ -150,7 +154,7 @@ Billy-Debug/
 
 Frame di `assets/billy.png`:
 
-| Riga | Frame | Uso in 0.1.26 |
+| Riga | Frame | Uso in 0.1.27 |
 | --- | --- | --- |
 | 1 | 0–3 | Idle |
 | 2 | 4–7 | Corsa |
