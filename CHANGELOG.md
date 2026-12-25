@@ -8,7 +8,7 @@ The format is based on Keep a Changelog, and this project follows Semantic Versi
 
 ### Added
 
-- Feedback when Billy loses a life in Level 01: a red flash and a small hop for about 0.5 seconds before he respawns. The `sfx-hurt` sound is wired in code and stays silent until its audio files are added.
+- Feedback when Billy loses a life in Level 01: a hurt sound, a red flash and a small hop for about 0.5 seconds before he respawns.
 
 ## [0.1.27] - 2026-12-24
 

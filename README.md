@@ -14,7 +14,7 @@ This repository is the game. It is not a fork of the engine.
 
 Level 01, Boot Sequence, is the first playable stage.
 
-- Feedback when a life is lost: the screen flashes red and Billy blinks and hops for about 0.5 seconds before he respawns. The last life still goes straight to Game Over. The code already loads and plays `assets/audio/sfx-hurt.ogg` / `.mp3`, but those files are not in the project yet, so this moment is silent for now.
+- Feedback when a life is lost: a hurt sound plays, the screen flashes red and Billy blinks and hops for about 0.5 seconds before he respawns. The last life still goes straight to Game Over. The mute button also silences the hurt sound.
 - Lives HUD: Level 01 starts with 3 lives. A panel in the top-left corner, where the BILLY DEBUG title was, shows Billy and three ladybugs. A remaining life uses the full ladybug, and a lost life uses the empty ladybug. Touching an enemy from the side, or falling below the world, costs 1 life. After a short pause, Billy restarts at the spawn, rewards and enemies reset, and he blinks while he is protected. Game Over appears only when all 3 lives are lost. Retry and Enter restore 3 lives. The HUD stays hidden on the Game Over screen and during the goal sequence.
 - Level 01 goal: a wrench floats at the `goal` point in `maps/livell1.json`. When Billy touches it, he stops, faces right, and types at the computer for about 1.5 seconds. The computer is decoration on the `arredi` layer: it is drawn, and it is not solid. Then the wrench disappears, Billy raises the wrench, a teleport effect plays, and the screen fades to **BUG 1/5 FIXED!** with the bits collected. Retry and Home restart Level 01. Taking the wrench plays the reward sound. During that sequence enemies cannot hurt Billy, and he cannot fall. If the map has no `goal` object, the level plays as before.
 - Reward and stomp sound effects. Collecting a bit plays the reward sound, and jumping on an enemy plays the stomp sound. A side hit does not play the stomp. Fast pickups restart the reward sound instead of stacking it.
@@ -37,7 +37,7 @@ Level 01, Boot Sequence, is the first playable stage.
 - Level 01 has collectible rewards from `assets/reward-bit.png`, placed on the `rewards` points in `maps/livell1.json`. They float gently and disappear when Billy touches them, without blocking him. A counter in the top-right corner shows how many he has collected.
 - Controls are shown on the page. On a phone the game is played in landscape and fills the visible screen. The first touch enters fullscreen so the browser bars do not cover the buttons. BeeTouchControls draws the button images `assets/touch-left.png`, `assets/touch-right.png`, and `assets/touch-jump.png`: bottom-left left and right walk, and bottom-right jump. The touch area is larger than the drawing. Two fingers can hold a direction and jump together. Portrait asks the player to turn the phone. Adding Billy Debug to the home screen opens it without the browser bars.
 
-Not in this version: the hurt sound files, Game Over, landing, and double-jump sounds, and title music. `assets/tiles.jpeg` is a style reference. It is a JPEG without transparency, it is not cut up, and the game does not draw it.
+Not in this version: Game Over, landing, and double-jump sounds, and title music. `assets/tiles.jpeg` is a style reference. It is a JPEG without transparency, it is not cut up, and the game does not draw it.
 
 ## Controls
 
@@ -139,7 +139,9 @@ Billy-Debug/
 │       ├── sfx-reward.ogg     # reward sound
 │       ├── sfx-reward.mp3     # reward sound for browsers without Ogg
 │       ├── sfx-stomp.ogg      # stomp sound
-│       └── sfx-stomp.mp3      # stomp sound for browsers without Ogg
+│       ├── sfx-stomp.mp3      # stomp sound for browsers without Ogg
+│       ├── sfx-hurt.ogg       # lost-life sound
+│       └── sfx-hurt.mp3       # lost-life sound for browsers without Ogg
 ├── maps/
 │   └── livell1.json           # Tiled map for Level 01
 ├── src/

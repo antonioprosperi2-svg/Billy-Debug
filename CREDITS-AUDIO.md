@@ -1,6 +1,6 @@
 # Crediti Audio — Billy Debug
 
-Gli effetti sonori elencati qui sotto sono distribuiti con licenza **CC0 1.0 Universal (Pubblico Dominio)**: sono liberi da copyright, utilizzabili anche in progetti commerciali e **non richiedono credito obbligatorio** (anche se citare gli autori è sempre una buona pratica ed è consigliato).
+Gli effetti sonori elencati qui sotto hanno due origini, indicate nella colonna **Licenza**. Quelli creati su misura sono **di proprietà del progetto Billy Debug**. Quelli di autori esterni sono distribuiti con licenza **CC0 1.0 Universal (Pubblico Dominio)**: sono liberi da copyright, utilizzabili anche in progetti commerciali e **non richiedono credito obbligatorio** (anche se citare gli autori è sempre una buona pratica ed è consigliato).
 
 Licenza completa: [CC0 1.0 Universal (Public Domain Dedication)](https://creativecommons.org/publicdomain/zero/1.0/)
 
@@ -15,6 +15,7 @@ Licenza completa: [CC0 1.0 Universal (Public Domain Dedication)](https://creativ
 | `assets/audio/sfx-jump.ogg` / `.mp3` | `Jump/OGG/Jump.ogg` (da *Sound effects Mini Pack1.5*) | phoenix1291 (SwissArcadeGameEntertainment) | [OpenGameArt](https://opengameart.org/content/sound-effects-mini-pack15) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | No (consigliato comunque) |
 | `assets/audio/sfx-reward.ogg` / `.mp3` | Effetto originale (raccolta code bit, "bling" dell'ape) | Creato su misura per Billy Debug | — | Di proprietà del progetto Billy Debug | No |
 | `assets/audio/sfx-stomp.ogg` / `.mp3` | Effetto originale (nemico sconfitto, "bug risolto") | Creato su misura per Billy Debug | — | Di proprietà del progetto Billy Debug | No |
+| `assets/audio/sfx-hurt.ogg` / `.mp3` | Effetto originale (Billy perde una vita, "zap del bug") | Creato su misura per Billy Debug | — | Di proprietà del progetto Billy Debug | No |
 | `assets/audio/sfx-gameover.ogg` / `.mp3` | `Lose/OGG/Lose.ogg` (da *Sound effects Mini Pack1.5*) | phoenix1291 (SwissArcadeGameEntertainment) | [OpenGameArt](https://opengameart.org/content/sound-effects-mini-pack15) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | No (consigliato comunque) |
 | `assets/audio/sfx-step.ogg` / `.mp3` | `Ejimas1.ogg` (da *Step sound (walking)*) | IgnasD | [OpenGameArt](https://opengameart.org/content/step-sound-walking) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | No (consigliato comunque) |
 | `assets/audio/sfx-click.ogg` / `.mp3` | `Audio/click_001.ogg` (da *Interface Sounds*) | Kenney | [Kenney.nl](https://kenney.nl/assets/interface-sounds) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | No (consigliato comunque) |
