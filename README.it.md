@@ -3,16 +3,17 @@
 ![Billy-Debug](https://beeenginejs.com/wp-content/uploads/2026/12/006bdc8b4ec868b21ae2199325cd8d391628ea632df0319d739286adf53bc2ca.png)
 # Billy Debug
 
-**Versione 0.1.28**. Il gioco è giocabile nel browser su PC e, in orizzontale, su telefono. Si può aprire su GitHub Pages.
+**Versione 0.1.29**. Il gioco è giocabile nel browser su PC e, in orizzontale, su telefono. Si può aprire su GitHub Pages.
 
 Billy Debug è un platform 2D. Billy è il figlio di [BeeEngine](https://www.npmjs.com/package/beeengine) e di BeeLadybug: attraversa livelli fatti di codice e sistema i bug con la chiave inglese. BeeEngine è il motore che esegue il gioco. BeeLadybug è la compagna di debug di BeeEngine, la console e l'overlay delle hitbox inclusi nel motore. Billy eredita entrambi: un personaggio che cammina nel codice, e un mondo che sembra una scheda in riparazione.
 
 Questo repository è il gioco. Non è un fork del motore.
 
-## Questa versione (0.1.28)
+## Questa versione (0.1.29)
 
 Il livello 01, Boot Sequence, è il primo stage giocabile.
 
+- Il ragno pattuglia il passaggio in basso alla fine del livello 01. Lì il soffitto è più alto, così Billy può saltargli sopra.
 - Feedback quando si perde una vita: parte il suono hurt, lo schermo lampeggia di rosso e Billy lampeggia e fa un saltello per circa 0,5 secondi prima di ripartire. L'ultima vita porta ancora subito al Game Over. Il pulsante mute silenzia anche il suono hurt.
 - HUD delle vite: il livello 01 parte con 3 vite. Un pannello in alto a sinistra, dove c'era la scritta BILLY DEBUG, mostra Billy e tre coccinelle. Una vita rimasta usa la coccinella piena, e una vita persa usa la coccinella vuota. Toccare un nemico di lato, o cadere sotto il mondo, costa 1 vita. Dopo una breve pausa Billy riparte dallo spawn, premi e nemici si resettano, e lampeggia mentre è protetto. Game Over compare solo quando tutte e 3 le vite sono perse. Retry e Invio riportano 3 vite. L'HUD resta nascosto sulla schermata Game Over e durante la sequenza dell'obiettivo.
 - Obiettivo del livello 01: una chiave inglese fluttua sul punto `goal` di `maps/livell1.json`. Quando Billy la tocca, si ferma, guarda a destra e digita al computer per circa 1,5 secondi. Il computer è un arredo del layer `arredi`: viene disegnato e non è solido. Poi la chiave sparisce, Billy alza la chiave inglese, parte l'effetto di teletrasporto e lo schermo sfuma su **BUG 1/5 FIXED!** con i bit raccolti. Retry e Home riavviano il livello 01. Prendere la chiave riproduce il suono del premio. Durante quella sequenza i nemici non possono ferire Billy, e lui non può cadere. Se la mappa non ha un oggetto `goal`, il livello si gioca come prima.
@@ -105,7 +106,7 @@ Billy-Debug/
 ├── .nojekyll                  # GitHub Pages tiene node_modules e la import map
 ├── index.html                 # pagina, import map, canvas, controlli
 ├── manifest.webmanifest       # schermata Home: schermo intero, orizzontale
-├── package.json               # versione 0.1.28, dipendenza beeengine ^2.15.0
+├── package.json               # versione 0.1.29, dipendenza beeengine ^2.15.0
 ├── package-lock.json
 ├── CREDITS-AUDIO.md           # crediti di musica e suoni
 ├── assets/
@@ -157,7 +158,7 @@ Billy-Debug/
 
 Frame di `assets/billy.png`:
 
-| Riga | Frame | Uso in 0.1.28 |
+| Riga | Frame | Uso in 0.1.29 |
 | --- | --- | --- |
 | 1 | 0–3 | Idle |
 | 2 | 4–7 | Corsa |

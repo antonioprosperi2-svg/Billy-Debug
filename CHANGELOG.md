@@ -4,6 +4,16 @@ All notable changes to Billy Debug are documented in this file.
 
 The format is based on Keep a Changelog, and this project follows Semantic Versioning.
 
+## [0.1.29] - 2026-12-25
+
+### Added
+
+- A spider in the lower passage at the end of Level 01. The map had no spider until now.
+
+### Changed
+
+- Higher ceiling in that passage, so Billy can jump on the spider.
+
 ## [0.1.28] - 2026-12-25
 
 ### Added
