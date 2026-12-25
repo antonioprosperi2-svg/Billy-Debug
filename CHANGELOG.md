@@ -4,6 +4,12 @@ All notable changes to Billy Debug are documented in this file.
 
 The format is based on Keep a Changelog, and this project follows Semantic Versioning.
 
+## [0.1.30] - 2026-12-25
+
+### Added
+
+- Game Over sound when the last life is lost.
+
 ## [0.1.29] - 2026-12-25
 
 ### Added

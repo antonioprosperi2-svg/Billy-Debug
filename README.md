@@ -4,16 +4,17 @@
 
 # Billy Debug
 
-**Version 0.1.29**. The game is playable in the browser on a PC and, in landscape, on a phone. It can be opened on GitHub Pages.
+**Version 0.1.30**. The game is playable in the browser on a PC and, in landscape, on a phone. It can be opened on GitHub Pages.
 
 Billy Debug is a 2D platform game. Billy is the child of [BeeEngine](https://www.npmjs.com/package/beeengine) and BeeLadybug: he crosses levels made of code and fixes bugs with his wrench. BeeEngine is the engine that runs the game. BeeLadybug is BeeEngine's debug companion, the console and hitbox overlay that ships inside the engine. Billy inherits both: a character who walks through code, and a world that looks like a board under repair.
 
 This repository is the game. It is not a fork of the engine.
 
-## This version (0.1.29)
+## This version (0.1.30)
 
 Level 01, Boot Sequence, is the first playable stage.
 
+- Game Over sound: it plays once when the last life is lost. The mute button also silences it.
 - The spider patrols the lower passage at the end of Level 01. The ceiling there is higher, so Billy can jump on it.
 - Feedback when a life is lost: a hurt sound plays, the screen flashes red and Billy blinks and hops for about 0.5 seconds before he respawns. The last life still goes straight to Game Over. The mute button also silences the hurt sound.
 - Lives HUD: Level 01 starts with 3 lives. A panel in the top-left corner, where the BILLY DEBUG title was, shows Billy and three ladybugs. A remaining life uses the full ladybug, and a lost life uses the empty ladybug. Touching an enemy from the side, or falling below the world, costs 1 life. After a short pause, Billy restarts at the spawn, rewards and enemies reset, and he blinks while he is protected. Game Over appears only when all 3 lives are lost. Retry and Enter restore 3 lives. The HUD stays hidden on the Game Over screen and during the goal sequence.
@@ -38,7 +39,7 @@ Level 01, Boot Sequence, is the first playable stage.
 - Level 01 has collectible rewards from `assets/reward-bit.png`, placed on the `rewards` points in `maps/livell1.json`. They float gently and disappear when Billy touches them, without blocking him. A counter in the top-right corner shows how many he has collected.
 - Controls are shown on the page. On a phone the game is played in landscape and fills the visible screen. The first touch enters fullscreen so the browser bars do not cover the buttons. BeeTouchControls draws the button images `assets/touch-left.png`, `assets/touch-right.png`, and `assets/touch-jump.png`: bottom-left left and right walk, and bottom-right jump. The touch area is larger than the drawing. Two fingers can hold a direction and jump together. Portrait asks the player to turn the phone. Adding Billy Debug to the home screen opens it without the browser bars.
 
-Not in this version: Game Over, landing, and double-jump sounds, and title music. `assets/tiles.jpeg` is a style reference. It is a JPEG without transparency, it is not cut up, and the game does not draw it.
+Not in this version: landing and double-jump sounds, and title music. `assets/tiles.jpeg` is a style reference. It is a JPEG without transparency, it is not cut up, and the game does not draw it.
 
 ## Controls
 
@@ -107,7 +108,7 @@ Billy-Debug/
 ├── .nojekyll                  # GitHub Pages keeps node_modules and the import map
 ├── index.html                 # page, import map, canvas, controls
 ├── manifest.webmanifest       # home screen: fullscreen, landscape
-├── package.json               # version 0.1.29, dependency beeengine ^2.15.0
+├── package.json               # version 0.1.30, dependency beeengine ^2.15.0
 ├── package-lock.json
 ├── CREDITS-AUDIO.md           # music and sound credits
 ├── assets/
@@ -142,7 +143,9 @@ Billy-Debug/
 │       ├── sfx-stomp.ogg      # stomp sound
 │       ├── sfx-stomp.mp3      # stomp sound for browsers without Ogg
 │       ├── sfx-hurt.ogg       # lost-life sound
-│       └── sfx-hurt.mp3       # lost-life sound for browsers without Ogg
+│       ├── sfx-hurt.mp3       # lost-life sound for browsers without Ogg
+│       ├── sfx-gameover.ogg   # Game Over sound
+│       └── sfx-gameover.mp3   # Game Over sound for browsers without Ogg
 ├── maps/
 │   └── livell1.json           # Tiled map for Level 01
 ├── src/
@@ -159,7 +162,7 @@ Billy-Debug/
 
 `assets/billy.png` frames:
 
-| Row | Frames | Use in 0.1.29 |
+| Row | Frames | Use in 0.1.30 |
 | --- | --- | --- |
 | 1 | 0–3 | Idle |
 | 2 | 4–7 | Run |

@@ -211,7 +211,8 @@ async function boot() {
       step: await loadOptionalSound(game, 'sfx-step', 'sfx-step'),
       reward: await loadOptionalSound(game, 'sfx-reward', 'sfx-reward'),
       stomp: await loadOptionalSound(game, 'sfx-stomp', 'sfx-stomp'),
-      hurt: await loadOptionalSound(game, 'sfx-hurt', 'sfx-hurt')
+      hurt: await loadOptionalSound(game, 'sfx-hurt', 'sfx-hurt'),
+      gameOver: await loadOptionalSound(game, 'sfx-gameover', 'sfx-gameover')
     };
 
     const mapUrl = new URL('../maps/livell1.json', import.meta.url).href;

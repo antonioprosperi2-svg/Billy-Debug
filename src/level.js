@@ -141,7 +141,7 @@ function restartFromSpawn(scene) {
   lockLevelCameraY(scene.camera, scene.worldHeight);
 }
 
-function triggerGameOver(scene) {
+function triggerGameOver(scene, game, gameOverSound) {
   if (!scene || scene.gameOver) return;
   scene.gameOver = true;
   const billy = scene.billy;
@@ -154,9 +154,10 @@ function triggerGameOver(scene) {
   if (scene.camera && typeof scene.camera.follow === 'function') {
     scene.camera.follow(null);
   }
+  restartSfx(game, scene, 'gameOverVoice', gameOverSound, GAME_OVER_VOLUME);
 }
 
-function loseLife(scene, game, hurtSound) {
+function loseLife(scene, game, hurtSound, gameOverSound) {
   if (!scene || scene.gameOver || scene.dying) return;
   const lives = Number.isFinite(scene.lives) ? scene.lives : START_LIVES;
   scene.lives = Math.max(0, lives - 1);
@@ -164,7 +165,7 @@ function loseLife(scene, game, hurtSound) {
     startDeath(scene, game, hurtSound);
     return;
   }
-  triggerGameOver(scene);
+  triggerGameOver(scene, game, gameOverSound);
 }
 
 function startDeath(scene, game, hurtSound) {
@@ -320,6 +321,7 @@ const STEP_VOLUME = 0.3;
 const REWARD_VOLUME = 0.8;
 const STOMP_VOLUME = 0.8;
 const HURT_VOLUME = 0.8;
+const GAME_OVER_VOLUME = 0.8;
 const STEP_INTERVAL = 0.3;
 
 function playSfx(game, sound, volume) {
@@ -918,6 +920,7 @@ export function createLevelOne(game, billyImage, tilemap, mapJson, background, r
   const rewardSound = sfx.reward || null;
   const stompSound = sfx.stomp || null;
   const hurtSound = sfx.hurt || null;
+  const gameOverSound = sfx.gameOver || null;
   const goalArt = goalImages && typeof goalImages === 'object' ? goalImages : {};
   const typingSprite = makeSheetSprite(goalArt.typing, GOAL_FRAME, 4, 'type', 8, true);
   const wrenchSprite = makeSheetSprite(goalArt.wrench, WRENCH_FRAME, 4, 'float', 8, true);
@@ -1154,7 +1157,7 @@ export function createLevelOne(game, billyImage, tilemap, mapJson, background, r
             restart = true;
           }
         }
-        if (restart) loseLife(this, game, hurtSound);
+        if (restart) loseLife(this, game, hurtSound, gameOverSound);
       }
 
       updateHurtBlink(this);
@@ -1167,7 +1170,7 @@ export function createLevelOne(game, billyImage, tilemap, mapJson, background, r
       updateSteps(this, game, stepSound, step);
 
       if (billy.worldY <= this.worldHeight) return;
-      loseLife(this, game, hurtSound);
+      loseLife(this, game, hurtSound, gameOverSound);
       resetSteps(this);
     },
 
