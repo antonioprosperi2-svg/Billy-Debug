@@ -74,7 +74,7 @@ const INTRO_TREE = {
   }
 };
 
-function jumpKeyDown(input) {
+export function jumpKeyDown(input) {
   return !!(input && (
     input.isPressed('Space') || input.isPressed('ArrowUp') || input.isPressed('KeyW')
   ));
@@ -225,7 +225,7 @@ function updateHurtBlink(scene) {
   billy.hurtBlink = Math.floor((scene.rewardTime || 0) / HURT_BLINK) % 2 === 0;
 }
 
-function hitGameOverButton(button, x, y) {
+export function hitGameOverButton(button, x, y) {
   if (!button || !Number.isFinite(x) || !Number.isFinite(y)) return false;
   const dx = x - button.x;
   const dy = y - button.y;
@@ -257,7 +257,7 @@ function drawHomeIcon(ctx, x, y) {
   ctx.fill();
 }
 
-function uiReady(image) {
+export function uiReady(image) {
   return !!(image && image.width > 0 && image.height > 0);
 }
 
@@ -292,7 +292,7 @@ function toggleMute(game) {
   setMuted(game, !isMuted(game));
 }
 
-function handleMuteInput(game, input) {
+export function handleMuteInput(game, input) {
   if (!input) return false;
   if (input.wasPressed('KeyM')) {
     toggleMute(game);
@@ -305,17 +305,21 @@ function handleMuteInput(game, input) {
   return false;
 }
 
-function startLevelMusic(scene, game, musicTrack) {
-  if (!scene || scene.musicStarted || !musicTrack) return;
-  scene.musicStarted = true;
+let currentTrack = null;
+
+// Asking for the track that is already playing keeps it going, so a retry does not restart it.
+export function playMusic(game, musicTrack, volume) {
+  if (!musicTrack || musicTrack === currentTrack) return;
   if (!game || !game.audio || typeof game.audio.music !== 'function') return;
+  currentTrack = musicTrack;
   try {
-    game.audio.music(musicTrack, { loop: true, volume: 0.5 });
+    game.audio.music(musicTrack, { loop: true, volume });
   } catch (error) {
-    // Autoplay or a missing decoder must not stop the level.
+    // Autoplay or a missing decoder must not stop the game.
   }
 }
 
+const LEVEL_MUSIC_VOLUME = 0.5;
 const JUMP_VOLUME = 0.6;
 const STEP_VOLUME = 0.3;
 const REWARD_VOLUME = 0.8;
@@ -389,7 +393,7 @@ function updateSteps(scene, game, stepSound, dt) {
   scene.stepReady = false;
 }
 
-function drawMuteButton(ctx, game) {
+export function drawMuteButton(ctx, game) {
   const button = muteButton();
   const muted = isMuted(game);
   ctx.save();
@@ -1045,7 +1049,7 @@ export function createLevelOne(game, billyImage, tilemap, mapJson, background, r
       this.stepVoice = null;
       this.stepStartedAt = 0;
       this.stepDuration = 0;
-      startLevelMusic(this, game, musicTrack);
+      playMusic(game, musicTrack, LEVEL_MUSIC_VOLUME);
     },
 
     lateUpdate(dt) {
@@ -1180,6 +1184,7 @@ export function createLevelOne(game, billyImage, tilemap, mapJson, background, r
       if (this.goalPhase || this.dying) return;
 
       if (this.gameOver) {
+        if (transition && typeof transition.isBusy === 'function' && transition.isBusy()) return;
         if (input && (input.wasPressed('Enter') || input.wasPressed('NumpadEnter'))) {
           restartLevel(this);
           return;
@@ -1192,8 +1197,7 @@ export function createLevelOne(game, billyImage, tilemap, mapJson, background, r
             return;
           }
           if (hitGameOverButton(this.gameOverButtons.home, x, y)) {
-            // Home will open the title screen in the next version.
-            restartLevel(this);
+            fadeToScene(game, transition, 'title');
           }
         }
         return;
@@ -1279,6 +1283,7 @@ export function createLevelOne(game, billyImage, tilemap, mapJson, background, r
       if (this.gameOver) {
         drawGameOver(ctx, this, uiImages);
         drawMuteButton(ctx, game);
+        if (transition && typeof transition.draw === 'function') transition.draw(ctx);
         return;
       }
       if (this.dialogue && this.dialogue.isOpen()) {
@@ -1299,14 +1304,14 @@ export function createLevelOne(game, billyImage, tilemap, mapJson, background, r
   };
 }
 
-function leaveClearScreen(game, transition) {
+function fadeToScene(game, transition, sceneName) {
   if (transition && typeof transition.isBusy === 'function' && transition.isBusy()) return;
   if (transition && typeof transition.to === 'function') {
-    const started = transition.to('level-one', { duration: 400, color: '#000000' });
+    const started = transition.to(sceneName, { duration: 400, color: '#000000' });
     if (started) return;
   }
   if (game && game.scenes && typeof game.scenes.change === 'function') {
-    game.scenes.change('level-one');
+    game.scenes.change(sceneName);
   }
 }
 
@@ -1336,15 +1341,14 @@ export function createLevelClear(game, uiImages, transition, run) {
       }
 
       if (input && (input.wasPressed('Enter') || input.wasPressed('NumpadEnter'))) {
-        leaveClearScreen(game, transition);
+        fadeToScene(game, transition, 'level-one');
         return;
       }
       if (input && input.mouse && input.mouse.wasPressed && this.clearButtons) {
         const x = input.mouse.x;
         const y = input.mouse.y;
-        if (hitGameOverButton(this.clearButtons.retry, x, y) || hitGameOverButton(this.clearButtons.home, x, y)) {
-          leaveClearScreen(game, transition);
-        }
+        if (hitGameOverButton(this.clearButtons.retry, x, y)) fadeToScene(game, transition, 'level-one');
+        else if (hitGameOverButton(this.clearButtons.home, x, y)) fadeToScene(game, transition, 'title');
       }
     },
 

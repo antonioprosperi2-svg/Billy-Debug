@@ -4,28 +4,30 @@
 
 # Billy Debug
 
-**Version 0.1.30**. The game is playable in the browser on a PC and, in landscape, on a phone. It can be opened on GitHub Pages.
+**Version 0.1.31**. The game is playable in the browser on a PC and, in landscape, on a phone. It can be opened on GitHub Pages.
 
 Billy Debug is a 2D platform game. Billy is the child of [BeeEngine](https://www.npmjs.com/package/beeengine) and BeeLadybug: he crosses levels made of code and fixes bugs with his wrench. BeeEngine is the engine that runs the game. BeeLadybug is BeeEngine's debug companion, the console and hitbox overlay that ships inside the engine. Billy inherits both: a character who walks through code, and a world that looks like a board under repair.
 
 This repository is the game. It is not a fork of the engine.
 
-## This version (0.1.30)
+## This version (0.1.31)
 
 Level 01, Boot Sequence, is the first playable stage.
 
+- Title screen: the game opens on the logo, Billy and a Play button. Play, Enter or Space starts Level 01. The title music plays after the first key or touch, because browsers keep audio locked until then. The on-screen walk and jump buttons stay hidden here.
+- Home on the Game Over and **BUG 1/5 FIXED!** screens opens the title screen. Retry still restarts Level 01.
 - Game Over sound: it plays once when the last life is lost. The mute button also silences it.
 - The spider patrols the lower passage at the end of Level 01. The ceiling there is higher, so Billy can jump on it.
 - Feedback when a life is lost: a hurt sound plays, the screen flashes red and Billy blinks and hops for about 0.5 seconds before he respawns. The last life still goes straight to Game Over. The mute button also silences the hurt sound.
 - Lives HUD: Level 01 starts with 3 lives. A panel in the top-left corner, where the BILLY DEBUG title was, shows Billy and three ladybugs. A remaining life uses the full ladybug, and a lost life uses the empty ladybug. Touching an enemy from the side, or falling below the world, costs 1 life. After a short pause, Billy restarts at the spawn, rewards and enemies reset, and he blinks while he is protected. Game Over appears only when all 3 lives are lost. Retry and Enter restore 3 lives. The HUD stays hidden on the Game Over screen and during the goal sequence.
-- Level 01 goal: a wrench floats at the `goal` point in `maps/livell1.json`. When Billy touches it, he stops, faces right, and types at the computer for about 1.5 seconds. The computer is decoration on the `arredi` layer: it is drawn, and it is not solid. Then the wrench disappears, Billy raises the wrench, a teleport effect plays, and the screen fades to **BUG 1/5 FIXED!** with the bits collected. Retry and Home restart Level 01. Taking the wrench plays the reward sound. During that sequence enemies cannot hurt Billy, and he cannot fall. If the map has no `goal` object, the level plays as before.
+- Level 01 goal: a wrench floats at the `goal` point in `maps/livell1.json`. When Billy touches it, he stops, faces right, and types at the computer for about 1.5 seconds. The computer is decoration on the `arredi` layer: it is drawn, and it is not solid. Then the wrench disappears, Billy raises the wrench, a teleport effect plays, and the screen fades to **BUG 1/5 FIXED!** with the bits collected. Retry restarts Level 01, and Home opens the title screen. Taking the wrench plays the reward sound. During that sequence enemies cannot hurt Billy, and he cannot fall. If the map has no `goal` object, the level plays as before.
 - Reward and stomp sound effects. Collecting a bit plays the reward sound, and jumping on an enemy plays the stomp sound. A side hit does not play the stomp. Fast pickups restart the reward sound instead of stacking it.
 - Bigger 3D touch buttons drawn from images, with a larger touch area. Left and right sit at the bottom-left, jump sits at the bottom-right, and a pressed button draws smaller and darker.
 - Jumping no longer moves the Level 01 platforms down. The camera still follows Billy left and right.
 - On a phone in landscape, jumping no longer moves the whole game view. The canvas, HUD, and touch buttons stay still.
 - Billy plays a jump sound when a jump really starts, including a buffered jump. Footsteps play while he walks on the ground. Collecting a bit plays the reward sound, and defeating an enemy by jumping on it plays the stomp sound.
 - Level 01 plays its music in a loop. Tap 🔊 or press M to mute or unmute. The choice stays after a reload. The mute button also silences the jump, step, reward, and stomp sounds.
-- When all lives are lost, a Game Over screen shows Retry and Home. Both restart Level 01 for now. The screen uses the Billy Debug UI images.
+- When all lives are lost, a Game Over screen shows Retry and Home. Retry restarts Level 01, and Home opens the title screen. The screen uses the Billy Debug UI images.
 - Level 01 has four enemies: spider, ladybug, drone, and caterpillar. Jump on them to defeat them. Touching one from the side costs 1 life.
 - At the start of Level 01, Billy introduces himself with a short BeeDialogue.
 - A jump pressed just before landing is remembered, and Billy jumps as soon as he touches the ground.
@@ -39,7 +41,7 @@ Level 01, Boot Sequence, is the first playable stage.
 - Level 01 has collectible rewards from `assets/reward-bit.png`, placed on the `rewards` points in `maps/livell1.json`. They float gently and disappear when Billy touches them, without blocking him. A counter in the top-right corner shows how many he has collected.
 - Controls are shown on the page. On a phone the game is played in landscape and fills the visible screen. The first touch enters fullscreen so the browser bars do not cover the buttons. BeeTouchControls draws the button images `assets/touch-left.png`, `assets/touch-right.png`, and `assets/touch-jump.png`: bottom-left left and right walk, and bottom-right jump. The touch area is larger than the drawing. Two fingers can hold a direction and jump together. Portrait asks the player to turn the phone. Adding Billy Debug to the home screen opens it without the browser bars.
 
-Not in this version: landing and double-jump sounds, and title music. `assets/tiles.jpeg` is a style reference. It is a JPEG without transparency, it is not cut up, and the game does not draw it.
+Not in this version: landing and double-jump sounds. `assets/tiles.jpeg` is a style reference. It is a JPEG without transparency, it is not cut up, and the game does not draw it.
 
 ## Controls
 
@@ -47,6 +49,7 @@ Click the game first, so the page has keyboard focus.
 
 | Input | Action |
 | --- | --- |
+| Play button, Enter or Space | Start from the title screen |
 | Left / Right arrows, or A / D | Walk |
 | Space | Jump |
 | Up arrow, or W | Jump (BeePlayer reads these as well) |
@@ -108,7 +111,7 @@ Billy-Debug/
 ├── .nojekyll                  # GitHub Pages keeps node_modules and the import map
 ├── index.html                 # page, import map, canvas, controls
 ├── manifest.webmanifest       # home screen: fullscreen, landscape
-├── package.json               # version 0.1.30, dependency beeengine ^2.15.0
+├── package.json               # version 0.1.31, dependency beeengine ^2.15.0
 ├── package-lock.json
 ├── CREDITS-AUDIO.md           # music and sound credits
 ├── assets/
@@ -128,10 +131,16 @@ Billy-Debug/
 │   ├── tileset.png            # tiles drawn by Level 01
 │   ├── enemies-level1.png     # spider, ladybug, drone, and caterpillar
 │   ├── bg-level1.png          # parallax background for Level 01
+│   ├── title-bg.webp          # title screen background
+│   ├── title-logo.png         # 508×258 game logo
+│   ├── title-press-play.png   # 246×30 PRESS PLAY text
+│   ├── ui-play.png            # Play button
 │   ├── ui-gameover.png        # Game Over title
 │   ├── ui-retry.png           # Retry button
 │   ├── ui-home.png            # Home button
 │   └── audio/
+│       ├── music-title.ogg    # title screen music
+│       ├── music-title.mp3    # title screen music for browsers without Ogg
 │       ├── music-level1.ogg   # Level 01 music
 │       ├── music-level1.mp3   # Level 01 music for browsers without Ogg
 │       ├── sfx-jump.ogg       # jump sound
@@ -150,6 +159,7 @@ Billy-Debug/
 │   └── livell1.json           # Tiled map for Level 01
 ├── src/
 │   ├── main.js                # boot, map load, keyboard and touch controls
+│   ├── title.js               # title screen
 │   ├── touch-controls.js      # phone buttons drawn from images
 │   ├── level.js               # level 01 from the Tiled map, backdrop, collision
 │   ├── billy.js               # sheet, clips, animator
@@ -162,7 +172,7 @@ Billy-Debug/
 
 `assets/billy.png` frames:
 
-| Row | Frames | Use in 0.1.30 |
+| Row | Frames | Use in 0.1.31 |
 | --- | --- | --- |
 | 1 | 0–3 | Idle |
 | 2 | 4–7 | Run |

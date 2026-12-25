@@ -45,6 +45,8 @@ export function layoutTouchControls(touch, images) {
   touch.btnSize = 120;
   touch.margin = 20;
   touch.hitPad = HIT_PAD;
+  // The title screen hides the buttons: they are not drawn and do not catch touches.
+  touch.hidden = false;
   touch.buttonImages = images && typeof images === 'object' ? images : {};
 
   touch.updatePositions = function updateCompactPositions() {
@@ -67,6 +69,7 @@ export function layoutTouchControls(touch, images) {
   };
 
   touch.getButtonAt = function getPaddedButtonAt(x, y) {
+    if (this.hidden) return null;
     const radius = this.btnSize / 2 + (this.hitPad || 0);
     const radiusSq = radius * radius;
     let best = null;
@@ -87,7 +90,7 @@ export function layoutTouchControls(touch, images) {
   };
 
   touch.draw = function drawImageControls(ctx) {
-    if (!ctx) return;
+    if (!ctx || this.hidden) return;
     ctx.save();
 
     const labels = { left: '◄', right: '►', action: '↑' };

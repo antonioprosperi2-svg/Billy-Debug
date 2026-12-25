@@ -4,6 +4,16 @@ All notable changes to Billy Debug are documented in this file.
 
 The format is based on Keep a Changelog, and this project follows Semantic Versioning.
 
+## [0.1.31] - 2026-12-25
+
+### Added
+
+- Title screen with the logo, Billy, a Play button and its own music.
+
+### Changed
+
+- Home on the Game Over and level clear screens now opens the title screen instead of restarting Level 01.
+
 ## [0.1.30] - 2026-12-25
 
 ### Added

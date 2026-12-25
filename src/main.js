@@ -1,6 +1,7 @@
 import { BeeEngine, BeeTilemapLoader } from 'beeengine';
 import { BeeTransition } from '../node_modules/beeengine/src/plugins/BeeTransition.js';
 import { createLevelClear, createLevelOne } from './level.js';
+import { createTitle } from './title.js';
 import { layoutTouchControls } from './touch-controls.js';
 
 const GAME_KEYS = new Set([
@@ -189,6 +190,16 @@ async function boot() {
       retry: await game.assets.loadImage('ui-retry', retryUrl),
       home: await game.assets.loadImage('ui-home', homeUrl)
     };
+    const titleBgUrl = new URL('../assets/title-bg.webp', import.meta.url).href;
+    const titleLogoUrl = new URL('../assets/title-logo.png', import.meta.url).href;
+    const pressPlayUrl = new URL('../assets/title-press-play.png', import.meta.url).href;
+    const playUrl = new URL('../assets/ui-play.png', import.meta.url).href;
+    const titleImages = {
+      background: await loadOptionalImage(game, 'title-bg', titleBgUrl),
+      logo: await loadOptionalImage(game, 'title-logo', titleLogoUrl),
+      pressPlay: await loadOptionalImage(game, 'title-press-play', pressPlayUrl),
+      play: await game.assets.loadImage('ui-play', playUrl)
+    };
     const livesPanelUrl = new URL('../assets/hud-lives-panel.png', import.meta.url).href;
     const hudBillyUrl = new URL('../assets/hud-billy.png', import.meta.url).href;
     const lifeLadybugUrl = new URL('../assets/life-ladybug.png', import.meta.url).href;
@@ -205,6 +216,7 @@ async function boot() {
       wrench: await game.assets.loadImage('goal-wrench', wrenchUrl),
       teleport: await game.assets.loadImage('fx-teleport', teleportUrl)
     };
+    const titleTrack = await loadOptionalSound(game, 'music-title', 'music-title');
     const musicTrack = await loadOptionalSound(game, 'music-level1', 'music-level1');
     const soundEffects = {
       jump: await loadOptionalSound(game, 'sfx-jump', 'sfx-jump'),
@@ -226,9 +238,10 @@ async function boot() {
 
     const transition = new BeeTransition({ engine: game });
     const run = { collected: 0, total: 0 };
+    game.scenes.add('title', createTitle(game, titleImages, image, titleTrack, transition, touchControls));
     game.scenes.add('level-one', createLevelOne(game, image, tilemap, mapJson, background, rewardImage, enemiesImage, uiImages, musicTrack, soundEffects, goalImages, transition, run, livesImages));
     game.scenes.add('level-clear', createLevelClear(game, uiImages, transition, run));
-    game.setScene('level-one');
+    game.setScene('title');
     game.start();
     hideStatus();
     canvas.focus();
