@@ -4,6 +4,12 @@ All notable changes to Billy Debug are documented in this file.
 
 The format is based on Keep a Changelog, and this project follows Semantic Versioning.
 
+## [0.1.28] - 2026-12-25
+
+### Added
+
+- Feedback when Billy loses a life in Level 01: a red flash and a small hop for about 0.5 seconds before he respawns. The `sfx-hurt` sound is wired in code and stays silent until its audio files are added.
+
 ## [0.1.27] - 2026-12-24
 
 ### Added

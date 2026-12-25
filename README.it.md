@@ -3,17 +3,18 @@
 ![Billy-Debug](https://beeenginejs.com/wp-content/uploads/2026/12/006bdc8b4ec868b21ae2199325cd8d391628ea632df0319d739286adf53bc2ca.png)
 # Billy Debug
 
-**Versione 0.1.27**. Il gioco è giocabile nel browser su PC e, in orizzontale, su telefono. Si può aprire su GitHub Pages.
+**Versione 0.1.28**. Il gioco è giocabile nel browser su PC e, in orizzontale, su telefono. Si può aprire su GitHub Pages.
 
 Billy Debug è un platform 2D. Billy è il figlio di [BeeEngine](https://www.npmjs.com/package/beeengine) e di BeeLadybug: attraversa livelli fatti di codice e sistema i bug con la chiave inglese. BeeEngine è il motore che esegue il gioco. BeeLadybug è la compagna di debug di BeeEngine, la console e l'overlay delle hitbox inclusi nel motore. Billy eredita entrambi: un personaggio che cammina nel codice, e un mondo che sembra una scheda in riparazione.
 
 Questo repository è il gioco. Non è un fork del motore.
 
-## Questa versione (0.1.27)
+## Questa versione (0.1.28)
 
 Il livello 01, Boot Sequence, è il primo stage giocabile.
 
-- HUD delle vite: il livello 01 parte con 3 vite. Un pannello in alto a sinistra, dove c'era la scritta BILLY DEBUG, mostra Billy e tre coccinelle. Una vita rimasta usa la coccinella piena, e una vita persa usa la coccinella vuota. Toccare un nemico di lato, o cadere sotto il mondo, costa 1 vita. Billy riparte dallo spawn, premi e nemici si resettano, e lampeggia mentre è protetto. Game Over compare solo quando tutte e 3 le vite sono perse. Retry e Invio riportano 3 vite. L'HUD resta nascosto sulla schermata Game Over e durante la sequenza dell'obiettivo.
+- Feedback quando si perde una vita: lo schermo lampeggia di rosso e Billy lampeggia e fa un saltello per circa 0,5 secondi prima di ripartire. L'ultima vita porta ancora subito al Game Over. Il codice carica e riproduce già `assets/audio/sfx-hurt.ogg` / `.mp3`, ma quei file non sono ancora nel progetto, quindi per ora questo momento è muto.
+- HUD delle vite: il livello 01 parte con 3 vite. Un pannello in alto a sinistra, dove c'era la scritta BILLY DEBUG, mostra Billy e tre coccinelle. Una vita rimasta usa la coccinella piena, e una vita persa usa la coccinella vuota. Toccare un nemico di lato, o cadere sotto il mondo, costa 1 vita. Dopo una breve pausa Billy riparte dallo spawn, premi e nemici si resettano, e lampeggia mentre è protetto. Game Over compare solo quando tutte e 3 le vite sono perse. Retry e Invio riportano 3 vite. L'HUD resta nascosto sulla schermata Game Over e durante la sequenza dell'obiettivo.
 - Obiettivo del livello 01: una chiave inglese fluttua sul punto `goal` di `maps/livell1.json`. Quando Billy la tocca, si ferma, guarda a destra e digita al computer per circa 1,5 secondi. Il computer è un arredo del layer `arredi`: viene disegnato e non è solido. Poi la chiave sparisce, Billy alza la chiave inglese, parte l'effetto di teletrasporto e lo schermo sfuma su **BUG 1/5 FIXED!** con i bit raccolti. Retry e Home riavviano il livello 01. Prendere la chiave riproduce il suono del premio. Durante quella sequenza i nemici non possono ferire Billy, e lui non può cadere. Se la mappa non ha un oggetto `goal`, il livello si gioca come prima.
 - Effetti sonori di premio e di salto sul nemico. Raccogliere un bit riproduce il suono del premio, e saltare su un nemico riproduce il suono dello stomp. Un colpo di lato non riproduce lo stomp. Se i premi arrivano in fretta, il suono riparte invece di sovrapporsi.
 - Pulsanti touch 3D più grandi, disegnati dalle immagini, con un'area di tocco più ampia. Sinistra e destra stanno in basso a sinistra, il salto in basso a destra, e un pulsante premuto si disegna più piccolo e più scuro.
@@ -35,7 +36,7 @@ Il livello 01, Boot Sequence, è il primo stage giocabile.
 - Il livello 01 ha premi collezionabili da `assets/reward-bit.png`, messi sui punti `rewards` di `maps/livell1.json`. Fluttuano piano e spariscono quando Billy li tocca, senza bloccarlo. Un contatore in alto a destra mostra quanti ne ha raccolti.
 - I controlli sono sulla pagina. Sul telefono il gioco si gioca in orizzontale e riempie lo schermo visibile. Il primo tocco entra a schermo intero, così le barre del browser non coprono i pulsanti. BeeTouchControls disegna le immagini `assets/touch-left.png`, `assets/touch-right.png` e `assets/touch-jump.png`: in basso a sinistra sinistra e destra camminano, e in basso a destra il salto. L'area di tocco è più grande del disegno. Due dita possono tenere una direzione e saltare insieme. In verticale la pagina chiede di girare il telefono. Aggiungere Billy Debug alla schermata Home lo apre senza le barre del browser.
 
-Non in questa versione: suoni di Game Over, atterraggio e doppio salto, e musica del titolo. `assets/tiles.jpeg` è un riferimento di stile. È un JPEG senza trasparenza, non viene ritagliato e il gioco non lo disegna.
+Non in questa versione: i file del suono hurt, suoni di Game Over, atterraggio e doppio salto, e musica del titolo. `assets/tiles.jpeg` è un riferimento di stile. È un JPEG senza trasparenza, non viene ritagliato e il gioco non lo disegna.
 
 ## Controlli
 
@@ -104,7 +105,7 @@ Billy-Debug/
 ├── .nojekyll                  # GitHub Pages tiene node_modules e la import map
 ├── index.html                 # pagina, import map, canvas, controlli
 ├── manifest.webmanifest       # schermata Home: schermo intero, orizzontale
-├── package.json               # versione 0.1.27, dipendenza beeengine ^2.15.0
+├── package.json               # versione 0.1.28, dipendenza beeengine ^2.15.0
 ├── package-lock.json
 ├── CREDITS-AUDIO.md           # crediti di musica e suoni
 ├── assets/
@@ -154,7 +155,7 @@ Billy-Debug/
 
 Frame di `assets/billy.png`:
 
-| Riga | Frame | Uso in 0.1.27 |
+| Riga | Frame | Uso in 0.1.28 |
 | --- | --- | --- |
 | 1 | 0–3 | Idle |
 | 2 | 4–7 | Corsa |

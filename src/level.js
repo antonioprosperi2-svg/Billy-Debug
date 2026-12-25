@@ -32,6 +32,11 @@ const LIVES_BUG_X = [74, 114, 154];
 const LIVES_BUG_Y = 26;
 const LIVES_FPS = 6;
 const HURT_BLINK = 0.1;
+// Pause between losing a life and the respawn. Billy hops and drops back meanwhile.
+const DEATH_TIME = 0.5;
+const DEATH_HOP = -500;
+const DEATH_GRAVITY = 2100;
+const DEATH_FLASH = 0.4;
 // Touch buttons are 120px with a 20px margin, so the dialogue box stays above that strip.
 const DIALOGUE_BOTTOM = VIEW_H - 120 - 20 - 12;
 const GAME_OVER_OVERLAY = 'rgba(0, 0, 0, 0.6)';
@@ -151,15 +156,56 @@ function triggerGameOver(scene) {
   }
 }
 
-function loseLife(scene) {
-  if (!scene || scene.gameOver) return;
+function loseLife(scene, game, hurtSound) {
+  if (!scene || scene.gameOver || scene.dying) return;
   const lives = Number.isFinite(scene.lives) ? scene.lives : START_LIVES;
   scene.lives = Math.max(0, lives - 1);
   if (scene.lives > 0) {
-    restartFromSpawn(scene);
+    startDeath(scene, game, hurtSound);
     return;
   }
   triggerGameOver(scene);
+}
+
+function startDeath(scene, game, hurtSound) {
+  const billy = scene.billy;
+  if (!billy) return;
+  scene.dying = true;
+  scene.deathTimer = 0;
+  // After a pit fall he is below the view, so the hop starts from its bottom edge.
+  scene.deathY = Math.min(billy.worldY, scene.worldHeight);
+  billy.vx = 0;
+  billy.vy = 0;
+  billy.jumpBuffer = 0;
+  billy.hurtBlink = false;
+  restartSfx(game, scene, 'hurtVoice', hurtSound, HURT_VOLUME);
+}
+
+function updateDeath(scene, dt) {
+  const billy = scene.billy;
+  const step = Number.isFinite(dt) && dt > 0 ? dt : 0;
+  scene.deathTimer += step;
+  scene.rewardTime += step;
+  scene.hudTime = (scene.hudTime || 0) + step;
+  if (scene.deathTimer >= DEATH_TIME) {
+    scene.dying = false;
+    restartFromSpawn(scene);
+    return;
+  }
+  const t = scene.deathTimer;
+  billy.vx = 0;
+  billy.vy = 0;
+  billy.worldY = scene.deathY + DEATH_HOP * t + (DEATH_GRAVITY * t * t) / 2;
+  billy.hurtBlink = Math.floor(t / HURT_BLINK) % 2 === 1;
+}
+
+function drawDeathFlash(ctx, scene) {
+  if (!scene.dying) return;
+  const alpha = DEATH_FLASH * Math.max(0, 1 - scene.deathTimer / DEATH_TIME);
+  ctx.save();
+  ctx.fillStyle = `rgba(255, 64, 64, ${alpha})`;
+  ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+  ctx.restore();
 }
 
 function restartLevel(scene) {
@@ -171,7 +217,7 @@ function restartLevel(scene) {
 function updateHurtBlink(scene) {
   const billy = scene && scene.billy;
   if (!billy) return;
-  if (scene.gameOver || scene.goalPhase || !(scene.safeTimer > 0)) {
+  if (scene.gameOver || scene.goalPhase || scene.dying || !(scene.safeTimer > 0)) {
     billy.hurtBlink = false;
     return;
   }
@@ -273,6 +319,7 @@ const JUMP_VOLUME = 0.6;
 const STEP_VOLUME = 0.3;
 const REWARD_VOLUME = 0.8;
 const STOMP_VOLUME = 0.8;
+const HURT_VOLUME = 0.8;
 const STEP_INTERVAL = 0.3;
 
 function playSfx(game, sound, volume) {
@@ -317,6 +364,7 @@ function updateSteps(scene, game, stepSound, dt) {
   const billy = scene && scene.billy;
   const walking = !!(billy
     && !scene.gameOver
+    && !scene.dying
     && isStandingOn(billy, scene.solids || [])
     && Math.abs(billy.vx) > 1);
   if (!walking) {
@@ -869,6 +917,7 @@ export function createLevelOne(game, billyImage, tilemap, mapJson, background, r
   const stepSound = sfx.step || null;
   const rewardSound = sfx.reward || null;
   const stompSound = sfx.stomp || null;
+  const hurtSound = sfx.hurt || null;
   const goalArt = goalImages && typeof goalImages === 'object' ? goalImages : {};
   const typingSprite = makeSheetSprite(goalArt.typing, GOAL_FRAME, 4, 'type', 8, true);
   const wrenchSprite = makeSheetSprite(goalArt.wrench, WRENCH_FRAME, 4, 'float', 8, true);
@@ -931,7 +980,7 @@ export function createLevelOne(game, billyImage, tilemap, mapJson, background, r
       const scene = this;
       const moveBilly = billy.update.bind(billy);
       billy.update = function updateBillyDuringIntro(dt, input, engine) {
-        if (scene.gameOver || scene.goalPhase) {
+        if (scene.gameOver || scene.goalPhase || scene.dying) {
           this.vx = 0;
           this.vy = 0;
           this.jumpBuffer = 0;
@@ -980,6 +1029,8 @@ export function createLevelOne(game, billyImage, tilemap, mapJson, background, r
       this.billyPrevVy = 0;
       this.gameOver = false;
       this.gameOverHold = false;
+      this.dying = false;
+      this.deathTimer = 0;
       this.goal = readGoal(mapJson);
       this.goalPhase = null;
       this.goalTimer = 0;
@@ -1002,6 +1053,12 @@ export function createLevelOne(game, billyImage, tilemap, mapJson, background, r
         billy.vx = 0;
         billy.vy = 0;
         resetSteps(this);
+        return;
+      }
+      if (this.dying) {
+        updateDeath(this, dt);
+        resetSteps(this);
+        lockLevelCameraY(this.camera, this.worldHeight);
         return;
       }
       if (this.goalPhase) {
@@ -1097,7 +1154,7 @@ export function createLevelOne(game, billyImage, tilemap, mapJson, background, r
             restart = true;
           }
         }
-        if (restart) loseLife(this);
+        if (restart) loseLife(this, game, hurtSound);
       }
 
       updateHurtBlink(this);
@@ -1110,14 +1167,14 @@ export function createLevelOne(game, billyImage, tilemap, mapJson, background, r
       updateSteps(this, game, stepSound, step);
 
       if (billy.worldY <= this.worldHeight) return;
-      loseLife(this);
+      loseLife(this, game, hurtSound);
       resetSteps(this);
     },
 
     update(dt, input) {
       if (handleMuteInput(game, input)) return;
 
-      if (this.goalPhase) return;
+      if (this.goalPhase || this.dying) return;
 
       if (this.gameOver) {
         if (input && (input.wasPressed('Enter') || input.wasPressed('NumpadEnter'))) {
@@ -1211,6 +1268,7 @@ export function createLevelOne(game, billyImage, tilemap, mapJson, background, r
       if (!ctx) return;
       const rewards = this.rewards || [];
       const showLivesHud = !this.gameOver && !this.goalPhase;
+      drawDeathFlash(ctx, this);
       drawHud(ctx, this.collected || 0, rewards.length, rewardImage, showLivesHud);
       if (showLivesHud) {
         drawLivesHud(ctx, this, livesImages);
