@@ -4,6 +4,12 @@ All notable changes to Billy Debug are documented in this file.
 
 The format is based on Keep a Changelog, and this project follows Semantic Versioning.
 
+## [0.1.37] - 2026-12-26
+
+### Added
+
+- Pause: a button next to the audio button, or Esc, stops the level and opens a menu with Continue, Restart level and Title screen.
+
 ## [0.1.36] - 2026-12-26
 
 ### Changed

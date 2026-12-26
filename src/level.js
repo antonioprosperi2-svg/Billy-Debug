@@ -3,6 +3,7 @@ import { BeeDialogue } from 'beeengine/plugins';
 import { BILLY_HIT_H, BILLY_HIT_W, BILLY_JUMP_FORCE, BILLY_SIZE, createBilly } from './billy.js';
 import { HIT_TIME, drawEnemies, readEnemies, resetEnemies, updateEnemies } from './enemies.js';
 import { BUG_TOTAL, LEVELS } from './levels.js';
+import { createPauseMenu, drawPauseButton, pausePressed } from './pause.js';
 
 const VIEW_W = 960;
 const VIEW_H = 540;
@@ -201,6 +202,14 @@ function restartLevel(scene) {
   if (!scene) return;
   scene.lives = START_LIVES;
   restartFromSpawn(scene);
+}
+
+// At time scale 0 the engine keeps calling update and draw, but Billy, the enemies,
+// and every timer stand still. The scene fade does not use the scaled time.
+function setPaused(scene, game, paused) {
+  scene.paused = paused;
+  game.setTimeScale(paused ? 0 : 1);
+  if (game.touchControls) game.touchControls.hidden = paused;
 }
 
 function updateHurtBlink(scene) {
@@ -929,12 +938,18 @@ export function createLevel(game, levelIndex, level, billyImage, rewardImage, ui
   const mapHeight = mapJson && mapJson.height ? mapJson.height * mapJson.tileheight : VIEW_H;
   const worldWidth = Math.max(VIEW_W, mapWidth);
   const worldHeight = Math.max(VIEW_H, mapHeight);
+  const pauseMenu = createPauseMenu();
 
   return {
     entities: [],
 
+    exit() {
+      setPaused(this, game, false);
+    },
+
     enter() {
       if (run) run.level = levelIndex;
+      this.paused = false;
       const solids = [];
       game.collisions.clear();
       game.collisions.createGroup('player');
@@ -1178,6 +1193,30 @@ export function createLevel(game, levelIndex, level, billyImage, rewardImage, ui
     update(dt, input) {
       if (handleMuteInput(game, input)) return;
 
+      if (this.paused) {
+        // The protection blink stands still too, and could leave him invisible.
+        this.billy.hurtBlink = false;
+        if (transition.isBusy()) return;
+        const action = pauseMenu.read(input);
+        if (action === 'home') {
+          fadeToScene(game, transition, 'title');
+        } else if (action) {
+          setPaused(this, game, false);
+          if (action === 'restart') {
+            this.dying = false;
+            restartLevel(this);
+          }
+          // The key or tap that closed the menu must not make Billy jump.
+          this.gameOverHold = true;
+        }
+        return;
+      }
+      if (!this.gameOver && !this.goalPhase && !transition.isBusy() && pausePressed(input)) {
+        pauseMenu.open(input);
+        setPaused(this, game, true);
+        return;
+      }
+
       if (this.goalPhase || this.dying) return;
 
       if (this.gameOver) {
@@ -1295,6 +1334,8 @@ export function createLevel(game, levelIndex, level, billyImage, rewardImage, ui
           speakerColor: '#ffe08a'
         });
       }
+      if (this.paused) pauseMenu.draw(ctx, uiImages);
+      else if (!this.goalPhase) drawPauseButton(ctx);
       drawMuteButton(ctx, game);
       if (transition && typeof transition.draw === 'function') transition.draw(ctx);
     }

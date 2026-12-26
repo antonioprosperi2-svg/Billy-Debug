@@ -4,16 +4,17 @@
 
 # Billy Debug
 
-**Version 0.1.36**. The game is playable in the browser on a PC and, in landscape, on a phone. It can be opened on GitHub Pages.
+**Version 0.1.37**. The game is playable in the browser on a PC and, in landscape, on a phone. It can be opened on GitHub Pages.
 
 Billy Debug is a 2D platform game. Billy is the child of [BeeEngine](https://www.npmjs.com/package/beeengine) and BeeLadybug: he crosses levels made of code and fixes bugs with his wrench. BeeEngine is the engine that runs the game. BeeLadybug is BeeEngine's debug companion, the console and hitbox overlay that ships inside the engine. Billy inherits both: a character who walks through code, and a world that looks like a board under repair.
 
 This repository is the game. It is not a fork of the engine.
 
-## This version (0.1.36)
+## This version (0.1.37)
 
 Level 01, Boot Sequence, is the first playable stage.
 
+- Pause: tap the button next to 🔊, or press Esc. The level stops and a menu offers Continue, Restart level (with 3 lives) and Title screen. Use touch, the mouse, or the arrows with Enter. The music keeps playing, and the mute button still works.
 - Faster start: images, sounds and the map load together. On a simulated 4G connection, the time to the title screen went from about 6.6 to 3.6 seconds.
 - The game is ready for more levels. `src/levels.js` lists each level with its name, map, background, enemies, music and intro lines. When there is another level, the clear screen adds a Next button, and Enter goes to it. Level 01 is still the only level.
 - On a PC without a touchscreen, the walk and jump buttons no longer cover the lower platforms. Keyboard controls stay the same. On a touchscreen, you can still hold a direction with one finger and jump with another.
@@ -58,6 +59,7 @@ Click the game first, so the page has keyboard focus.
 | Up arrow, or W | Jump (BeePlayer reads these as well) |
 | Bottom-left left / right buttons | Walk |
 | Bottom-right jump button | Jump |
+| Tap the pause button, or press Esc | Pause or resume |
 | Tap 🔊, or press M | Mute or unmute the music |
 
 On a phone, turn it to landscape. The first touch on the game enters fullscreen and hides the browser bars. The game fills the visible screen and keeps the 960×540 proportions, including after leaving fullscreen and after rotating the phone. Hold a direction and the action button together to jump while walking. In portrait, the page asks you to turn the phone sideways. Add Billy Debug to the home screen to open it in landscape without the browser bars. The on-screen buttons are BeeEngine's `BeeTouchControls`, turned on with `enableTouchControls()` and laid out in `src/touch-controls.js`. They use the 3D button images, and a press draws the button smaller and darker. If an image cannot load, the old circle buttons stay available. Keyboard controls and the page layout stay the same on a PC.
@@ -114,7 +116,7 @@ Billy-Debug/
 ├── .nojekyll                  # GitHub Pages keeps node_modules and the import map
 ├── index.html                 # page, import map, canvas, controls
 ├── manifest.webmanifest       # home screen: fullscreen, landscape
-├── package.json               # version 0.1.36, dependency beeengine ^2.15.0
+├── package.json               # version 0.1.37, dependency beeengine ^2.15.0
 ├── package-lock.json
 ├── CREDITS-AUDIO.md           # music and sound credits
 ├── assets/
@@ -163,6 +165,7 @@ Billy-Debug/
 ├── src/
 │   ├── main.js                # boot, map load, keyboard and touch controls
 │   ├── title.js               # title screen
+│   ├── pause.js               # pause button and menu
 │   ├── touch-controls.js      # phone buttons drawn from images
 │   ├── levels.js              # list of levels and their files
 │   ├── level.js               # one level from its Tiled map, backdrop, collision, clear screen
@@ -176,7 +179,7 @@ Billy-Debug/
 
 `assets/billy.png` frames:
 
-| Row | Frames | Use in 0.1.36 |
+| Row | Frames | Use in 0.1.37 |
 | --- | --- | --- |
 | 1 | 0–3 | Idle |
 | 2 | 4–7 | Run |
