@@ -31,6 +31,12 @@ function drawFallbackButton(ctx, button, radius, active, label) {
   ctx.fillText(label || '', button.x, button.y + 1);
 }
 
+export function createTouchControls(game, maxTouchPoints, coarsePointer) {
+  // A touchscreen laptop can have a mouse as its primary pointer.
+  const hasTouch = maxTouchPoints === undefined ? coarsePointer : maxTouchPoints > 0;
+  return hasTouch ? layoutTouchControls(game.enableTouchControls()) : null;
+}
+
 /**
  * Compact phone layout on top of BeeEngine's BeeTouchControls.
  * Left and right sit on the bottom-left edge. Jump sits on the bottom-right.

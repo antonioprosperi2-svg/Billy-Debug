@@ -4,16 +4,17 @@
 
 # Billy Debug
 
-**Version 0.1.31**. The game is playable in the browser on a PC and, in landscape, on a phone. It can be opened on GitHub Pages.
+**Version 0.1.32**. The game is playable in the browser on a PC and, in landscape, on a phone. It can be opened on GitHub Pages.
 
 Billy Debug is a 2D platform game. Billy is the child of [BeeEngine](https://www.npmjs.com/package/beeengine) and BeeLadybug: he crosses levels made of code and fixes bugs with his wrench. BeeEngine is the engine that runs the game. BeeLadybug is BeeEngine's debug companion, the console and hitbox overlay that ships inside the engine. Billy inherits both: a character who walks through code, and a world that looks like a board under repair.
 
 This repository is the game. It is not a fork of the engine.
 
-## This version (0.1.31)
+## This version (0.1.32)
 
 Level 01, Boot Sequence, is the first playable stage.
 
+- On a PC without a touchscreen, the walk and jump buttons no longer cover the lower platforms. Keyboard controls stay the same. On a touchscreen, you can still hold a direction with one finger and jump with another.
 - Title screen: the game opens on the logo, Billy and a Play button. Play, Enter or Space starts Level 01. The title music plays after the first key or touch, because browsers keep audio locked until then. The on-screen walk and jump buttons stay hidden here.
 - Home on the Game Over and **BUG 1/5 FIXED!** screens opens the title screen. Retry still restarts Level 01.
 - Game Over sound: it plays once when the last life is lost. The mute button also silences it.
@@ -111,7 +112,7 @@ Billy-Debug/
 ├── .nojekyll                  # GitHub Pages keeps node_modules and the import map
 ├── index.html                 # page, import map, canvas, controls
 ├── manifest.webmanifest       # home screen: fullscreen, landscape
-├── package.json               # version 0.1.31, dependency beeengine ^2.15.0
+├── package.json               # version 0.1.32, dependency beeengine ^2.15.0
 ├── package-lock.json
 ├── CREDITS-AUDIO.md           # music and sound credits
 ├── assets/
@@ -172,7 +173,7 @@ Billy-Debug/
 
 `assets/billy.png` frames:
 
-| Row | Frames | Use in 0.1.31 |
+| Row | Frames | Use in 0.1.32 |
 | --- | --- | --- |
 | 1 | 0–3 | Idle |
 | 2 | 4–7 | Run |

@@ -3,16 +3,17 @@
 ![Billy-Debug](https://beeenginejs.com/wp-content/uploads/2026/12/006bdc8b4ec868b21ae2199325cd8d391628ea632df0319d739286adf53bc2ca.png)
 # Billy Debug
 
-**Versione 0.1.31**. Il gioco è giocabile nel browser su PC e, in orizzontale, su telefono. Si può aprire su GitHub Pages.
+**Versione 0.1.32**. Il gioco è giocabile nel browser su PC e, in orizzontale, su telefono. Si può aprire su GitHub Pages.
 
 Billy Debug è un platform 2D. Billy è il figlio di [BeeEngine](https://www.npmjs.com/package/beeengine) e di BeeLadybug: attraversa livelli fatti di codice e sistema i bug con la chiave inglese. BeeEngine è il motore che esegue il gioco. BeeLadybug è la compagna di debug di BeeEngine, la console e l'overlay delle hitbox inclusi nel motore. Billy eredita entrambi: un personaggio che cammina nel codice, e un mondo che sembra una scheda in riparazione.
 
 Questo repository è il gioco. Non è un fork del motore.
 
-## Questa versione (0.1.31)
+## Questa versione (0.1.32)
 
 Il livello 01, Boot Sequence, è il primo stage giocabile.
 
+- Sui PC senza schermo tattile, i pulsanti per camminare e saltare non coprono più le piattaforme in basso. I comandi da tastiera restano invariati. Sullo schermo tattile puoi ancora tenere premuta una direzione con un dito e saltare con un altro.
 - Schermata iniziale: il gioco si apre con il logo, Billy e un pulsante Play. Play, Invio o Spazio avviano il livello 01. La musica del titolo parte dopo il primo tasto o tocco, perché fino ad allora i browser tengono bloccato l'audio. Qui i pulsanti touch per camminare e saltare restano nascosti.
 - Home, nelle schermate Game Over e **BUG 1/5 FIXED!**, apre la schermata iniziale. Retry riavvia ancora il livello 01.
 - Suono di Game Over: parte una volta quando si perde l'ultima vita. Il pulsante mute silenzia anche questo.
@@ -110,7 +111,7 @@ Billy-Debug/
 ├── .nojekyll                  # GitHub Pages tiene node_modules e la import map
 ├── index.html                 # pagina, import map, canvas, controlli
 ├── manifest.webmanifest       # schermata Home: schermo intero, orizzontale
-├── package.json               # versione 0.1.31, dipendenza beeengine ^2.15.0
+├── package.json               # versione 0.1.32, dipendenza beeengine ^2.15.0
 ├── package-lock.json
 ├── CREDITS-AUDIO.md           # crediti di musica e suoni
 ├── assets/
@@ -171,7 +172,7 @@ Billy-Debug/
 
 Frame di `assets/billy.png`:
 
-| Riga | Frame | Uso in 0.1.31 |
+| Riga | Frame | Uso in 0.1.32 |
 | --- | --- | --- |
 | 1 | 0–3 | Idle |
 | 2 | 4–7 | Corsa |
