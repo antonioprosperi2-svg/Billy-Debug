@@ -57,14 +57,18 @@ async function loadOptionalImage(game, name, url) {
   }
 }
 
-async function loadLevel(game, level) {
-  const backgroundUrl = new URL(`../assets/${level.background}`, import.meta.url).href;
-  const enemiesUrl = new URL(`../assets/${level.enemies}`, import.meta.url).href;
-  const mapUrl = new URL(`../maps/${level.map}`, import.meta.url).href;
-  const backgroundImage = await game.assets.loadImage(level.background, backgroundUrl);
-  const enemiesImage = await game.assets.loadImage(level.enemies, enemiesUrl);
-  const musicTrack = await loadOptionalSound(game, level.music, level.music);
+function assetUrl(file) {
+  return new URL(`../assets/${file}`, import.meta.url).href;
+}
 
+// Every file starts loading at once. The result keeps the same keys as `loads`.
+async function loadGroup(loads) {
+  const values = await Promise.all(Object.values(loads));
+  return Object.fromEntries(Object.keys(loads).map((key, i) => [key, values[i]]));
+}
+
+async function loadTilemap(game, level) {
+  const mapUrl = new URL(`../maps/${level.map}`, import.meta.url).href;
   const response = await fetch(mapUrl);
   if (!response.ok) throw new Error(`The level map ${level.map} could not be loaded.`);
   const mapJson = await response.json();
@@ -72,8 +76,17 @@ async function loadLevel(game, level) {
   await tilemap.preloadAssets(mapJson, 'assets/');
   tilemap.load(mapJson);
   if (!tilemap.isLoaded) throw new Error(`The level map ${level.map} could not be read.`);
+  return { tilemap, mapJson };
+}
 
-  return { ...level, tilemap, mapJson, backgroundImage, enemiesImage, musicTrack };
+async function loadLevel(game, level) {
+  const { map, ...files } = await loadGroup({
+    map: loadTilemap(game, level),
+    backgroundImage: game.assets.loadImage(level.background, assetUrl(level.background)),
+    enemiesImage: game.assets.loadImage(level.enemies, assetUrl(level.enemies)),
+    musicTrack: loadOptionalSound(game, level.music, level.music)
+  });
+  return { ...level, ...map, ...files };
 }
 
 function keepGameKeys() {
@@ -183,74 +196,60 @@ async function boot() {
   }
 
   try {
-    const touchLeftUrl = new URL('../assets/touch-left.png', import.meta.url).href;
-    const touchRightUrl = new URL('../assets/touch-right.png', import.meta.url).href;
-    const touchJumpUrl = new URL('../assets/touch-jump.png', import.meta.url).href;
-    if (touchControls) {
-      touchControls.buttonImages = {
-        left: await loadOptionalImage(game, 'touch-left', touchLeftUrl),
-        right: await loadOptionalImage(game, 'touch-right', touchRightUrl),
-        action: await loadOptionalImage(game, 'touch-jump', touchJumpUrl)
-      };
-    }
+    const image = (name) => game.assets.loadImage(name, assetUrl(`${name}.png`));
+    const optionalImage = (name, file = `${name}.png`) => loadOptionalImage(game, name, assetUrl(file));
+    const sound = (name) => loadOptionalSound(game, name, name);
 
-    const billyUrl = new URL('../assets/billy.png', import.meta.url).href;
-    const image = await game.assets.loadImage('billy', billyUrl);
-    const rewardUrl = new URL('../assets/reward-bit.png', import.meta.url).href;
-    const rewardImage = await game.assets.loadImage('reward-bit', rewardUrl);
-    const gameOverUrl = new URL('../assets/ui-gameover.png', import.meta.url).href;
-    const retryUrl = new URL('../assets/ui-retry.png', import.meta.url).href;
-    const playUrl = new URL('../assets/ui-play.png', import.meta.url).href;
-    const homeUrl = new URL('../assets/ui-home.png', import.meta.url).href;
-    const uiImages = {
-      gameOver: await game.assets.loadImage('ui-gameover', gameOverUrl),
-      retry: await game.assets.loadImage('ui-retry', retryUrl),
-      home: await game.assets.loadImage('ui-home', homeUrl),
-      next: await game.assets.loadImage('ui-play', playUrl)
-    };
-    const titleBgUrl = new URL('../assets/title-bg.webp', import.meta.url).href;
-    const titleLogoUrl = new URL('../assets/title-logo.png', import.meta.url).href;
-    const pressPlayUrl = new URL('../assets/title-press-play.png', import.meta.url).href;
-    const titleImages = {
-      background: await loadOptionalImage(game, 'title-bg', titleBgUrl),
-      logo: await loadOptionalImage(game, 'title-logo', titleLogoUrl),
-      pressPlay: await loadOptionalImage(game, 'title-press-play', pressPlayUrl),
-      play: uiImages.next
-    };
-    const livesPanelUrl = new URL('../assets/hud-lives-panel.png', import.meta.url).href;
-    const hudBillyUrl = new URL('../assets/hud-billy.png', import.meta.url).href;
-    const lifeLadybugUrl = new URL('../assets/life-ladybug.png', import.meta.url).href;
-    const livesImages = {
-      panel: await loadOptionalImage(game, 'hud-lives-panel', livesPanelUrl),
-      billy: await loadOptionalImage(game, 'hud-billy', hudBillyUrl),
-      ladybug: await loadOptionalImage(game, 'life-ladybug', lifeLadybugUrl)
-    };
-    const typingUrl = new URL('../assets/billy-typing.png', import.meta.url).href;
-    const wrenchUrl = new URL('../assets/goal-wrench.png', import.meta.url).href;
-    const teleportUrl = new URL('../assets/fx-teleport.png', import.meta.url).href;
-    const goalImages = {
-      typing: await game.assets.loadImage('billy-typing', typingUrl),
-      wrench: await game.assets.loadImage('goal-wrench', wrenchUrl),
-      teleport: await game.assets.loadImage('fx-teleport', teleportUrl)
-    };
-    const titleTrack = await loadOptionalSound(game, 'music-title', 'music-title');
-    const soundEffects = {
-      jump: await loadOptionalSound(game, 'sfx-jump', 'sfx-jump'),
-      step: await loadOptionalSound(game, 'sfx-step', 'sfx-step'),
-      reward: await loadOptionalSound(game, 'sfx-reward', 'sfx-reward'),
-      stomp: await loadOptionalSound(game, 'sfx-stomp', 'sfx-stomp'),
-      hurt: await loadOptionalSound(game, 'sfx-hurt', 'sfx-hurt'),
-      gameOver: await loadOptionalSound(game, 'sfx-gameover', 'sfx-gameover')
-    };
+    const files = await loadGroup({
+      touch: touchControls ? loadGroup({
+        left: optionalImage('touch-left'),
+        right: optionalImage('touch-right'),
+        action: optionalImage('touch-jump')
+      }) : null,
+      billy: image('billy'),
+      reward: image('reward-bit'),
+      ui: loadGroup({
+        gameOver: image('ui-gameover'),
+        retry: image('ui-retry'),
+        home: image('ui-home'),
+        next: image('ui-play')
+      }),
+      title: loadGroup({
+        background: optionalImage('title-bg', 'title-bg.webp'),
+        logo: optionalImage('title-logo'),
+        pressPlay: optionalImage('title-press-play')
+      }),
+      lives: loadGroup({
+        panel: optionalImage('hud-lives-panel'),
+        billy: optionalImage('hud-billy'),
+        ladybug: optionalImage('life-ladybug')
+      }),
+      goal: loadGroup({
+        typing: image('billy-typing'),
+        wrench: image('goal-wrench'),
+        teleport: image('fx-teleport')
+      }),
+      titleTrack: sound('music-title'),
+      sounds: loadGroup({
+        jump: sound('sfx-jump'),
+        step: sound('sfx-step'),
+        reward: sound('sfx-reward'),
+        stomp: sound('sfx-stomp'),
+        hurt: sound('sfx-hurt'),
+        gameOver: sound('sfx-gameover')
+      }),
+      levels: Promise.all(LEVELS.map((level) => loadLevel(game, level)))
+    });
+    if (touchControls) touchControls.buttonImages = files.touch;
+    const titleImages = { ...files.title, play: files.ui.next };
 
     const transition = new BeeTransition({ engine: game });
     const run = { level: 0, collected: 0, total: 0 };
-    game.scenes.add('title', createTitle(game, titleImages, image, titleTrack, transition, touchControls));
-    for (let i = 0; i < LEVELS.length; i++) {
-      const level = await loadLevel(game, LEVELS[i]);
-      game.scenes.add(level.scene, createLevel(game, i, level, image, rewardImage, uiImages, soundEffects, goalImages, transition, run, livesImages));
-    }
-    game.scenes.add('level-clear', createLevelClear(game, uiImages, transition, run));
+    game.scenes.add('title', createTitle(game, titleImages, files.billy, files.titleTrack, transition, touchControls));
+    files.levels.forEach((level, i) => {
+      game.scenes.add(level.scene, createLevel(game, i, level, files.billy, files.reward, files.ui, files.sounds, files.goal, transition, run, files.lives));
+    });
+    game.scenes.add('level-clear', createLevelClear(game, files.ui, transition, run));
     game.setScene('title');
     game.start();
     hideStatus();

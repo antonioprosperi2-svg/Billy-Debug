@@ -4,6 +4,12 @@ All notable changes to Billy Debug are documented in this file.
 
 The format is based on Keep a Changelog, and this project follows Semantic Versioning.
 
+## [0.1.36] - 2026-12-26
+
+### Changed
+
+- Faster start: images, sounds and the map now load together instead of one after another (#25).
+
 ## [0.1.35] - 2026-12-26
 
 ### Changed
