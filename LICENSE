@@ -1,21 +1,39 @@
-MIT License
+Billy Debug
+Copyright (c) 2026 Antonio Prosperi. All rights reserved.
 
-Copyright (c) 2026 Antonio Prosperi
+This game, including its source code, levels, maps, characters, graphics,
+music, sound effects, story and text, is proprietary.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+No permission is granted to copy, modify, publish, distribute, sublicense,
+sell, host, or create derivative works from any part of it without prior
+written permission from Antonio Prosperi.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+Exceptions
+----------
+- BeeEngine is a separate project by Antonio Prosperi and stays under the MIT
+  License. See node_modules/beeengine/LICENSE.
+- Third-party sounds listed in CREDITS-AUDIO.md stay under their own licenses
+  (CC0 1.0 Universal).
+- Versions of Billy Debug already published under the MIT License (up to and
+  including 0.1.31) keep that license. This license applies to every later
+  version.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+IMPLIED. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR ITS USE.
+
+---------------------------------------------------------------------------
+
+ITALIANO (traduzione di cortesia)
+
+Billy Debug
+Copyright (c) 2026 Antonio Prosperi. Tutti i diritti riservati.
+
+Il gioco, compresi codice, livelli, mappe, personaggi, grafica, musica, effetti
+sonori, storia e testi, è proprietario. È vietato copiarlo, modificarlo,
+pubblicarlo, distribuirlo, venderlo, ospitarlo o crearne opere derivate senza
+il permesso scritto di Antonio Prosperi.
+
+BeeEngine resta con licenza MIT. I suoni di terzi elencati in CREDITS-AUDIO.md
+mantengono la loro licenza. Le versioni già pubblicate con licenza MIT (fino
+alla 0.1.31 compresa) mantengono quella licenza.
