@@ -10,8 +10,8 @@ export const BUG_TOTAL = 5;
  * - music: track in assets/audio/, without the extension (.ogg and .mp3 are both needed)
  * - intro: optional lines Billy says when the level first opens
  * - doubleJump: true lets Billy jump once more in the air
- * - draft: true hides an unfinished level from players. Open the game with ?level=2
- *   to try it: Play then starts from that level.
+ * - draft: true hides an unfinished level from players. To try it, open the game with
+ *   ?test=1 (all levels in order, from the first) or ?level=2 (Play starts from that level).
  */
 const ALL_LEVELS = [
   {
@@ -43,11 +43,13 @@ const ALL_LEVELS = [
   }
 ];
 
-const requested = Number(new URLSearchParams(window.location.search).get('level'));
+const params = new URLSearchParams(window.location.search);
+const testAll = params.get('test') === '1';
+const requested = Number(params.get('level'));
 const testLevel = Number.isInteger(requested) && requested >= 1 && requested <= ALL_LEVELS.length
   ? requested
   : 0;
 
-// Drafts are left out, except the ones needed to reach the level asked for in the address.
-export const LEVELS = ALL_LEVELS.filter((level, i) => !level.draft || i < testLevel);
+// Players do not get drafts. The address can ask for all of them, or for those up to one level.
+export const LEVELS = ALL_LEVELS.filter((level, i) => !level.draft || testAll || i < testLevel);
 export const START_LEVEL = testLevel ? LEVELS[testLevel - 1] : LEVELS[0];

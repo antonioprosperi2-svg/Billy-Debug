@@ -4,6 +4,12 @@ All notable changes to Billy Debug are documented in this file.
 
 The format is based on Keep a Changelog, and this project follows Semantic Versioning.
 
+## [0.1.42] - 2026-12-26
+
+### Added
+
+- Test link: open the game with `?test=1` to play all levels in order from the first, drafts included. Players still see only the finished levels.
+
 ## [0.1.41] - 2026-12-26
 
 ### Changed
