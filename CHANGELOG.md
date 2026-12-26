@@ -4,6 +4,12 @@ All notable changes to Billy Debug are documented in this file.
 
 The format is based on Keep a Changelog, and this project follows Semantic Versioning.
 
+## [0.1.32] - 2026-12-26
+
+### Fixed
+
+- The on-screen walk and jump buttons no longer cover the lower platforms on PCs without a touchscreen (#16).
+
 ## [0.1.31] - 2026-12-25
 
 ### Added

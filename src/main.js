@@ -2,7 +2,7 @@ import { BeeEngine, BeeTilemapLoader } from 'beeengine';
 import { BeeTransition } from '../node_modules/beeengine/src/plugins/BeeTransition.js';
 import { createLevelClear, createLevelOne } from './level.js';
 import { createTitle } from './title.js';
-import { layoutTouchControls } from './touch-controls.js';
+import { createTouchControls } from './touch-controls.js';
 
 const GAME_KEYS = new Set([
   'ArrowLeft',
@@ -157,7 +157,7 @@ async function boot() {
 
   const game = new BeeEngine(canvas, 960, 540);
   game.ctx.imageSmoothingEnabled = true;
-  const touchControls = layoutTouchControls(game.enableTouchControls());
+  const touchControls = createTouchControls(game, navigator.maxTouchPoints, isTouchDevice());
   if (game.audio && typeof game.audio.mute === 'function') {
     game.audio.mute('master', readMuted());
   }
