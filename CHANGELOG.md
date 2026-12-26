@@ -4,11 +4,17 @@ All notable changes to Billy Debug are documented in this file.
 
 The format is based on Keep a Changelog, and this project follows Semantic Versioning.
 
-## [0.1.32] - 2026-12-26
+## [0.1.33] - 2026-12-26
 
 ### Changed
 
-- Billy Debug is now proprietary, all rights reserved. Versions up to and including 0.1.31 keep the MIT License.
+- Billy Debug is now proprietary, all rights reserved. Versions up to and including 0.1.32 keep the MIT License.
+
+## [0.1.32] - 2026-12-26
+
+### Fixed
+
+- The on-screen walk and jump buttons no longer cover the lower platforms on PCs without a touchscreen (#16). Contributed by Controller+ in #28.
 
 ## [0.1.31] - 2026-12-25
 

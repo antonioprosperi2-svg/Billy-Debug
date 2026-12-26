@@ -15,7 +15,7 @@ Exceptions
 - Third-party sounds listed in CREDITS-AUDIO.md stay under their own licenses
   (CC0 1.0 Universal).
 - Versions of Billy Debug already published under the MIT License (up to and
-  including 0.1.31) keep that license. This license applies to every later
+  including 0.1.32) keep that license. This license applies to every later
   version.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
@@ -36,4 +36,4 @@ il permesso scritto di Antonio Prosperi.
 
 BeeEngine resta con licenza MIT. I suoni di terzi elencati in CREDITS-AUDIO.md
 mantengono la loro licenza. Le versioni già pubblicate con licenza MIT (fino
-alla 0.1.31 compresa) mantengono quella licenza.
+alla 0.1.32 compresa) mantengono quella licenza.
