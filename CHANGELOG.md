@@ -4,6 +4,16 @@ All notable changes to Billy Debug are documented in this file.
 
 The format is based on Keep a Changelog, and this project follows Semantic Versioning.
 
+## [0.1.43] - 2026-12-26
+
+### Added
+
+- Level map: Play now opens a map with five levels. Completed levels and the next one can be played, the others are locked. Completing a level unlocks the next, and the browser remembers it.
+
+### Changed
+
+- On the level clear screen, Next opens the level map and is always shown.
+
 ## [0.1.42] - 2026-12-26
 
 ### Added

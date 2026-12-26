@@ -3,19 +3,20 @@
 ![Billy-Debug](https://beeenginejs.com/wp-content/uploads/2026/12/006bdc8b4ec868b21ae2199325cd8d391628ea632df0319d739286adf53bc2ca.png)
 # Billy Debug
 
-**Versione 0.1.42**. Il gioco è giocabile nel browser su PC e, in orizzontale, su telefono. Si può aprire su GitHub Pages.
+**Versione 0.1.43**. Il gioco è giocabile nel browser su PC e, in orizzontale, su telefono. Si può aprire su GitHub Pages.
 
 Billy Debug è un platform 2D. Billy è il figlio di [BeeEngine](https://www.npmjs.com/package/beeengine) e di BeeLadybug: attraversa livelli fatti di codice e sistema i bug con la chiave inglese. BeeEngine è il motore che esegue il gioco. BeeLadybug è la compagna di debug di BeeEngine, la console e l'overlay delle hitbox inclusi nel motore. Billy eredita entrambi: un personaggio che cammina nel codice, e un mondo che sembra una scheda in riparazione.
 
 Questo repository è il gioco. Non è un fork del motore.
 
-## Questa versione (0.1.42)
+## Questa versione (0.1.43)
 
 Il livello 01, Boot Sequence, è il primo stage giocabile.
 
+- Mappa dei livelli: Play apre una mappa con cinque livelli. Quelli superati e il prossimo sono accesi e si possono giocare, gli altri mostrano un lucchetto. Tocca un livello, oppure usa le frecce e Invio. Superare un livello sblocca il successivo, e il browser se lo ricorda. I livelli non ancora pronti mostrano COMING SOON.
 - Pausa: tocca il pulsante vicino a 🔊, oppure premi Esc. Il livello si ferma e un menu offre Continua, Ricomincia livello (con 3 vite) e Torna al titolo. Si usa con il touch, con il mouse o con le frecce e Invio. La musica continua, e il pulsante mute funziona ancora.
 - Avvio più veloce: immagini, suoni e mappa si caricano insieme. Su una connessione 4G simulata, il tempo per arrivare alla schermata iniziale è passato da circa 6,6 a 3,6 secondi.
-- Il gioco è pronto per altri livelli. `src/levels.js` elenca ogni livello con nome, mappa, sfondo, nemici, musica e frasi iniziali. Quando c'è un altro livello, la schermata di fine livello aggiunge un pulsante Avanti, e Invio ci porta. Per ora i giocatori vedono solo il livello 01. Il livello 02 è una bozza: per provarlo, aggiungi alla fine dell'indirizzo `?test=1` per giocare tutti i livelli in ordine dal primo, oppure `?level=2` per partire dal livello 02.
+- Il gioco è pronto per altri livelli. `src/levels.js` elenca ogni livello con nome, mappa, sfondo, nemici, musica e frasi iniziali. Nella schermata di fine livello, Avanti o Invio aprono la mappa dei livelli. Per ora i giocatori vedono solo il livello 01. Il livello 02 è una bozza: per provarlo, aggiungi alla fine dell'indirizzo `?test=1` per giocare tutti i livelli in ordine dal primo, oppure `?level=2` per partire dal livello 02. I link di prova hanno progressi separati, che ripartono da zero quando chiudi la scheda.
 - Power-up: toccando un Core Energia, Billy diventa Billy Robotico per 9 secondi. È un po' più veloce e sconfigge i nemici che tocca. Negli ultimi 2 secondi lampeggia, poi torna normale. I burroni costano comunque una vita. Perdere una vita o ricominciare toglie il potere e rimette i core al loro posto. Per piazzarne uno in Tiled, aggiungi un oggetto chiamato `powerup` in un qualsiasi livello di oggetti. I livelli che non ne hanno funzionano come prima.
 - Il livello 02 ora finisce come il livello 01, con la chiave accanto al computer.
 - Doppio salto: dal livello 02 Billy può saltare ancora una volta in aria, con un suono dedicato. Lo recupera quando atterra. Funziona con la tastiera e con il pulsante touch. Il livello 01 mantiene il salto singolo.
@@ -118,7 +119,7 @@ Billy-Debug/
 ├── .nojekyll                  # GitHub Pages tiene node_modules e la import map
 ├── index.html                 # pagina, import map, canvas, controlli
 ├── manifest.webmanifest       # schermata Home: schermo intero, orizzontale
-├── package.json               # versione 0.1.42, dipendenza beeengine ^2.15.0
+├── package.json               # versione 0.1.43, dipendenza beeengine ^2.15.0
 ├── package-lock.json
 ├── CREDITS-AUDIO.md           # crediti di musica e suoni
 ├── assets/
@@ -143,6 +144,9 @@ Billy-Debug/
 │   ├── title-bg.webp          # sfondo della schermata iniziale
 │   ├── title-logo.png         # logo del gioco 508×258
 │   ├── title-press-play.png   # scritta PRESS PLAY 246×30
+│   ├── ui-button-round.png    # pulsante rotondo vuoto per la mappa dei livelli
+│   ├── ui-lock.png            # lucchetto dei livelli chiusi
+│   ├── world-map.webp         # sfondo della mappa dei livelli
 │   ├── ui-play.png            # pulsante Play
 │   ├── ui-gameover.png        # titolo Game Over
 │   ├── ui-retry.png           # pulsante Retry
@@ -170,6 +174,8 @@ Billy-Debug/
 │   └── livell1.json           # mappa Tiled del livello 01
 ├── src/
 │   ├── main.js                # avvio, caricamento mappa, tastiera e controlli touch
+│   ├── progress.js            # livelli superati, salvati nel browser
+│   ├── world-map.js           # mappa dei livelli
 │   ├── title.js               # schermata iniziale
 │   ├── powerup.js             # power-up e Billy Robotico
 │   ├── pause.js               # pulsante e menu di pausa
@@ -186,7 +192,7 @@ Billy-Debug/
 
 Frame di `assets/billy.png`:
 
-| Riga | Frame | Uso in 0.1.42 |
+| Riga | Frame | Uso in 0.1.43 |
 | --- | --- | --- |
 | 1 | 0–3 | Idle |
 | 2 | 4–7 | Corsa |

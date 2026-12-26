@@ -3,6 +3,7 @@ import { BeeDialogue } from 'beeengine/plugins';
 import { BILLY_HIT_H, BILLY_HIT_W, BILLY_JUMP_FORCE, BILLY_SIZE, createBilly } from './billy.js';
 import { HIT_TIME, drawEnemies, readEnemies, resetEnemies, updateEnemies } from './enemies.js';
 import { BUG_TOTAL, LEVELS } from './levels.js';
+import { recordCleared } from './progress.js';
 import { collectPowerups, createPower, drawPowerups, isPowerup, readPowerups, resetPowerups } from './powerup.js';
 import { createPauseMenu, drawPauseButton, pausePressed } from './pause.js';
 
@@ -1366,7 +1367,7 @@ export function createLevel(game, levelIndex, level, billyImage, rewardImage, ui
   };
 }
 
-function fadeToScene(game, transition, sceneName) {
+export function fadeToScene(game, transition, sceneName) {
   if (transition && typeof transition.isBusy === 'function' && transition.isBusy()) return;
   if (transition && typeof transition.to === 'function') {
     const started = transition.to(sceneName, { duration: 400, color: '#000000' });
@@ -1379,7 +1380,6 @@ function fadeToScene(game, transition, sceneName) {
 
 export function createLevelClear(game, uiImages, transition, run) {
   const clearedIndex = () => (run && Number.isFinite(run.level) ? run.level : 0);
-  const nextLevel = () => LEVELS[clearedIndex() + 1] || null;
 
   return {
     entities: [],
@@ -1387,6 +1387,7 @@ export function createLevelClear(game, uiImages, transition, run) {
     enter() {
       this.clearButtons = null;
       this.clearHold = true;
+      recordCleared(clearedIndex());
       if (game.camera && typeof game.camera.follow === 'function') {
         game.camera.follow(null);
         game.camera.x = 0;
@@ -1406,7 +1407,7 @@ export function createLevelClear(game, uiImages, transition, run) {
       }
 
       if (input && (input.wasPressed('Enter') || input.wasPressed('NumpadEnter'))) {
-        fadeToScene(game, transition, (nextLevel() || LEVELS[clearedIndex()]).scene);
+        fadeToScene(game, transition, 'world-map');
         return;
       }
       if (input && input.mouse && input.mouse.wasPressed && this.clearButtons) {
@@ -1415,7 +1416,7 @@ export function createLevelClear(game, uiImages, transition, run) {
         const { retry, home, next } = this.clearButtons;
         if (hitGameOverButton(retry, x, y)) fadeToScene(game, transition, LEVELS[clearedIndex()].scene);
         else if (hitGameOverButton(home, x, y)) fadeToScene(game, transition, 'title');
-        else if (next && hitGameOverButton(next, x, y)) fadeToScene(game, transition, nextLevel().scene);
+        else if (hitGameOverButton(next, x, y)) fadeToScene(game, transition, 'world-map');
       }
     },
 
@@ -1427,14 +1428,14 @@ export function createLevelClear(game, uiImages, transition, run) {
 
     draw(ctx) {
       if (!ctx) return;
-      // Two buttons on the last level. With a level to go to, Next joins them on the right.
-      const count = nextLevel() ? 3 : 2;
+      // Next opens the world map, where the level just unlocked is waiting.
+      const count = 3;
       const buttons = [];
       for (let i = 0; i < count; i++) {
         const x = VIEW_W / 2 + (2 * i - (count - 1)) * GAME_OVER_BUTTON_GAP;
         buttons.push({ x, y: GAME_OVER_BUTTON_Y, radius: GAME_OVER_BUTTON_R });
       }
-      this.clearButtons = { retry: buttons[0], home: buttons[1], next: buttons[2] || null };
+      this.clearButtons = { retry: buttons[0], home: buttons[1], next: buttons[2] };
 
       const collected = run && Number.isFinite(run.collected) ? run.collected : 0;
       const total = run && Number.isFinite(run.total) ? run.total : 0;

@@ -3,6 +3,7 @@ import { BeeTransition } from '../node_modules/beeengine/src/plugins/BeeTransiti
 import { createLevel, createLevelClear } from './level.js';
 import { LEVELS } from './levels.js';
 import { createTitle } from './title.js';
+import { createWorldMap } from './world-map.js';
 import { createTouchControls } from './touch-controls.js';
 
 const GAME_KEYS = new Set([
@@ -219,6 +220,11 @@ async function boot() {
         logo: optionalImage('title-logo'),
         pressPlay: optionalImage('title-press-play')
       }),
+      worldMap: loadGroup({
+        background: optionalImage('world-map', 'world-map.webp'),
+        button: optionalImage('ui-button-round'),
+        lock: optionalImage('ui-lock')
+      }),
       lives: loadGroup({
         panel: optionalImage('hud-lives-panel'),
         billy: optionalImage('hud-billy'),
@@ -251,6 +257,8 @@ async function boot() {
     const transition = new BeeTransition({ engine: game });
     const run = { level: 0, collected: 0, total: 0 };
     game.scenes.add('title', createTitle(game, titleImages, files.billy, files.titleTrack, transition, touchControls));
+    const mapImages = { ...files.worldMap, home: files.ui.home, billy: files.lives.billy };
+    game.scenes.add('world-map', createWorldMap(game, mapImages, files.titleTrack, transition, touchControls));
     files.levels.forEach((level, i) => {
       game.scenes.add(level.scene, createLevel(game, i, level, files.billy, files.reward, files.ui, files.sounds, files.goal, transition, run, files.lives, files.power));
     });

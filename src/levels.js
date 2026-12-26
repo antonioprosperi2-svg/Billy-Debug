@@ -29,7 +29,7 @@ const ALL_LEVELS = [
   },
   {
     scene: 'level-two',
-    name: 'LEVEL TWO',
+    name: 'CRYSTAL PEAKS',
     map: 'livell2.json',
     background: 'bg-level2.webp',
     enemies: 'enemies-level2.png',
@@ -52,4 +52,8 @@ const testLevel = Number.isInteger(requested) && requested >= 1 && requested <= 
 
 // Players do not get drafts. The address can ask for all of them, or for those up to one level.
 export const LEVELS = ALL_LEVELS.filter((level, i) => !level.draft || testAll || i < testLevel);
-export const START_LEVEL = testLevel ? LEVELS[testLevel - 1] : LEVELS[0];
+
+export const TESTING = testAll || testLevel > 0;
+// With ?level=2 the levels up to that one are open, and Play goes straight to it.
+export const UNLOCKED_BY_ADDRESS = testLevel;
+export const START_SCENE = testLevel ? LEVELS[testLevel - 1].scene : 'world-map';

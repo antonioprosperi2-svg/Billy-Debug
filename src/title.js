@@ -1,5 +1,5 @@
 import { drawMuteButton, handleMuteInput, hitGameOverButton, jumpKeyDown, playMusic, uiReady } from './level.js';
-import { START_LEVEL } from './levels.js';
+import { START_SCENE } from './levels.js';
 
 const VIEW_W = 960;
 const VIEW_H = 540;
@@ -15,7 +15,7 @@ const IDLE_FRAMES = 4;
 const IDLE_FPS = 6;
 const PLAY_PULSE = 0.04;
 const PULSE_SPEED = 4;
-const TITLE_MUSIC_VOLUME = 0.5;
+export const TITLE_MUSIC_VOLUME = 0.5;
 
 function drawBilly(ctx, image, pose, col) {
   if (!uiReady(image)) return;
@@ -63,7 +63,7 @@ export function createTitle(game, images, billyImage, musicTrack, transition, to
         const held = jumpKeyDown(input) || !!(input && input.mouse && input.mouse.pressed);
         if (!held) this.hold = false;
       } else if (!muteChanged && startPressed(input)) {
-        transition.to(START_LEVEL.scene, { duration: 400, color: '#000000' });
+        transition.to(START_SCENE, { duration: 400, color: '#000000' });
         return;
       }
 
