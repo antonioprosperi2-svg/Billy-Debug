@@ -4,6 +4,12 @@ All notable changes to Billy Debug are documented in this file.
 
 The format is based on Keep a Changelog, and this project follows Semantic Versioning.
 
+## [0.1.39] - 2026-12-26
+
+### Added
+
+- Double jump: from level 02, Billy can jump once more in the air, with its own sound. He gets it back when he lands. Level 01 keeps the single jump (#20).
+
 ## [0.1.38] - 2026-12-26
 
 ### Added

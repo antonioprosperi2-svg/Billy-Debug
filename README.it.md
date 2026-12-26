@@ -3,19 +3,20 @@
 ![Billy-Debug](https://beeenginejs.com/wp-content/uploads/2026/12/006bdc8b4ec868b21ae2199325cd8d391628ea632df0319d739286adf53bc2ca.png)
 # Billy Debug
 
-**Versione 0.1.38**. Il gioco è giocabile nel browser su PC e, in orizzontale, su telefono. Si può aprire su GitHub Pages.
+**Versione 0.1.39**. Il gioco è giocabile nel browser su PC e, in orizzontale, su telefono. Si può aprire su GitHub Pages.
 
 Billy Debug è un platform 2D. Billy è il figlio di [BeeEngine](https://www.npmjs.com/package/beeengine) e di BeeLadybug: attraversa livelli fatti di codice e sistema i bug con la chiave inglese. BeeEngine è il motore che esegue il gioco. BeeLadybug è la compagna di debug di BeeEngine, la console e l'overlay delle hitbox inclusi nel motore. Billy eredita entrambi: un personaggio che cammina nel codice, e un mondo che sembra una scheda in riparazione.
 
 Questo repository è il gioco. Non è un fork del motore.
 
-## Questa versione (0.1.38)
+## Questa versione (0.1.39)
 
 Il livello 01, Boot Sequence, è il primo stage giocabile.
 
 - Pausa: tocca il pulsante vicino a 🔊, oppure premi Esc. Il livello si ferma e un menu offre Continua, Ricomincia livello (con 3 vite) e Torna al titolo. Si usa con il touch, con il mouse o con le frecce e Invio. La musica continua, e il pulsante mute funziona ancora.
 - Avvio più veloce: immagini, suoni e mappa si caricano insieme. Su una connessione 4G simulata, il tempo per arrivare alla schermata iniziale è passato da circa 6,6 a 3,6 secondi.
 - Il gioco è pronto per altri livelli. `src/levels.js` elenca ogni livello con nome, mappa, sfondo, nemici, musica e frasi iniziali. Quando c'è un altro livello, la schermata di fine livello aggiunge un pulsante Avanti, e Invio ci porta. Per ora i giocatori vedono solo il livello 01. Il livello 02 è una bozza: per provarlo, apri il gioco con `?level=2` alla fine dell'indirizzo.
+- Doppio salto: dal livello 02 Billy può saltare ancora una volta in aria, con un suono dedicato. Lo recupera quando atterra. Funziona con la tastiera e con il pulsante touch. Il livello 01 mantiene il salto singolo.
 - Sui PC senza schermo tattile, i pulsanti per camminare e saltare non coprono più le piattaforme in basso. I comandi da tastiera restano invariati. Sullo schermo tattile puoi ancora tenere premuta una direzione con un dito e saltare con un altro.
 - Schermata iniziale: il gioco si apre con il logo, Billy e un pulsante Play. Play, Invio o Spazio avviano il livello 01. La musica del titolo parte dopo il primo tasto o tocco, perché fino ad allora i browser tengono bloccato l'audio. Qui i pulsanti touch per camminare e saltare restano nascosti.
 - Home, nelle schermate Game Over e **BUG 1/5 FIXED!**, apre la schermata iniziale. Retry riavvia ancora il livello 01.
@@ -44,7 +45,7 @@ Il livello 01, Boot Sequence, è il primo stage giocabile.
 - Il livello 01 ha premi collezionabili da `assets/reward-bit.png`, messi sui punti `rewards` di `maps/livell1.json`. Fluttuano piano e spariscono quando Billy li tocca, senza bloccarlo. Un contatore in alto a destra mostra quanti ne ha raccolti.
 - I controlli sono sulla pagina. Sul telefono il gioco si gioca in orizzontale e riempie lo schermo visibile. Il primo tocco entra a schermo intero, così le barre del browser non coprono i pulsanti. BeeTouchControls disegna le immagini `assets/touch-left.png`, `assets/touch-right.png` e `assets/touch-jump.png`: in basso a sinistra sinistra e destra camminano, e in basso a destra il salto. L'area di tocco è più grande del disegno. Due dita possono tenere una direzione e saltare insieme. In verticale la pagina chiede di girare il telefono. Aggiungere Billy Debug alla schermata Home lo apre senza le barre del browser.
 
-Non in questa versione: suoni di atterraggio e doppio salto. `assets/tiles.jpeg` è un riferimento di stile. È un JPEG senza trasparenza, non viene ritagliato e il gioco non lo disegna.
+Non in questa versione: il suono di atterraggio. `assets/tiles.jpeg` è un riferimento di stile. È un JPEG senza trasparenza, non viene ritagliato e il gioco non lo disegna.
 
 ## Controlli
 
@@ -115,7 +116,7 @@ Billy-Debug/
 ├── .nojekyll                  # GitHub Pages tiene node_modules e la import map
 ├── index.html                 # pagina, import map, canvas, controlli
 ├── manifest.webmanifest       # schermata Home: schermo intero, orizzontale
-├── package.json               # versione 0.1.38, dipendenza beeengine ^2.15.0
+├── package.json               # versione 0.1.39, dipendenza beeengine ^2.15.0
 ├── package-lock.json
 ├── CREDITS-AUDIO.md           # crediti di musica e suoni
 ├── assets/
@@ -147,6 +148,8 @@ Billy-Debug/
 │       ├── music-title.mp3    # musica della schermata iniziale per i browser senza Ogg
 │       ├── music-level1.ogg   # musica del livello 01
 │       ├── music-level1.mp3   # musica del livello 01 per i browser senza Ogg
+│       ├── sfx-doublejump.ogg # suono del doppio salto
+│       ├── sfx-doublejump.mp3 # suono del doppio salto per i browser senza Ogg
 │       ├── sfx-jump.ogg       # suono del salto
 │       ├── sfx-jump.mp3       # suono del salto per i browser senza Ogg
 │       ├── sfx-step.ogg       # suono dei passi
@@ -178,7 +181,7 @@ Billy-Debug/
 
 Frame di `assets/billy.png`:
 
-| Riga | Frame | Uso in 0.1.38 |
+| Riga | Frame | Uso in 0.1.39 |
 | --- | --- | --- |
 | 1 | 0–3 | Idle |
 | 2 | 4–7 | Corsa |

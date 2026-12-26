@@ -4,19 +4,20 @@
 
 # Billy Debug
 
-**Version 0.1.38**. The game is playable in the browser on a PC and, in landscape, on a phone. It can be opened on GitHub Pages.
+**Version 0.1.39**. The game is playable in the browser on a PC and, in landscape, on a phone. It can be opened on GitHub Pages.
 
 Billy Debug is a 2D platform game. Billy is the child of [BeeEngine](https://www.npmjs.com/package/beeengine) and BeeLadybug: he crosses levels made of code and fixes bugs with his wrench. BeeEngine is the engine that runs the game. BeeLadybug is BeeEngine's debug companion, the console and hitbox overlay that ships inside the engine. Billy inherits both: a character who walks through code, and a world that looks like a board under repair.
 
 This repository is the game. It is not a fork of the engine.
 
-## This version (0.1.38)
+## This version (0.1.39)
 
 Level 01, Boot Sequence, is the first playable stage.
 
 - Pause: tap the button next to 🔊, or press Esc. The level stops and a menu offers Continue, Restart level (with 3 lives) and Title screen. Use touch, the mouse, or the arrows with Enter. The music keeps playing, and the mute button still works.
 - Faster start: images, sounds and the map load together. On a simulated 4G connection, the time to the title screen went from about 6.6 to 3.6 seconds.
 - The game is ready for more levels. `src/levels.js` lists each level with its name, map, background, enemies, music and intro lines. When there is another level, the clear screen adds a Next button, and Enter goes to it. Level 01 is still the only level players see. Level 02 is a draft: open the game with `?level=2` at the end of the address to try it.
+- Double jump: from Level 02, Billy can jump once more in the air, with its own sound. He gets it back when he lands. It works with the keyboard and the touch button. Level 01 keeps the single jump.
 - On a PC without a touchscreen, the walk and jump buttons no longer cover the lower platforms. Keyboard controls stay the same. On a touchscreen, you can still hold a direction with one finger and jump with another.
 - Title screen: the game opens on the logo, Billy and a Play button. Play, Enter or Space starts Level 01. The title music plays after the first key or touch, because browsers keep audio locked until then. The on-screen walk and jump buttons stay hidden here.
 - Home on the Game Over and **BUG 1/5 FIXED!** screens opens the title screen. Retry still restarts Level 01.
@@ -45,7 +46,7 @@ Level 01, Boot Sequence, is the first playable stage.
 - Level 01 has collectible rewards from `assets/reward-bit.png`, placed on the `rewards` points in `maps/livell1.json`. They float gently and disappear when Billy touches them, without blocking him. A counter in the top-right corner shows how many he has collected.
 - Controls are shown on the page. On a phone the game is played in landscape and fills the visible screen. The first touch enters fullscreen so the browser bars do not cover the buttons. BeeTouchControls draws the button images `assets/touch-left.png`, `assets/touch-right.png`, and `assets/touch-jump.png`: bottom-left left and right walk, and bottom-right jump. The touch area is larger than the drawing. Two fingers can hold a direction and jump together. Portrait asks the player to turn the phone. Adding Billy Debug to the home screen opens it without the browser bars.
 
-Not in this version: landing and double-jump sounds. `assets/tiles.jpeg` is a style reference. It is a JPEG without transparency, it is not cut up, and the game does not draw it.
+Not in this version: the landing sound. `assets/tiles.jpeg` is a style reference. It is a JPEG without transparency, it is not cut up, and the game does not draw it.
 
 ## Controls
 
@@ -116,7 +117,7 @@ Billy-Debug/
 ├── .nojekyll                  # GitHub Pages keeps node_modules and the import map
 ├── index.html                 # page, import map, canvas, controls
 ├── manifest.webmanifest       # home screen: fullscreen, landscape
-├── package.json               # version 0.1.38, dependency beeengine ^2.15.0
+├── package.json               # version 0.1.39, dependency beeengine ^2.15.0
 ├── package-lock.json
 ├── CREDITS-AUDIO.md           # music and sound credits
 ├── assets/
@@ -148,6 +149,8 @@ Billy-Debug/
 │       ├── music-title.mp3    # title screen music for browsers without Ogg
 │       ├── music-level1.ogg   # Level 01 music
 │       ├── music-level1.mp3   # Level 01 music for browsers without Ogg
+│       ├── sfx-doublejump.ogg # double jump sound
+│       ├── sfx-doublejump.mp3 # double jump sound for browsers without Ogg
 │       ├── sfx-jump.ogg       # jump sound
 │       ├── sfx-jump.mp3       # jump sound for browsers without Ogg
 │       ├── sfx-step.ogg       # footstep sound
@@ -179,7 +182,7 @@ Billy-Debug/
 
 `assets/billy.png` frames:
 
-| Row | Frames | Use in 0.1.38 |
+| Row | Frames | Use in 0.1.39 |
 | --- | --- | --- |
 | 1 | 0–3 | Idle |
 | 2 | 4–7 | Run |

@@ -9,6 +9,7 @@ export const BUG_TOTAL = 5;
  * - background, enemies: image files in assets/
  * - music: track in assets/audio/, without the extension (.ogg and .mp3 are both needed)
  * - intro: optional lines Billy says when the level first opens
+ * - doubleJump: true lets Billy jump once more in the air
  * - draft: true hides an unfinished level from players. Open the game with ?level=2
  *   to try it: Play then starts from that level.
  */
@@ -33,6 +34,11 @@ const ALL_LEVELS = [
     background: 'bg-level2.webp',
     enemies: 'enemies-level2.png',
     music: 'music-level1',
+    doubleJump: true,
+    intro: [
+      'Update installed: double jump!',
+      'Press jump again in the air to go higher.'
+    ],
     draft: true
   }
 ];

@@ -925,6 +925,7 @@ export function createLevel(game, levelIndex, level, billyImage, rewardImage, ui
   const levelLabel = `LEVEL ${String(levelIndex + 1).padStart(2, '0')}  ·  ${level.name}`;
   const sfx = soundEffects && typeof soundEffects === 'object' ? soundEffects : {};
   const jumpSound = sfx.jump || null;
+  const doubleJumpSound = sfx.doubleJump || null;
   const stepSound = sfx.step || null;
   const rewardSound = sfx.reward || null;
   const stompSound = sfx.stomp || null;
@@ -979,6 +980,8 @@ export function createLevel(game, levelIndex, level, billyImage, rewardImage, ui
       billy.visible = true;
       game.addEntity(billy);
       game.collisions.add('player', billy);
+      billy.canDoubleJump = level.doubleJump === true;
+      billy.onAirJump = () => playSfx(game, doubleJumpSound, JUMP_VOLUME);
       const rawJump = billy.jump.bind(billy);
       billy.jump = function jumpAndPlay() {
         const grounded = this.isGrounded;

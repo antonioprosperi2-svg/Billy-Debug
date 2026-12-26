@@ -7,6 +7,8 @@ export const BILLY_HIT_H = 96;
 
 export const BILLY_SPEED = 350;
 export const BILLY_JUMP_FORCE = -760;
+// The second jump is a little weaker than the first.
+export const BILLY_AIR_JUMP_FORCE = -640;
 export const BILLY_JUMP_BUFFER = 0.13; // seconds
 export const BILLY_RISE_GRAVITY = 1350;
 export const BILLY_FALL_GRAVITY = 2100;
@@ -48,7 +50,25 @@ export function createBilly(image, x, y, isOnGround) {
   billy.maxFallSpeed = BILLY_MAX_FALL_SPEED;
   billy.jumpBuffer = 0;
   billy.jumpWasDown = false;
+  // The level turns this on. One extra jump in the air, given back when he lands.
+  billy.canDoubleJump = false;
+  billy.airJumpReady = false;
+  billy.onAirJump = null;
   billy.update = function updateBilly(dt, input, engine) {
+    const jumpDown = !!(input && (
+      input.isPressed('Space') || input.isPressed('ArrowUp') || input.isPressed('KeyW')
+    ));
+    const newPress = jumpDown && !this.jumpWasDown;
+    let airJumped = false;
+    if (this.isGrounded) {
+      this.airJumpReady = this.canDoubleJump;
+    } else if (newPress && this.airJumpReady) {
+      this.airJumpReady = false;
+      this.vy = BILLY_AIR_JUMP_FORCE;
+      airJumped = true;
+      if (this.onAirJump) this.onAirJump();
+    }
+
     // Gravity changes only in the air. A grounded Billy keeps the engine jump
     // check, and BeePlayer still allows that jump only while he is grounded.
     if (!this.isGrounded) {
@@ -58,13 +78,11 @@ export function createBilly(image, x, y, isOnGround) {
     }
 
     // BeePlayer jumps on wasPressed of these keys. The touch action button sets Space.
-    const jumpDown = !!(input && (
-      input.isPressed('Space') || input.isPressed('ArrowUp') || input.isPressed('KeyW')
-    ));
     const jumpPressed = !!(input && (
       input.wasPressed('Space') || input.wasPressed('ArrowUp') || input.wasPressed('KeyW')
     ));
-    if (jumpDown && !this.jumpWasDown) this.jumpBuffer = BILLY_JUMP_BUFFER;
+    if (airJumped) this.jumpBuffer = 0;
+    else if (newPress) this.jumpBuffer = BILLY_JUMP_BUFFER;
     else this.jumpBuffer = Math.max(0, this.jumpBuffer - dt);
 
     const engineWillJump = this.isGrounded && jumpPressed;

@@ -232,6 +232,7 @@ async function boot() {
       titleTrack: sound('music-title'),
       sounds: loadGroup({
         jump: sound('sfx-jump'),
+        doubleJump: sound('sfx-doublejump'),
         step: sound('sfx-step'),
         reward: sound('sfx-reward'),
         stomp: sound('sfx-stomp'),
