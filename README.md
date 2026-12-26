@@ -4,19 +4,21 @@
 
 # Billy Debug
 
-**Version 0.1.39**. The game is playable in the browser on a PC and, in landscape, on a phone. It can be opened on GitHub Pages.
+**Version 0.1.40**. The game is playable in the browser on a PC and, in landscape, on a phone. It can be opened on GitHub Pages.
 
 Billy Debug is a 2D platform game. Billy is the child of [BeeEngine](https://www.npmjs.com/package/beeengine) and BeeLadybug: he crosses levels made of code and fixes bugs with his wrench. BeeEngine is the engine that runs the game. BeeLadybug is BeeEngine's debug companion, the console and hitbox overlay that ships inside the engine. Billy inherits both: a character who walks through code, and a world that looks like a board under repair.
 
 This repository is the game. It is not a fork of the engine.
 
-## This version (0.1.39)
+## This version (0.1.40)
 
 Level 01, Boot Sequence, is the first playable stage.
 
 - Pause: tap the button next to 🔊, or press Esc. The level stops and a menu offers Continue, Restart level (with 3 lives) and Title screen. Use touch, the mouse, or the arrows with Enter. The music keeps playing, and the mute button still works.
 - Faster start: images, sounds and the map load together. On a simulated 4G connection, the time to the title screen went from about 6.6 to 3.6 seconds.
 - The game is ready for more levels. `src/levels.js` lists each level with its name, map, background, enemies, music and intro lines. When there is another level, the clear screen adds a Next button, and Enter goes to it. Level 01 is still the only level players see. Level 02 is a draft: open the game with `?level=2` at the end of the address to try it.
+- Power-up: touching an Energy Core turns Billy into Robot Billy for 9 seconds. He is a little faster, and enemies he touches are defeated. In the last 2 seconds he flashes, then he returns to normal. Pits still cost a life. Losing a life or restarting removes the power and puts the cores back. To place one in Tiled, add an object called `powerup` to any object layer. Levels without one play as before.
+- Level 02 now ends like Level 01, with the wrench next to the computer.
 - Double jump: from Level 02, Billy can jump once more in the air, with its own sound. He gets it back when he lands. It works with the keyboard and the touch button. Level 01 keeps the single jump.
 - On a PC without a touchscreen, the walk and jump buttons no longer cover the lower platforms. Keyboard controls stay the same. On a touchscreen, you can still hold a direction with one finger and jump with another.
 - Title screen: the game opens on the logo, Billy and a Play button. Play, Enter or Space starts Level 01. The title music plays after the first key or touch, because browsers keep audio locked until then. The on-screen walk and jump buttons stay hidden here.
@@ -117,7 +119,7 @@ Billy-Debug/
 ├── .nojekyll                  # GitHub Pages keeps node_modules and the import map
 ├── index.html                 # page, import map, canvas, controls
 ├── manifest.webmanifest       # home screen: fullscreen, landscape
-├── package.json               # version 0.1.39, dependency beeengine ^2.15.0
+├── package.json               # version 0.1.40, dependency beeengine ^2.15.0
 ├── package-lock.json
 ├── CREDITS-AUDIO.md           # music and sound credits
 ├── assets/
@@ -126,6 +128,8 @@ Billy-Debug/
 │   ├── favicon.png            # 512×512 icon for the tab and the home screen
 │   ├── fx-teleport.png        # 1536×256 sheet, 6 frames of 256×256, teleport effect
 │   ├── goal-wrench.png        # 128×32 sheet, 4 frames of 32×32, floating wrench
+│   ├── billy-powerup.png      # 1024×1024 sheet, Robot Billy, same grid as billy.png
+│   ├── powerup-core.png       # 128×128 Energy Core power-up
 │   ├── hud-billy.png          # 192×68 sheet, 4 frames of 48×68, HUD Billy idle
 │   ├── hud-lives-panel.png    # 196×96 lives HUD panel
 │   ├── life-ladybug.png       # 64×32 sheet, 2 frames of 32×32, full and lost life
@@ -168,6 +172,7 @@ Billy-Debug/
 ├── src/
 │   ├── main.js                # boot, map load, keyboard and touch controls
 │   ├── title.js               # title screen
+│   ├── powerup.js             # power-ups and Robot Billy
 │   ├── pause.js               # pause button and menu
 │   ├── touch-controls.js      # phone buttons drawn from images
 │   ├── levels.js              # list of levels and their files
@@ -182,7 +187,7 @@ Billy-Debug/
 
 `assets/billy.png` frames:
 
-| Row | Frames | Use in 0.1.39 |
+| Row | Frames | Use in 0.1.40 |
 | --- | --- | --- |
 | 1 | 0–3 | Idle |
 | 2 | 4–7 | Run |

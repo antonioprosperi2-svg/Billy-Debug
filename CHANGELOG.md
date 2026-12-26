@@ -4,6 +4,13 @@ All notable changes to Billy Debug are documented in this file.
 
 The format is based on Keep a Changelog, and this project follows Semantic Versioning.
 
+## [0.1.40] - 2026-12-26
+
+### Added
+
+- Power-up: an object called `powerup` in a Tiled map becomes an Energy Core. Touching it turns Billy into Robot Billy for 9 seconds: he is faster and defeats the enemies he touches. He flashes for the last 2 seconds.
+- Level 02 has its ending, with the wrench next to the computer as in level 01.
+
 ## [0.1.39] - 2026-12-26
 
 ### Added

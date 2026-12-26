@@ -224,6 +224,10 @@ async function boot() {
         billy: optionalImage('hud-billy'),
         ladybug: optionalImage('life-ladybug')
       }),
+      power: loadGroup({
+        billy: optionalImage('billy-powerup'),
+        core: optionalImage('powerup-core')
+      }),
       goal: loadGroup({
         typing: image('billy-typing'),
         wrench: image('goal-wrench'),
@@ -248,7 +252,7 @@ async function boot() {
     const run = { level: 0, collected: 0, total: 0 };
     game.scenes.add('title', createTitle(game, titleImages, files.billy, files.titleTrack, transition, touchControls));
     files.levels.forEach((level, i) => {
-      game.scenes.add(level.scene, createLevel(game, i, level, files.billy, files.reward, files.ui, files.sounds, files.goal, transition, run, files.lives));
+      game.scenes.add(level.scene, createLevel(game, i, level, files.billy, files.reward, files.ui, files.sounds, files.goal, transition, run, files.lives, files.power));
     });
     game.scenes.add('level-clear', createLevelClear(game, files.ui, transition, run));
     game.setScene('title');

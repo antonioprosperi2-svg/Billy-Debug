@@ -1,3 +1,5 @@
+import { isPowerup } from './powerup.js';
+
 export const ENEMY_SIZE = 60;
 export const ENEMY_FRAME = 128;
 export const ENEMY_FEET = 118;
@@ -62,7 +64,7 @@ function readPoints(mapJson, name) {
   const points = [];
   for (let i = 0; i < layer.objects.length; i++) {
     const point = layer.objects[i];
-    if (!point || point.point !== true) continue;
+    if (!point || point.point !== true || isPowerup(point)) continue;
     if (!Number.isFinite(point.x) || !Number.isFinite(point.y)) continue;
     points.push(point);
   }

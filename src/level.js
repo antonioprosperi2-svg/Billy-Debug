@@ -3,6 +3,7 @@ import { BeeDialogue } from 'beeengine/plugins';
 import { BILLY_HIT_H, BILLY_HIT_W, BILLY_JUMP_FORCE, BILLY_SIZE, createBilly } from './billy.js';
 import { HIT_TIME, drawEnemies, readEnemies, resetEnemies, updateEnemies } from './enemies.js';
 import { BUG_TOTAL, LEVELS } from './levels.js';
+import { collectPowerups, createPower, drawPowerups, isPowerup, readPowerups, resetPowerups } from './powerup.js';
 import { createPauseMenu, drawPauseButton, pausePressed } from './pause.js';
 
 const VIEW_W = 960;
@@ -115,6 +116,8 @@ function restartFromSpawn(scene) {
   billy.jumpBuffer = 0;
   billy.jumpWasDown = false;
   resetRewards(scene);
+  resetPowerups(scene.powerups);
+  if (scene.power) scene.power.stop();
   resetEnemies(scene.enemies);
   scene.safeTimer = 1.0;
   scene.billyPrevBottom = spawn.y + billy.height;
@@ -133,6 +136,7 @@ function restartFromSpawn(scene) {
 function triggerGameOver(scene, game, gameOverSound) {
   if (!scene || scene.gameOver) return;
   scene.gameOver = true;
+  if (scene.power) scene.power.stop();
   const billy = scene.billy;
   if (billy) {
     billy.vx = 0;
@@ -161,6 +165,7 @@ function startDeath(scene, game, hurtSound) {
   const billy = scene.billy;
   if (!billy) return;
   scene.dying = true;
+  if (scene.power) scene.power.stop();
   scene.deathTimer = 0;
   // After a pit fall he is below the view, so the hop starts from its bottom edge.
   scene.deathY = Math.min(billy.worldY, scene.worldHeight);
@@ -608,7 +613,7 @@ function readRewards(mapJson) {
   const rewards = [];
   for (let i = 0; i < layer.objects.length; i++) {
     const point = layer.objects[i];
-    if (!point || point.point !== true) continue;
+    if (!point || point.point !== true || isPowerup(point)) continue;
     if (!Number.isFinite(point.x) || !Number.isFinite(point.y)) continue;
     rewards.push({
       x: point.x,
@@ -694,6 +699,7 @@ function holdGoalBilly(scene) {
 function startGoalSequence(scene, game, rewardSound) {
   if (!scene || scene.goalPhase) return;
   scene.goalPhase = 'typing';
+  if (scene.power) scene.power.stop();
   scene.goalTimer = 0;
   const billy = scene.billy;
   if (billy) {
@@ -918,7 +924,7 @@ function drawHud(ctx, collected, total, rewardImage, hideTitle, levelLabel) {
  * `level` is an entry of LEVELS plus its loaded files:
  * tilemap, mapJson, backgroundImage, enemiesImage, and musicTrack.
  */
-export function createLevel(game, levelIndex, level, billyImage, rewardImage, uiImages, soundEffects, goalImages, transition, run, livesImages) {
+export function createLevel(game, levelIndex, level, billyImage, rewardImage, uiImages, soundEffects, goalImages, transition, run, livesImages, powerImages) {
   const { tilemap, mapJson, enemiesImage, musicTrack } = level;
   const background = level.backgroundImage;
   const introLines = Array.isArray(level.intro) ? level.intro : [];
@@ -935,6 +941,7 @@ export function createLevel(game, levelIndex, level, billyImage, rewardImage, ui
   const typingSprite = makeSheetSprite(goalArt.typing, GOAL_FRAME, 4, 'type', 8, true);
   const wrenchSprite = makeSheetSprite(goalArt.wrench, WRENCH_FRAME, 4, 'float', 8, true);
   const teleportSprite = makeSheetSprite(goalArt.teleport, GOAL_FRAME, 6, 'teleport', 10, false);
+  const powerArt = powerImages || {};
   const mapWidth = mapJson && mapJson.width ? mapJson.width * mapJson.tilewidth : VIEW_W;
   const mapHeight = mapJson && mapJson.height ? mapJson.height * mapJson.tileheight : VIEW_H;
   const worldWidth = Math.max(VIEW_W, mapWidth);
@@ -945,6 +952,7 @@ export function createLevel(game, levelIndex, level, billyImage, rewardImage, ui
     entities: [],
 
     exit() {
+      if (this.power) this.power.stop();
       setPaused(this, game, false);
     },
 
@@ -1036,6 +1044,8 @@ export function createLevel(game, levelIndex, level, billyImage, rewardImage, ui
       this.worldHeight = worldHeight;
       this.tilemap = tilemap;
       this.rewards = readRewards(mapJson);
+      this.powerups = readPowerups(mapJson);
+      this.power = createPower(billy, powerArt.billy);
       this.collected = 0;
       this.rewardTime = 0;
       this.rewardClock = 0;
@@ -1141,6 +1151,12 @@ export function createLevel(game, levelIndex, level, billyImage, rewardImage, ui
         restartSfx(game, this, 'rewardVoice', rewardSound, REWARD_VOLUME);
       }
 
+      this.power.update(step);
+      if (collectPowerups(this.powerups, billy)) {
+        this.power.start();
+        restartSfx(game, this, 'rewardVoice', rewardSound, REWARD_VOLUME);
+      }
+
       if (this.goal && wrenchOverlapsBilly(billy, this.goal)) {
         startGoalSequence(this, game, rewardSound);
         holdGoalBilly(this);
@@ -1171,6 +1187,10 @@ export function createLevel(game, levelIndex, level, billyImage, rewardImage, ui
             enemy.hitTimer = HIT_TIME;
             billy.vy = BILLY_JUMP_FORCE * 0.6;
             billy.isGrounded = false;
+            restartSfx(game, this, 'stompVoice', stompSound, STOMP_VOLUME);
+          } else if (this.power.isActive()) {
+            enemy.alive = false;
+            enemy.hitTimer = HIT_TIME;
             restartSfx(game, this, 'stompVoice', stompSound, STOMP_VOLUME);
           } else if (this.safeTimer <= 0) {
             restart = true;
@@ -1307,6 +1327,7 @@ export function createLevel(game, levelIndex, level, billyImage, rewardImage, ui
         ctx.restore();
       }
 
+      drawPowerups(ctx, this.powerups, powerArt.core, this.rewardTime || 0);
       drawWrench(ctx, this, wrenchSprite);
     },
 
