@@ -4,6 +4,12 @@ All notable changes to Billy Debug are documented in this file.
 
 The format is based on Keep a Changelog, and this project follows Semantic Versioning.
 
+## [0.1.34] - 2026-12-26
+
+### Changed
+
+- The license now lets anyone fork Billy Debug on GitHub to propose changes, and sets the terms for contributions. Publishing the game elsewhere is still not allowed.
+
 ## [0.1.33] - 2026-12-26
 
 ### Changed

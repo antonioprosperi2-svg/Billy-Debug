@@ -6,7 +6,20 @@ music, sound effects, story and text, is proprietary.
 
 No permission is granted to copy, modify, publish, distribute, sublicense,
 sell, host, or create derivative works from any part of it without prior
-written permission from Antonio Prosperi.
+written permission from Antonio Prosperi, except as stated below.
+
+Contributing
+------------
+You may view this code, fork it on GitHub, and run and modify it privately
+in order to propose changes to the official Billy Debug repository. You may
+not publish, host, sell or distribute the game or a modified version of it
+anywhere else.
+
+By submitting a contribution, you confirm that it is your own work and you
+give Antonio Prosperi a perpetual, worldwide, irrevocable, royalty-free
+permission to use, modify, distribute, sublicense and sell it as part of
+Billy Debug, including in commercial and exclusive releases. You keep the
+copyright to your contribution, and you will be credited.
 
 Exceptions
 ----------
@@ -32,7 +45,18 @@ Copyright (c) 2026 Antonio Prosperi. Tutti i diritti riservati.
 Il gioco, compresi codice, livelli, mappe, personaggi, grafica, musica, effetti
 sonori, storia e testi, è proprietario. È vietato copiarlo, modificarlo,
 pubblicarlo, distribuirlo, venderlo, ospitarlo o crearne opere derivate senza
-il permesso scritto di Antonio Prosperi.
+il permesso scritto di Antonio Prosperi, salvo quanto indicato qui sotto.
+
+Collaborare: puoi vedere il codice, farne un fork su GitHub, eseguirlo e
+modificarlo in privato per proporre modifiche al repository ufficiale di Billy
+Debug. Non puoi pubblicare, ospitare, vendere o distribuire altrove il gioco o
+una sua versione modificata.
+
+Inviando un contributo confermi che è opera tua e dai ad Antonio Prosperi il
+permesso perpetuo, mondiale, irrevocabile e gratuito di usarlo, modificarlo,
+distribuirlo, concederlo in sublicenza e venderlo come parte di Billy Debug,
+anche in versioni commerciali ed esclusive. Il copyright del contributo resta
+tuo e sarai citato nei crediti.
 
 BeeEngine resta con licenza MIT. I suoni di terzi elencati in CREDITS-AUDIO.md
 mantengono la loro licenza. Le versioni già pubblicate con licenza MIT (fino

@@ -1,6 +1,6 @@
 # Contributing to Billy Debug
 
-Billy Debug 0.1.11 is a development version of a 2D platform game. Thanks for taking the time to help.
+Billy Debug is a development version of a 2D platform game. Thanks for taking the time to help.
 
 ## Ground rules
 
@@ -9,6 +9,12 @@ Billy Debug 0.1.11 is a development version of a 2D platform game. Thanks for ta
 - Do not add a bundler or a new dependency unless the game cannot run without it. Say why in the pull request.
 - Do not edit anything inside `node_modules/beeengine`. BeeEngine 2.15.0 is a dependency. A change, fix, or feature that belongs in the engine is done in the BeeEngine project (BeeEngine-V2.5.0), then consumed here by a version bump.
 - Do not delete or rename `assets/billy.png` or `assets/tiles.jpeg`. Do not slice `assets/tiles.jpeg` into game graphics. It is a style reference, and it is a JPEG without transparency.
+
+## License of your contribution
+
+Billy Debug is proprietary, and contributions are welcome. You may fork it on GitHub, and run and modify it privately, to propose changes here. Please do not publish or host the game or a modified version anywhere else.
+
+By opening a pull request, you confirm that the work is yours and you let Antonio Prosperi use it in Billy Debug, including in commercial and exclusive releases. You keep your copyright, and you will be credited. The full terms are in [LICENSE](LICENSE).
 
 ## Setup
 
