@@ -4,6 +4,12 @@ All notable changes to Billy Debug are documented in this file.
 
 The format is based on Keep a Changelog, and this project follows Semantic Versioning.
 
+## [0.1.41] - 2026-12-26
+
+### Changed
+
+- The touch buttons are now see-through, so the level stays visible under them. A pressed button is more solid.
+
 ## [0.1.40] - 2026-12-26
 
 ### Added

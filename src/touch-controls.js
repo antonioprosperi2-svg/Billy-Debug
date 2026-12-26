@@ -3,6 +3,9 @@
 const GAP = 33;
 const HIT_PAD = 16;
 const PRESS_SCALE = 0.92;
+// See-through buttons, so the level stays visible under them.
+const IDLE_ALPHA = 0.5;
+const PRESS_ALPHA = 0.85;
 
 const BUTTON_IMAGES = {
   left: 'left',
@@ -115,6 +118,7 @@ export function layoutTouchControls(touch, images) {
 
       const size = active ? this.btnSize * PRESS_SCALE : this.btnSize;
       ctx.save();
+      ctx.globalAlpha = active ? PRESS_ALPHA : IDLE_ALPHA;
       if (active) ctx.filter = 'brightness(0.72)';
       ctx.drawImage(image, button.x - size / 2, button.y - size / 2, size, size);
       ctx.restore();

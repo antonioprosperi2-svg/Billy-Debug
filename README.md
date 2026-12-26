@@ -4,13 +4,13 @@
 
 # Billy Debug
 
-**Version 0.1.40**. The game is playable in the browser on a PC and, in landscape, on a phone. It can be opened on GitHub Pages.
+**Version 0.1.41**. The game is playable in the browser on a PC and, in landscape, on a phone. It can be opened on GitHub Pages.
 
 Billy Debug is a 2D platform game. Billy is the child of [BeeEngine](https://www.npmjs.com/package/beeengine) and BeeLadybug: he crosses levels made of code and fixes bugs with his wrench. BeeEngine is the engine that runs the game. BeeLadybug is BeeEngine's debug companion, the console and hitbox overlay that ships inside the engine. Billy inherits both: a character who walks through code, and a world that looks like a board under repair.
 
 This repository is the game. It is not a fork of the engine.
 
-## This version (0.1.40)
+## This version (0.1.41)
 
 Level 01, Boot Sequence, is the first playable stage.
 
@@ -29,7 +29,7 @@ Level 01, Boot Sequence, is the first playable stage.
 - Lives HUD: Level 01 starts with 3 lives. A panel in the top-left corner, where the BILLY DEBUG title was, shows Billy and three ladybugs. A remaining life uses the full ladybug, and a lost life uses the empty ladybug. Touching an enemy from the side, or falling below the world, costs 1 life. After a short pause, Billy restarts at the spawn, rewards and enemies reset, and he blinks while he is protected. Game Over appears only when all 3 lives are lost. Retry and Enter restore 3 lives. The HUD stays hidden on the Game Over screen and during the goal sequence.
 - Level 01 goal: a wrench floats at the `goal` point in `maps/livell1.json`. When Billy touches it, he stops, faces right, and types at the computer for about 1.5 seconds. The computer is decoration on the `arredi` layer: it is drawn, and it is not solid. Then the wrench disappears, Billy raises the wrench, a teleport effect plays, and the screen fades to **BUG 1/5 FIXED!** with the bits collected. Retry restarts Level 01, and Home opens the title screen. Taking the wrench plays the reward sound. During that sequence enemies cannot hurt Billy, and he cannot fall. If the map has no `goal` object, the level plays as before.
 - Reward and stomp sound effects. Collecting a bit plays the reward sound, and jumping on an enemy plays the stomp sound. A side hit does not play the stomp. Fast pickups restart the reward sound instead of stacking it.
-- Bigger 3D touch buttons drawn from images, with a larger touch area. Left and right sit at the bottom-left, jump sits at the bottom-right, and a pressed button draws smaller and darker.
+- Bigger 3D touch buttons drawn from images, with a larger touch area. Left and right sit at the bottom-left, jump sits at the bottom-right, and a pressed button draws smaller and darker. The buttons are see-through, so the level stays visible under them, and a pressed button is more solid.
 - Jumping no longer moves the Level 01 platforms down. The camera still follows Billy left and right.
 - On a phone in landscape, jumping no longer moves the whole game view. The canvas, HUD, and touch buttons stay still.
 - Billy plays a jump sound when a jump really starts, including a buffered jump. Footsteps play while he walks on the ground. Collecting a bit plays the reward sound, and defeating an enemy by jumping on it plays the stomp sound.
@@ -119,7 +119,7 @@ Billy-Debug/
 ├── .nojekyll                  # GitHub Pages keeps node_modules and the import map
 ├── index.html                 # page, import map, canvas, controls
 ├── manifest.webmanifest       # home screen: fullscreen, landscape
-├── package.json               # version 0.1.40, dependency beeengine ^2.15.0
+├── package.json               # version 0.1.41, dependency beeengine ^2.15.0
 ├── package-lock.json
 ├── CREDITS-AUDIO.md           # music and sound credits
 ├── assets/
@@ -187,7 +187,7 @@ Billy-Debug/
 
 `assets/billy.png` frames:
 
-| Row | Frames | Use in 0.1.40 |
+| Row | Frames | Use in 0.1.41 |
 | --- | --- | --- |
 | 1 | 0–3 | Idle |
 | 2 | 4–7 | Run |
