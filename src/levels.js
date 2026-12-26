@@ -9,8 +9,10 @@ export const BUG_TOTAL = 5;
  * - background, enemies: image files in assets/
  * - music: track in assets/audio/, without the extension (.ogg and .mp3 are both needed)
  * - intro: optional lines Billy says when the level first opens
+ * - draft: true hides an unfinished level from players. Open the game with ?level=2
+ *   to try it: Play then starts from that level.
  */
-export const LEVELS = [
+const ALL_LEVELS = [
   {
     scene: 'level-one',
     name: 'BOOT SEQUENCE',
@@ -23,5 +25,23 @@ export const LEVELS = [
       'Collect every code bit on the way.',
       "Watch out for the pits. Let's fix some bugs!"
     ]
+  },
+  {
+    scene: 'level-two',
+    name: 'LEVEL TWO',
+    map: 'livell2.json',
+    background: 'bg-level2.webp',
+    enemies: 'enemies-level2.png',
+    music: 'music-level1',
+    draft: true
   }
 ];
+
+const requested = Number(new URLSearchParams(window.location.search).get('level'));
+const testLevel = Number.isInteger(requested) && requested >= 1 && requested <= ALL_LEVELS.length
+  ? requested
+  : 0;
+
+// Drafts are left out, except the ones needed to reach the level asked for in the address.
+export const LEVELS = ALL_LEVELS.filter((level, i) => !level.draft || i < testLevel);
+export const START_LEVEL = testLevel ? LEVELS[testLevel - 1] : LEVELS[0];

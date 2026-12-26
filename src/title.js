@@ -1,5 +1,5 @@
 import { drawMuteButton, handleMuteInput, hitGameOverButton, jumpKeyDown, playMusic, uiReady } from './level.js';
-import { LEVELS } from './levels.js';
+import { START_LEVEL } from './levels.js';
 
 const VIEW_W = 960;
 const VIEW_H = 540;
@@ -63,7 +63,7 @@ export function createTitle(game, images, billyImage, musicTrack, transition, to
         const held = jumpKeyDown(input) || !!(input && input.mouse && input.mouse.pressed);
         if (!held) this.hold = false;
       } else if (!muteChanged && startPressed(input)) {
-        transition.to(LEVELS[0].scene, { duration: 400, color: '#000000' });
+        transition.to(START_LEVEL.scene, { duration: 400, color: '#000000' });
         return;
       }
 

@@ -4,6 +4,12 @@ All notable changes to Billy Debug are documented in this file.
 
 The format is based on Keep a Changelog, and this project follows Semantic Versioning.
 
+## [0.1.38] - 2026-12-26
+
+### Added
+
+- First draft of level 02, with its map, tiles and background. Players do not see it yet: open the game with `?level=2` to try it.
+
 ## [0.1.37] - 2026-12-26
 
 ### Added
