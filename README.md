@@ -4,16 +4,17 @@
 
 # Billy Debug
 
-**Version 0.1.43**. The game is playable in the browser on a PC and, in landscape, on a phone. It can be opened on GitHub Pages.
+**Version 0.1.44**. The game is playable in the browser on a PC and, in landscape, on a phone. It can be opened on GitHub Pages.
 
 Billy Debug is a 2D platform game. Billy is the child of [BeeEngine](https://www.npmjs.com/package/beeengine) and BeeLadybug: he crosses levels made of code and fixes bugs with his wrench. BeeEngine is the engine that runs the game. BeeLadybug is BeeEngine's debug companion, the console and hitbox overlay that ships inside the engine. Billy inherits both: a character who walks through code, and a world that looks like a board under repair.
 
 This repository is the game. It is not a fork of the engine.
 
-## This version (0.1.43)
+## This version (0.1.44)
 
 Level 01, Boot Sequence, is the first playable stage.
 
+- Lighter Level 01 background: the image is now WebP, 88 KB instead of 485 KB, at the same size.
 - Level map: Play opens a map with five levels. Completed levels and the next one are lit and can be played, and the others show a padlock. Tap a level, or use the arrows and Enter. Completing a level unlocks the next, and the browser remembers it. Levels that are not ready yet say COMING SOON.
 - Pause: tap the button next to 🔊, or press Esc. The level stops and a menu offers Continue, Restart level (with 3 lives) and Title screen. Use touch, the mouse, or the arrows with Enter. The music keeps playing, and the mute button still works.
 - Faster start: images, sounds and the map load together. On a simulated 4G connection, the time to the title screen went from about 6.6 to 3.6 seconds.
@@ -44,7 +45,7 @@ Level 01, Boot Sequence, is the first playable stage.
 - Billy stands on the ground and on the platforms. He does not fall through them. His collision box matches his visible boots, so he starts falling as soon as his boots leave an edge. He stands steady on a platform, without jitter.
 - He walks left and right, and he jumps. Movement is brisk: a faster walk, a snappy rise, and a heavier fall. He cannot leave the top of the level.
 - Idle, run, jump, fall, and landing play from one sprite sheet. He flips horizontally when he moves left.
-- Level 01 is loaded from the Tiled JSON map `maps/livell1.json`. `BeeTilemapLoader` draws `assets/tileset.png` over the background `assets/bg-level1.png`. That image fills the view height and scrolls slowly behind the platforms. Every alternate copy is mirrored, so the edges meet without a vertical seam. The solid tiles of the `platforms` layer are invisible platforms, so Billy can stand on them.
+- Level 01 is loaded from the Tiled JSON map `maps/livell1.json`. `BeeTilemapLoader` draws `assets/tileset.png` over the background `assets/bg-level1.webp`. That image fills the view height and scrolls slowly behind the platforms. Every alternate copy is mirrored, so the edges meet without a vertical seam. The solid tiles of the `platforms` layer are invisible platforms, so Billy can stand on them.
 - The browser tab and the home-screen shortcut use the Billy Debug icon `assets/favicon.png`.
 - Level 01 has collectible rewards from `assets/reward-bit.png`, placed on the `rewards` points in `maps/livell1.json`. They float gently and disappear when Billy touches them, without blocking him. A counter in the top-right corner shows how many he has collected.
 - Controls are shown on the page. On a phone the game is played in landscape and fills the visible screen. The first touch enters fullscreen so the browser bars do not cover the buttons. BeeTouchControls draws the button images `assets/touch-left.png`, `assets/touch-right.png`, and `assets/touch-jump.png`: bottom-left left and right walk, and bottom-right jump. The touch area is larger than the drawing. Two fingers can hold a direction and jump together. Portrait asks the player to turn the phone. Adding Billy Debug to the home screen opens it without the browser bars.
@@ -120,7 +121,7 @@ Billy-Debug/
 ├── .nojekyll                  # GitHub Pages keeps node_modules and the import map
 ├── index.html                 # page, import map, canvas, controls
 ├── manifest.webmanifest       # home screen: fullscreen, landscape
-├── package.json               # version 0.1.43, dependency beeengine ^2.15.0
+├── package.json               # version 0.1.44, dependency beeengine ^2.15.0
 ├── package-lock.json
 ├── CREDITS-AUDIO.md           # music and sound credits
 ├── assets/
@@ -141,7 +142,7 @@ Billy-Debug/
 │   ├── tiles.jpeg             # style reference, not used as a texture
 │   ├── tileset.png            # tiles drawn by Level 01
 │   ├── enemies-level1.png     # spider, ladybug, drone, and caterpillar
-│   ├── bg-level1.png          # parallax background for Level 01
+│   ├── bg-level1.webp         # parallax background for Level 01
 │   ├── title-bg.webp          # title screen background
 │   ├── title-logo.png         # 508×258 game logo
 │   ├── title-press-play.png   # 246×30 PRESS PLAY text
@@ -193,7 +194,7 @@ Billy-Debug/
 
 `assets/billy.png` frames:
 
-| Row | Frames | Use in 0.1.43 |
+| Row | Frames | Use in 0.1.44 |
 | --- | --- | --- |
 | 1 | 0–3 | Idle |
 | 2 | 4–7 | Run |

@@ -4,6 +4,16 @@ All notable changes to Billy Debug are documented in this file.
 
 The format is based on Keep a Changelog, and this project follows Semantic Versioning.
 
+## [0.1.44] - 2026-12-27
+
+### Changed
+
+- The Level 01 background is now a WebP image: 88 KB instead of 485 KB, at the same size (#29).
+
+### Removed
+
+- `assets/bg-level1.png`, no longer used.
+
 ## [0.1.43] - 2026-12-26
 
 ### Added
