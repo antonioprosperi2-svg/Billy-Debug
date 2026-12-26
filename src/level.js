@@ -2,6 +2,7 @@ import { BeeAnimatedSprite, BeePlatform, BeeSpriteSheet } from 'beeengine';
 import { BeeDialogue } from 'beeengine/plugins';
 import { BILLY_HIT_H, BILLY_HIT_W, BILLY_JUMP_FORCE, BILLY_SIZE, createBilly } from './billy.js';
 import { HIT_TIME, drawEnemies, readEnemies, resetEnemies, updateEnemies } from './enemies.js';
+import { BUG_TOTAL, LEVELS } from './levels.js';
 
 const VIEW_W = 960;
 const VIEW_H = 540;
@@ -51,28 +52,15 @@ const MUTE_KEY = 'billy-debug-muted';
 const MUTE_BUTTON_R = 22;
 const MUTE_BUTTON_X = VIEW_W - 42;
 const MUTE_BUTTON_Y = 66;
-const INTRO_TREE = {
-  start: 'boot',
-  nodes: {
-    boot: {
-      id: 'boot',
-      speaker: 'Billy',
-      text: "Boot sequence started. I'm Billy Debug!",
-      next: 'bits'
-    },
-    bits: {
-      id: 'bits',
-      speaker: 'Billy',
-      text: 'Collect every code bit on the way.',
-      next: 'pits'
-    },
-    pits: {
-      id: 'pits',
-      speaker: 'Billy',
-      text: "Watch out for the pits. Let's fix some bugs!"
-    }
+function introTree(lines) {
+  const nodes = {};
+  for (let i = 0; i < lines.length; i++) {
+    const id = `line${i}`;
+    nodes[id] = { id, speaker: 'Billy', text: lines[i] };
+    if (i + 1 < lines.length) nodes[id].next = `line${i + 1}`;
   }
-};
+  return { start: 'line0', nodes };
+}
 
 export function jumpKeyDown(input) {
   return !!(input && (
@@ -878,7 +866,7 @@ function drawLivesHud(ctx, scene, livesImages) {
   ctx.restore();
 }
 
-function drawHud(ctx, collected, total, rewardImage, hideTitle) {
+function drawHud(ctx, collected, total, rewardImage, hideTitle, levelLabel) {
   ctx.save();
   if (!hideTitle) {
     ctx.font = '600 15px ui-monospace, Consolas, monospace';
@@ -886,7 +874,7 @@ function drawHud(ctx, collected, total, rewardImage, hideTitle) {
     ctx.fillText('BILLY DEBUG', 20, 28);
     ctx.font = '12px ui-monospace, Consolas, monospace';
     ctx.fillStyle = 'rgba(176, 236, 202, 0.88)';
-    ctx.fillText('LEVEL 01  ·  BOOT SEQUENCE', 20, 48);
+    ctx.fillText(levelLabel, 20, 48);
   }
 
   const gradient = ctx.createLinearGradient(0, 0, 0, VIEW_H);
@@ -917,7 +905,15 @@ function drawHud(ctx, collected, total, rewardImage, hideTitle) {
   ctx.restore();
 }
 
-export function createLevelOne(game, billyImage, tilemap, mapJson, background, rewardImage, enemiesImage, uiImages, musicTrack, soundEffects, goalImages, transition, run, livesImages) {
+/**
+ * `level` is an entry of LEVELS plus its loaded files:
+ * tilemap, mapJson, backgroundImage, enemiesImage, and musicTrack.
+ */
+export function createLevel(game, levelIndex, level, billyImage, rewardImage, uiImages, soundEffects, goalImages, transition, run, livesImages) {
+  const { tilemap, mapJson, enemiesImage, musicTrack } = level;
+  const background = level.backgroundImage;
+  const introLines = Array.isArray(level.intro) ? level.intro : [];
+  const levelLabel = `LEVEL ${String(levelIndex + 1).padStart(2, '0')}  ·  ${level.name}`;
   const sfx = soundEffects && typeof soundEffects === 'object' ? soundEffects : {};
   const jumpSound = sfx.jump || null;
   const stepSound = sfx.step || null;
@@ -938,6 +934,7 @@ export function createLevelOne(game, billyImage, tilemap, mapJson, background, r
     entities: [],
 
     enter() {
+      if (run) run.level = levelIndex;
       const solids = [];
       game.collisions.clear();
       game.collisions.createGroup('player');
@@ -975,11 +972,11 @@ export function createLevelOne(game, billyImage, tilemap, mapJson, background, r
       };
 
       // Future hooks: BeeQuest and BeePost can listen to this dialogue later.
-      if (!this.dialogue) {
+      if (!this.dialogue && introLines.length > 0) {
         this.dialogue = new BeeDialogue({ engine: game });
-        this.dialogue.load(INTRO_TREE);
+        this.dialogue.load(introTree(introLines));
       }
-      if (!this.introShown) {
+      if (this.dialogue && !this.introShown) {
         this.dialogue.start();
         this.introShown = true;
       }
@@ -1276,7 +1273,7 @@ export function createLevelOne(game, billyImage, tilemap, mapJson, background, r
       const rewards = this.rewards || [];
       const showLivesHud = !this.gameOver && !this.goalPhase;
       drawDeathFlash(ctx, this);
-      drawHud(ctx, this.collected || 0, rewards.length, rewardImage, showLivesHud);
+      drawHud(ctx, this.collected || 0, rewards.length, rewardImage, showLivesHud, levelLabel);
       if (showLivesHud) {
         drawLivesHud(ctx, this, livesImages);
       }
@@ -1316,6 +1313,9 @@ function fadeToScene(game, transition, sceneName) {
 }
 
 export function createLevelClear(game, uiImages, transition, run) {
+  const clearedIndex = () => (run && Number.isFinite(run.level) ? run.level : 0);
+  const nextLevel = () => LEVELS[clearedIndex() + 1] || null;
+
   return {
     entities: [],
 
@@ -1341,14 +1341,16 @@ export function createLevelClear(game, uiImages, transition, run) {
       }
 
       if (input && (input.wasPressed('Enter') || input.wasPressed('NumpadEnter'))) {
-        fadeToScene(game, transition, 'level-one');
+        fadeToScene(game, transition, (nextLevel() || LEVELS[clearedIndex()]).scene);
         return;
       }
       if (input && input.mouse && input.mouse.wasPressed && this.clearButtons) {
         const x = input.mouse.x;
         const y = input.mouse.y;
-        if (hitGameOverButton(this.clearButtons.retry, x, y)) fadeToScene(game, transition, 'level-one');
-        else if (hitGameOverButton(this.clearButtons.home, x, y)) fadeToScene(game, transition, 'title');
+        const { retry, home, next } = this.clearButtons;
+        if (hitGameOverButton(retry, x, y)) fadeToScene(game, transition, LEVELS[clearedIndex()].scene);
+        else if (hitGameOverButton(home, x, y)) fadeToScene(game, transition, 'title');
+        else if (next && hitGameOverButton(next, x, y)) fadeToScene(game, transition, nextLevel().scene);
       }
     },
 
@@ -1360,9 +1362,14 @@ export function createLevelClear(game, uiImages, transition, run) {
 
     draw(ctx) {
       if (!ctx) return;
-      const retry = { x: VIEW_W / 2 - GAME_OVER_BUTTON_GAP, y: GAME_OVER_BUTTON_Y, radius: GAME_OVER_BUTTON_R };
-      const home = { x: VIEW_W / 2 + GAME_OVER_BUTTON_GAP, y: GAME_OVER_BUTTON_Y, radius: GAME_OVER_BUTTON_R };
-      this.clearButtons = { retry, home };
+      // Two buttons on the last level. With a level to go to, Next joins them on the right.
+      const count = nextLevel() ? 3 : 2;
+      const buttons = [];
+      for (let i = 0; i < count; i++) {
+        const x = VIEW_W / 2 + (2 * i - (count - 1)) * GAME_OVER_BUTTON_GAP;
+        buttons.push({ x, y: GAME_OVER_BUTTON_Y, radius: GAME_OVER_BUTTON_R });
+      }
+      this.clearButtons = { retry: buttons[0], home: buttons[1], next: buttons[2] || null };
 
       const collected = run && Number.isFinite(run.collected) ? run.collected : 0;
       const total = run && Number.isFinite(run.total) ? run.total : 0;
@@ -1374,15 +1381,14 @@ export function createLevelClear(game, uiImages, transition, run) {
       ctx.font = '700 42px ui-monospace, Consolas, monospace';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText('BUG 1/5 FIXED!', VIEW_W / 2, 190);
+      ctx.fillText(`BUG ${clearedIndex() + 1}/${BUG_TOTAL} FIXED!`, VIEW_W / 2, 190);
       ctx.font = '600 22px ui-monospace, Consolas, monospace';
       ctx.fillStyle = 'rgba(176, 236, 202, 0.92)';
       ctx.fillText(`${collected} / ${total}`, VIEW_W / 2, 246);
 
       const images = uiImages && typeof uiImages === 'object' ? uiImages : {};
       ctx.imageSmoothingEnabled = true;
-      const buttons = [retry, home];
-      const buttonImages = [images.retry, images.home];
+      const buttonImages = [images.retry, images.home, images.next];
       for (let i = 0; i < buttons.length; i++) {
         const button = buttons[i];
         const picture = buttonImages[i];

@@ -4,16 +4,17 @@
 
 # Billy Debug
 
-**Version 0.1.34**. The game is playable in the browser on a PC and, in landscape, on a phone. It can be opened on GitHub Pages.
+**Version 0.1.35**. The game is playable in the browser on a PC and, in landscape, on a phone. It can be opened on GitHub Pages.
 
 Billy Debug is a 2D platform game. Billy is the child of [BeeEngine](https://www.npmjs.com/package/beeengine) and BeeLadybug: he crosses levels made of code and fixes bugs with his wrench. BeeEngine is the engine that runs the game. BeeLadybug is BeeEngine's debug companion, the console and hitbox overlay that ships inside the engine. Billy inherits both: a character who walks through code, and a world that looks like a board under repair.
 
 This repository is the game. It is not a fork of the engine.
 
-## This version (0.1.34)
+## This version (0.1.35)
 
 Level 01, Boot Sequence, is the first playable stage.
 
+- The game is ready for more levels. `src/levels.js` lists each level with its name, map, background, enemies, music and intro lines. When there is another level, the clear screen adds a Next button, and Enter goes to it. Level 01 is still the only level.
 - On a PC without a touchscreen, the walk and jump buttons no longer cover the lower platforms. Keyboard controls stay the same. On a touchscreen, you can still hold a direction with one finger and jump with another.
 - Title screen: the game opens on the logo, Billy and a Play button. Play, Enter or Space starts Level 01. The title music plays after the first key or touch, because browsers keep audio locked until then. The on-screen walk and jump buttons stay hidden here.
 - Home on the Game Over and **BUG 1/5 FIXED!** screens opens the title screen. Retry still restarts Level 01.
@@ -112,7 +113,7 @@ Billy-Debug/
 ├── .nojekyll                  # GitHub Pages keeps node_modules and the import map
 ├── index.html                 # page, import map, canvas, controls
 ├── manifest.webmanifest       # home screen: fullscreen, landscape
-├── package.json               # version 0.1.34, dependency beeengine ^2.15.0
+├── package.json               # version 0.1.35, dependency beeengine ^2.15.0
 ├── package-lock.json
 ├── CREDITS-AUDIO.md           # music and sound credits
 ├── assets/
@@ -162,7 +163,8 @@ Billy-Debug/
 │   ├── main.js                # boot, map load, keyboard and touch controls
 │   ├── title.js               # title screen
 │   ├── touch-controls.js      # phone buttons drawn from images
-│   ├── level.js               # level 01 from the Tiled map, backdrop, collision
+│   ├── levels.js              # list of levels and their files
+│   ├── level.js               # one level from its Tiled map, backdrop, collision, clear screen
 │   ├── billy.js               # sheet, clips, animator
 │   ├── enemies.js             # Level 01 enemies, patrol, and drawing
 │   ├── circuit-platform.js    # platforms drawn as circuit boards
@@ -173,7 +175,7 @@ Billy-Debug/
 
 `assets/billy.png` frames:
 
-| Row | Frames | Use in 0.1.34 |
+| Row | Frames | Use in 0.1.35 |
 | --- | --- | --- |
 | 1 | 0–3 | Idle |
 | 2 | 4–7 | Run |

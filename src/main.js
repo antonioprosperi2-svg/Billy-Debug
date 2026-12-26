@@ -1,6 +1,7 @@
 import { BeeEngine, BeeTilemapLoader } from 'beeengine';
 import { BeeTransition } from '../node_modules/beeengine/src/plugins/BeeTransition.js';
-import { createLevelClear, createLevelOne } from './level.js';
+import { createLevel, createLevelClear } from './level.js';
+import { LEVELS } from './levels.js';
 import { createTitle } from './title.js';
 import { createTouchControls } from './touch-controls.js';
 
@@ -54,6 +55,25 @@ async function loadOptionalImage(game, name, url) {
   } catch (error) {
     return null;
   }
+}
+
+async function loadLevel(game, level) {
+  const backgroundUrl = new URL(`../assets/${level.background}`, import.meta.url).href;
+  const enemiesUrl = new URL(`../assets/${level.enemies}`, import.meta.url).href;
+  const mapUrl = new URL(`../maps/${level.map}`, import.meta.url).href;
+  const backgroundImage = await game.assets.loadImage(level.background, backgroundUrl);
+  const enemiesImage = await game.assets.loadImage(level.enemies, enemiesUrl);
+  const musicTrack = await loadOptionalSound(game, level.music, level.music);
+
+  const response = await fetch(mapUrl);
+  if (!response.ok) throw new Error(`The level map ${level.map} could not be loaded.`);
+  const mapJson = await response.json();
+  const tilemap = new BeeTilemapLoader(game);
+  await tilemap.preloadAssets(mapJson, 'assets/');
+  tilemap.load(mapJson);
+  if (!tilemap.isLoaded) throw new Error(`The level map ${level.map} could not be read.`);
+
+  return { ...level, tilemap, mapJson, backgroundImage, enemiesImage, musicTrack };
 }
 
 function keepGameKeys() {
@@ -176,29 +196,26 @@ async function boot() {
 
     const billyUrl = new URL('../assets/billy.png', import.meta.url).href;
     const image = await game.assets.loadImage('billy', billyUrl);
-    const bgUrl = new URL('../assets/bg-level1.png', import.meta.url).href;
-    const background = await game.assets.loadImage('bg-level1', bgUrl);
     const rewardUrl = new URL('../assets/reward-bit.png', import.meta.url).href;
     const rewardImage = await game.assets.loadImage('reward-bit', rewardUrl);
-    const enemiesUrl = new URL('../assets/enemies-level1.png', import.meta.url).href;
-    const enemiesImage = await game.assets.loadImage('enemies-level1', enemiesUrl);
     const gameOverUrl = new URL('../assets/ui-gameover.png', import.meta.url).href;
     const retryUrl = new URL('../assets/ui-retry.png', import.meta.url).href;
+    const playUrl = new URL('../assets/ui-play.png', import.meta.url).href;
     const homeUrl = new URL('../assets/ui-home.png', import.meta.url).href;
     const uiImages = {
       gameOver: await game.assets.loadImage('ui-gameover', gameOverUrl),
       retry: await game.assets.loadImage('ui-retry', retryUrl),
-      home: await game.assets.loadImage('ui-home', homeUrl)
+      home: await game.assets.loadImage('ui-home', homeUrl),
+      next: await game.assets.loadImage('ui-play', playUrl)
     };
     const titleBgUrl = new URL('../assets/title-bg.webp', import.meta.url).href;
     const titleLogoUrl = new URL('../assets/title-logo.png', import.meta.url).href;
     const pressPlayUrl = new URL('../assets/title-press-play.png', import.meta.url).href;
-    const playUrl = new URL('../assets/ui-play.png', import.meta.url).href;
     const titleImages = {
       background: await loadOptionalImage(game, 'title-bg', titleBgUrl),
       logo: await loadOptionalImage(game, 'title-logo', titleLogoUrl),
       pressPlay: await loadOptionalImage(game, 'title-press-play', pressPlayUrl),
-      play: await game.assets.loadImage('ui-play', playUrl)
+      play: uiImages.next
     };
     const livesPanelUrl = new URL('../assets/hud-lives-panel.png', import.meta.url).href;
     const hudBillyUrl = new URL('../assets/hud-billy.png', import.meta.url).href;
@@ -217,7 +234,6 @@ async function boot() {
       teleport: await game.assets.loadImage('fx-teleport', teleportUrl)
     };
     const titleTrack = await loadOptionalSound(game, 'music-title', 'music-title');
-    const musicTrack = await loadOptionalSound(game, 'music-level1', 'music-level1');
     const soundEffects = {
       jump: await loadOptionalSound(game, 'sfx-jump', 'sfx-jump'),
       step: await loadOptionalSound(game, 'sfx-step', 'sfx-step'),
@@ -227,19 +243,13 @@ async function boot() {
       gameOver: await loadOptionalSound(game, 'sfx-gameover', 'sfx-gameover')
     };
 
-    const mapUrl = new URL('../maps/livell1.json', import.meta.url).href;
-    const response = await fetch(mapUrl);
-    if (!response.ok) throw new Error('The level map could not be loaded.');
-    const mapJson = await response.json();
-    const tilemap = new BeeTilemapLoader(game);
-    await tilemap.preloadAssets(mapJson, 'assets/');
-    tilemap.load(mapJson);
-    if (!tilemap.isLoaded) throw new Error('The level map could not be read.');
-
     const transition = new BeeTransition({ engine: game });
-    const run = { collected: 0, total: 0 };
+    const run = { level: 0, collected: 0, total: 0 };
     game.scenes.add('title', createTitle(game, titleImages, image, titleTrack, transition, touchControls));
-    game.scenes.add('level-one', createLevelOne(game, image, tilemap, mapJson, background, rewardImage, enemiesImage, uiImages, musicTrack, soundEffects, goalImages, transition, run, livesImages));
+    for (let i = 0; i < LEVELS.length; i++) {
+      const level = await loadLevel(game, LEVELS[i]);
+      game.scenes.add(level.scene, createLevel(game, i, level, image, rewardImage, uiImages, soundEffects, goalImages, transition, run, livesImages));
+    }
     game.scenes.add('level-clear', createLevelClear(game, uiImages, transition, run));
     game.setScene('title');
     game.start();

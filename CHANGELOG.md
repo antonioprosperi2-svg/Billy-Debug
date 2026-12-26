@@ -4,6 +4,13 @@ All notable changes to Billy Debug are documented in this file.
 
 The format is based on Keep a Changelog, and this project follows Semantic Versioning.
 
+## [0.1.35] - 2026-12-26
+
+### Changed
+
+- Levels are now listed in `src/levels.js`, so a new level needs an entry and its files instead of changes across the game (#24).
+- The level clear screen counts the bug from the level just finished, and shows a Next button when there is another level.
+
 ## [0.1.34] - 2026-12-26
 
 ### Changed
