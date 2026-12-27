@@ -40,6 +40,20 @@ const ALL_LEVELS = [
       'Press jump again in the air to go higher.'
     ],
     draft: true
+  },
+  {
+    scene: 'level-three',
+    name: 'CLOUD SERVER',
+    map: 'livell3.json',
+    background: 'bg-level3.webp',
+    enemies: 'enemies-level3.png',
+    music: 'music-level1',
+    doubleJump: true,
+    intro: [
+      'Connected to the cloud!',
+      'Careful, there is nothing under the servers.'
+    ],
+    draft: true
   }
 ];
 
