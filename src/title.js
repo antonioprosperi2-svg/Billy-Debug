@@ -1,5 +1,6 @@
 import { drawMuteButton, handleMuteInput, hitGameOverButton, jumpKeyDown, playMusic, uiReady } from './level.js';
-import { START_SCENE } from './levels.js';
+import { LEVELS, START_SCENE } from './levels.js';
+import { clearedLevels } from './progress.js';
 
 const VIEW_W = 960;
 const VIEW_H = 540;
@@ -34,6 +35,13 @@ function startPressed(input) {
   return !!(input.mouse && input.mouse.wasPressed && hitPlay(input.mouse.x, input.mouse.y));
 }
 
+// New players go straight to the first level. The map opens once there is progress to show.
+function playScene(game) {
+  const scene = START_SCENE === 'world-map' && clearedLevels() === 0 ? LEVELS[0].scene : START_SCENE;
+  // A level that could not be loaded has no scene. The map explains it and can try again.
+  return game.scenes.has(scene) ? scene : 'world-map';
+}
+
 export function createTitle(game, images, billyImage, musicTrack, transition, touchControls) {
   return {
     entities: [],
@@ -63,9 +71,7 @@ export function createTitle(game, images, billyImage, musicTrack, transition, to
         const held = jumpKeyDown(input) || !!(input && input.mouse && input.mouse.pressed);
         if (!held) this.hold = false;
       } else if (!muteChanged && startPressed(input)) {
-        // A test level that could not be loaded has no scene. The map explains it and can try again.
-        const scene = game.scenes.has(START_SCENE) ? START_SCENE : 'world-map';
-        transition.to(scene, { duration: 400, color: '#000000' });
+        transition.to(playScene(game), { duration: 400, color: '#000000' });
         return;
       }
 

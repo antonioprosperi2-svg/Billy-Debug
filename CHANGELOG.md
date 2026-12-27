@@ -4,6 +4,13 @@ All notable changes to Billy Debug are documented in this file.
 
 The format is based on Keep a Changelog, and this project follows Semantic Versioning.
 
+## [0.1.46] - 2026-12-27
+
+### Changed
+
+- The page tagline no longer says that the wrench comes later (#26).
+- With no completed levels, Play opens Level 01 directly. Once a level is completed, it opens the level map as before (#31).
+
 ## [0.1.45] - 2026-12-27
 
 ### Changed

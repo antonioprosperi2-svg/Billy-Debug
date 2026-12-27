@@ -56,4 +56,5 @@ export const LEVELS = ALL_LEVELS.filter((level, i) => !level.draft || testAll ||
 export const TESTING = testAll || testLevel > 0;
 // With ?level=2 the levels up to that one are open, and Play goes straight to it.
 export const UNLOCKED_BY_ADDRESS = testLevel;
+// Where Play goes. Without a test level, title.js skips the map until a level is completed.
 export const START_SCENE = testLevel ? LEVELS[testLevel - 1].scene : 'world-map';
