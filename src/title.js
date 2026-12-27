@@ -63,7 +63,9 @@ export function createTitle(game, images, billyImage, musicTrack, transition, to
         const held = jumpKeyDown(input) || !!(input && input.mouse && input.mouse.pressed);
         if (!held) this.hold = false;
       } else if (!muteChanged && startPressed(input)) {
-        transition.to(START_SCENE, { duration: 400, color: '#000000' });
+        // A test level that could not be loaded has no scene. The map explains it and can try again.
+        const scene = game.scenes.has(START_SCENE) ? START_SCENE : 'world-map';
+        transition.to(scene, { duration: 400, color: '#000000' });
         return;
       }
 

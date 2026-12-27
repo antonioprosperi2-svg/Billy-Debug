@@ -1,6 +1,6 @@
 import { drawMuteButton, fadeToScene, handleMuteInput, hitGameOverButton, jumpKeyDown, playMusic, uiReady } from './level.js';
 import { BUG_TOTAL, LEVELS } from './levels.js';
-import { clearedLevels, isUnlocked } from './progress.js';
+import { clearedLevels, isUnlocked, nextLevel } from './progress.js';
 import { TITLE_MUSIC_VOLUME } from './title.js';
 
 const VIEW_W = 960;
@@ -26,14 +26,19 @@ function pressed(input, codes) {
   return codes.some((code) => input.wasPressed(code));
 }
 
-function caption(index) {
+function caption(index, status) {
+  if (isUnlocked(index) && status === 'loading') return `LOADING LEVEL ${index + 1}…`;
+  if (isUnlocked(index) && status === 'failed') return `LEVEL ${index + 1} COULD NOT LOAD  ·  TRY AGAIN`;
   if (isUnlocked(index)) return `LEVEL ${index + 1}  ·  ${LEVELS[index].name}`;
   if (index >= LEVELS.length) return `LEVEL ${index + 1}  ·  COMING SOON`;
   return `LEVEL ${index + 1}  ·  COMPLETE LEVEL ${index} FIRST`;
 }
 
-/** `images`: background, button, lock, home, and billy (the HUD sheet). All but home are optional. */
-export function createWorldMap(game, images, musicTrack, transition, touchControls) {
+/**
+ * `levels` is the level loader: an open level loads when it is chosen.
+ * `images`: background, button, lock, home, and billy (the HUD sheet). All but home are optional.
+ */
+export function createWorldMap(game, levels, images, musicTrack, transition, touchControls) {
   function drawButton(ctx, index, radius) {
     const x = BUTTON_X[index];
     const open = isUnlocked(index);
@@ -89,15 +94,14 @@ export function createWorldMap(game, images, musicTrack, transition, touchContro
       this.time = 0;
       this.hold = true;
       // Billy waits on the next level to play, or on the last one that is open.
-      this.selected = 0;
-      while (isUnlocked(this.selected + 1)) this.selected += 1;
+      this.selected = nextLevel();
+      this.opening = false;
       if (touchControls) touchControls.hidden = true;
       if (game.camera && typeof game.camera.follow === 'function') {
         game.camera.follow(null);
         game.camera.x = 0;
         game.camera.y = 0;
       }
-      playMusic(game, musicTrack, TITLE_MUSIC_VOLUME);
     },
 
     exit() {
@@ -106,6 +110,7 @@ export function createWorldMap(game, images, musicTrack, transition, touchContro
 
     update(dt, input) {
       if (Number.isFinite(dt) && dt > 0) this.time += dt;
+      playMusic(game, musicTrack, TITLE_MUSIC_VOLUME);
       if (handleMuteInput(game, input) || !input || transition.isBusy()) return;
 
       // The key or finger that opened this screen must be released first.
@@ -120,13 +125,25 @@ export function createWorldMap(game, images, musicTrack, transition, touchContro
         return;
       }
 
+      const before = this.selected;
       if (pressed(input, ['ArrowRight', 'KeyD'])) this.selected = Math.min(BUG_TOTAL - 1, this.selected + 1);
       if (pressed(input, ['ArrowLeft', 'KeyA'])) this.selected = Math.max(0, this.selected - 1);
 
       const touched = tapped ? buttonAt(input.mouse.x, input.mouse.y) : -1;
       if (touched >= 0) this.selected = touched;
+      // Moving to another level stops waiting for the first one, which keeps loading.
+      if (this.selected !== before) this.opening = false;
+
       const chosen = touched >= 0 || pressed(input, ['Enter', 'NumpadEnter', 'Space']);
-      if (chosen && isUnlocked(this.selected)) fadeToScene(game, transition, LEVELS[this.selected].scene);
+      if (chosen && isUnlocked(this.selected)) {
+        this.opening = true;
+        levels.load(this.selected);
+      }
+      if (!this.opening) return;
+
+      const status = levels.status(this.selected);
+      if (status === 'ready') fadeToScene(game, transition, LEVELS[this.selected].scene);
+      if (status !== 'loading') this.opening = false;
     },
 
     draw(ctx) {
@@ -161,7 +178,7 @@ export function createWorldMap(game, images, musicTrack, transition, touchContro
       ctx.strokeRect(VIEW_W / 2 - 260, 430, 520, 52);
       ctx.fillStyle = isUnlocked(this.selected) ? '#e7fff2' : 'rgba(231, 255, 242, 0.6)';
       ctx.font = `600 20px ${FONT}`;
-      ctx.fillText(caption(this.selected), VIEW_W / 2, 457);
+      ctx.fillText(caption(this.selected, levels.status(this.selected)), VIEW_W / 2, 457);
 
       ctx.drawImage(images.home, HOME.x - HOME.radius, HOME.y - HOME.radius, HOME.radius * 2, HOME.radius * 2);
       ctx.restore();

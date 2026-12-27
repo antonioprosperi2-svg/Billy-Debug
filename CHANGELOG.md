@@ -4,6 +4,17 @@ All notable changes to Billy Debug are documented in this file.
 
 The format is based on Keep a Changelog, and this project follows Semantic Versioning.
 
+## [0.1.45] - 2026-12-27
+
+### Changed
+
+- Levels load only when they are needed (#30). At startup the game downloads the shared files and the next level to play. The map loads the other levels when they are chosen, with a loading message, and never downloads the same level or shared level file twice.
+- Sounds no longer hold the game back: after 4 seconds the game or the level starts without them. Music and effects that arrive later are used as soon as they are ready.
+
+### Added
+
+- If a level cannot be loaded, the map says so and the player can try again. The rest of the game keeps working.
+
 ## [0.1.44] - 2026-12-27
 
 ### Changed

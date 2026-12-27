@@ -3,16 +3,18 @@
 ![Billy-Debug](https://beeenginejs.com/wp-content/uploads/2026/12/006bdc8b4ec868b21ae2199325cd8d391628ea632df0319d739286adf53bc2ca.png)
 # Billy Debug
 
-**Versione 0.1.44**. Il gioco è giocabile nel browser su PC e, in orizzontale, su telefono. Si può aprire su GitHub Pages.
+**Versione 0.1.45**. Il gioco è giocabile nel browser su PC e, in orizzontale, su telefono. Si può aprire su GitHub Pages.
 
 Billy Debug è un platform 2D. Billy è il figlio di [BeeEngine](https://www.npmjs.com/package/beeengine) e di BeeLadybug: attraversa livelli fatti di codice e sistema i bug con la chiave inglese. BeeEngine è il motore che esegue il gioco. BeeLadybug è la compagna di debug di BeeEngine, la console e l'overlay delle hitbox inclusi nel motore. Billy eredita entrambi: un personaggio che cammina nel codice, e un mondo che sembra una scheda in riparazione.
 
 Questo repository è il gioco. Non è un fork del motore.
 
-## Questa versione (0.1.44)
+## Questa versione (0.1.45)
 
 Il livello 01, Boot Sequence, è il primo stage giocabile.
 
+- I livelli si caricano quando servono: all'avvio il gioco scarica solo i file comuni e il prossimo livello da giocare. La mappa carica gli altri quando li scegli, e intanto mostra LOADING LEVEL. Se un livello non si carica, la mappa lo dice e puoi riprovare.
+- I suoni lenti non bloccano il gioco: dopo 4 secondi parte senza, e li usa appena arrivano.
 - Sfondo del livello 01 più leggero: l'immagine ora è in WebP, 88 KB invece di 485 KB, alle stesse dimensioni.
 - Mappa dei livelli: Play apre una mappa con cinque livelli. Quelli superati e il prossimo sono accesi e si possono giocare, gli altri mostrano un lucchetto. Tocca un livello, oppure usa le frecce e Invio. Superare un livello sblocca il successivo, e il browser se lo ricorda. I livelli non ancora pronti mostrano COMING SOON.
 - Pausa: tocca il pulsante vicino a 🔊, oppure premi Esc. Il livello si ferma e un menu offre Continua, Ricomincia livello (con 3 vite) e Torna al titolo. Si usa con il touch, con il mouse o con le frecce e Invio. La musica continua, e il pulsante mute funziona ancora.
@@ -120,7 +122,7 @@ Billy-Debug/
 ├── .nojekyll                  # GitHub Pages tiene node_modules e la import map
 ├── index.html                 # pagina, import map, canvas, controlli
 ├── manifest.webmanifest       # schermata Home: schermo intero, orizzontale
-├── package.json               # versione 0.1.44, dipendenza beeengine ^2.15.0
+├── package.json               # versione 0.1.45, dipendenza beeengine ^2.15.0
 ├── package-lock.json
 ├── CREDITS-AUDIO.md           # crediti di musica e suoni
 ├── assets/
@@ -174,7 +176,8 @@ Billy-Debug/
 ├── maps/
 │   └── livell1.json           # mappa Tiled del livello 01
 ├── src/
-│   ├── main.js                # avvio, caricamento mappa, tastiera e controlli touch
+│   ├── main.js                # avvio, file comuni, tastiera e controlli touch
+│   ├── level-loader.js        # carica ogni livello quando serve
 │   ├── progress.js            # livelli superati, salvati nel browser
 │   ├── world-map.js           # mappa dei livelli
 │   ├── title.js               # schermata iniziale
@@ -193,7 +196,7 @@ Billy-Debug/
 
 Frame di `assets/billy.png`:
 
-| Riga | Frame | Uso in 0.1.44 |
+| Riga | Frame | Uso in 0.1.45 |
 | --- | --- | --- |
 | 1 | 0–3 | Idle |
 | 2 | 4–7 | Corsa |

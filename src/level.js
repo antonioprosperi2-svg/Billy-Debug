@@ -310,13 +310,20 @@ export function handleMuteInput(game, input) {
 
 let currentTrack = null;
 
+// `name` is a loaded sound. Scenes ask on every frame, so a track that arrives late starts then.
 // Asking for the track that is already playing keeps it going, so a retry does not restart it.
-export function playMusic(game, musicTrack, volume) {
-  if (!musicTrack || musicTrack === currentTrack) return;
+export function playMusic(game, name, volume) {
+  if (!name || name === currentTrack) return;
   if (!game || !game.audio || typeof game.audio.music !== 'function') return;
-  currentTrack = musicTrack;
+  if (!game.assets.getSound(name)) {
+    // Silence is better than the music of the previous screen.
+    if (currentTrack) game.audio.stop('music', 0.45);
+    currentTrack = null;
+    return;
+  }
+  currentTrack = name;
   try {
-    game.audio.music(musicTrack, { loop: true, volume });
+    game.audio.music(name, { loop: true, volume });
   } catch (error) {
     // Autoplay or a missing decoder must not stop the game.
   }
@@ -391,7 +398,8 @@ function updateSteps(scene, game, stepSound, dt) {
   const voice = playSfx(game, stepSound, STEP_VOLUME);
   scene.stepVoice = voice;
   scene.stepStartedAt = performance.now();
-  scene.stepDuration = stepSound && Number.isFinite(stepSound.duration) ? stepSound.duration : 0;
+  const loadedStep = game.assets.getSound(stepSound);
+  scene.stepDuration = loadedStep && Number.isFinite(loadedStep.duration) ? loadedStep.duration : 0;
   scene.stepTimer = 0;
   scene.stepReady = false;
 }
@@ -923,10 +931,10 @@ function drawHud(ctx, collected, total, rewardImage, hideTitle, levelLabel) {
 
 /**
  * `level` is an entry of LEVELS plus its loaded files:
- * tilemap, mapJson, backgroundImage, enemiesImage, and musicTrack.
+ * tilemap, mapJson, backgroundImage, and enemiesImage. Its music and `soundEffects` are sound names.
  */
 export function createLevel(game, levelIndex, level, billyImage, rewardImage, uiImages, soundEffects, goalImages, transition, run, livesImages, powerImages) {
-  const { tilemap, mapJson, enemiesImage, musicTrack } = level;
+  const { tilemap, mapJson, enemiesImage } = level;
   const background = level.backgroundImage;
   const introLines = Array.isArray(level.intro) ? level.intro : [];
   const levelLabel = `LEVEL ${String(levelIndex + 1).padStart(2, '0')}  ·  ${level.name}`;
@@ -1075,7 +1083,6 @@ export function createLevel(game, levelIndex, level, billyImage, rewardImage, ui
       this.stepVoice = null;
       this.stepStartedAt = 0;
       this.stepDuration = 0;
-      playMusic(game, musicTrack, LEVEL_MUSIC_VOLUME);
     },
 
     lateUpdate(dt) {
@@ -1215,6 +1222,7 @@ export function createLevel(game, levelIndex, level, billyImage, rewardImage, ui
     },
 
     update(dt, input) {
+      playMusic(game, level.music, LEVEL_MUSIC_VOLUME);
       if (handleMuteInput(game, input)) return;
 
       if (this.paused) {

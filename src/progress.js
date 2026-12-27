@@ -29,6 +29,13 @@ export function recordCleared(levelIndex) {
   }
 }
 
+/** The last open level: the next one to play, or the last one when all are completed. */
+export function nextLevel() {
+  let index = 0;
+  while (isUnlocked(index + 1)) index += 1;
+  return index;
+}
+
 export function isUnlocked(levelIndex) {
   if (levelIndex >= LEVELS.length) return false;
   return levelIndex <= clearedLevels() || levelIndex < UNLOCKED_BY_ADDRESS;

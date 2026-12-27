@@ -4,16 +4,18 @@
 
 # Billy Debug
 
-**Version 0.1.44**. The game is playable in the browser on a PC and, in landscape, on a phone. It can be opened on GitHub Pages.
+**Version 0.1.45**. The game is playable in the browser on a PC and, in landscape, on a phone. It can be opened on GitHub Pages.
 
 Billy Debug is a 2D platform game. Billy is the child of [BeeEngine](https://www.npmjs.com/package/beeengine) and BeeLadybug: he crosses levels made of code and fixes bugs with his wrench. BeeEngine is the engine that runs the game. BeeLadybug is BeeEngine's debug companion, the console and hitbox overlay that ships inside the engine. Billy inherits both: a character who walks through code, and a world that looks like a board under repair.
 
 This repository is the game. It is not a fork of the engine.
 
-## This version (0.1.44)
+## This version (0.1.45)
 
 Level 01, Boot Sequence, is the first playable stage.
 
+- Levels load when they are needed: at startup the game downloads only the shared files and the next level to play. The map loads the others when you choose them, and shows LOADING LEVEL while you wait. If a level cannot load, the map says so and you can try again.
+- Slow sounds do not block the game: after 4 seconds it starts without them, and uses them as soon as they arrive.
 - Lighter Level 01 background: the image is now WebP, 88 KB instead of 485 KB, at the same size.
 - Level map: Play opens a map with five levels. Completed levels and the next one are lit and can be played, and the others show a padlock. Tap a level, or use the arrows and Enter. Completing a level unlocks the next, and the browser remembers it. Levels that are not ready yet say COMING SOON.
 - Pause: tap the button next to 🔊, or press Esc. The level stops and a menu offers Continue, Restart level (with 3 lives) and Title screen. Use touch, the mouse, or the arrows with Enter. The music keeps playing, and the mute button still works.
@@ -121,7 +123,7 @@ Billy-Debug/
 ├── .nojekyll                  # GitHub Pages keeps node_modules and the import map
 ├── index.html                 # page, import map, canvas, controls
 ├── manifest.webmanifest       # home screen: fullscreen, landscape
-├── package.json               # version 0.1.44, dependency beeengine ^2.15.0
+├── package.json               # version 0.1.45, dependency beeengine ^2.15.0
 ├── package-lock.json
 ├── CREDITS-AUDIO.md           # music and sound credits
 ├── assets/
@@ -175,7 +177,8 @@ Billy-Debug/
 ├── maps/
 │   └── livell1.json           # Tiled map for Level 01
 ├── src/
-│   ├── main.js                # boot, map load, keyboard and touch controls
+│   ├── main.js                # boot, shared files, keyboard and touch controls
+│   ├── level-loader.js        # loads each level when it is needed
 │   ├── progress.js            # completed levels, saved in the browser
 │   ├── world-map.js           # level map
 │   ├── title.js               # title screen
@@ -194,7 +197,7 @@ Billy-Debug/
 
 `assets/billy.png` frames:
 
-| Row | Frames | Use in 0.1.44 |
+| Row | Frames | Use in 0.1.45 |
 | --- | --- | --- |
 | 1 | 0–3 | Idle |
 | 2 | 4–7 | Run |

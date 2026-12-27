@@ -1,7 +1,9 @@
-import { BeeEngine, BeeTilemapLoader } from 'beeengine';
+import { BeeEngine } from 'beeengine';
 import { BeeTransition } from '../node_modules/beeengine/src/plugins/BeeTransition.js';
 import { createLevel, createLevelClear } from './level.js';
-import { LEVELS } from './levels.js';
+import { createLevelLoader } from './level-loader.js';
+import { UNLOCKED_BY_ADDRESS } from './levels.js';
+import { nextLevel } from './progress.js';
 import { createTitle } from './title.js';
 import { createWorldMap } from './world-map.js';
 import { createTouchControls } from './touch-controls.js';
@@ -18,6 +20,10 @@ const GAME_KEYS = new Set([
 ]);
 
 const MUTE_KEY = 'billy-debug-muted';
+// A sound that takes longer than this does not hold the game back.
+const SOUND_WAIT_MS = 4000;
+// A browser may open only 6 connections to a server. Stuck sounds must leave one for the images.
+const SOUNDS_AT_ONCE = 5;
 
 function readMuted() {
   try {
@@ -40,12 +46,33 @@ function audioUrl(baseName) {
   return new URL(`../assets/audio/${file}`, import.meta.url).href;
 }
 
-async function loadOptionalSound(game, name, baseName) {
-  try {
-    return await game.assets.loadSound(name, audioUrl(baseName));
-  } catch (error) {
-    return null;
+const waitingSounds = [];
+let loadingSounds = 0;
+
+function loadNextSounds() {
+  while (loadingSounds < SOUNDS_AT_ONCE && waitingSounds.length > 0) {
+    const start = waitingSounds.shift();
+    loadingSounds += 1;
+    start().finally(() => {
+      loadingSounds -= 1;
+      loadNextSounds();
+    });
   }
+}
+
+/**
+ * Gives the sound's name when it is loaded, has failed, or has taken too long. Never rejects.
+ * The game looks sounds up by name when it plays them, so a late one still works.
+ */
+async function loadSound(game, name) {
+  const loading = new Promise((resolve) => {
+    waitingSounds.push(() => game.assets.loadSound(name, audioUrl(name)).catch(() => {
+      console.warn(`The sound ${name} could not be loaded.`);
+    }).then(resolve));
+  });
+  loadNextSounds();
+  await Promise.race([loading, new Promise((resolve) => setTimeout(resolve, SOUND_WAIT_MS))]);
+  return name;
 }
 
 async function loadOptionalImage(game, name, url) {
@@ -66,28 +93,6 @@ function assetUrl(file) {
 async function loadGroup(loads) {
   const values = await Promise.all(Object.values(loads));
   return Object.fromEntries(Object.keys(loads).map((key, i) => [key, values[i]]));
-}
-
-async function loadTilemap(game, level) {
-  const mapUrl = new URL(`../maps/${level.map}`, import.meta.url).href;
-  const response = await fetch(mapUrl);
-  if (!response.ok) throw new Error(`The level map ${level.map} could not be loaded.`);
-  const mapJson = await response.json();
-  const tilemap = new BeeTilemapLoader(game);
-  await tilemap.preloadAssets(mapJson, 'assets/');
-  tilemap.load(mapJson);
-  if (!tilemap.isLoaded) throw new Error(`The level map ${level.map} could not be read.`);
-  return { tilemap, mapJson };
-}
-
-async function loadLevel(game, level) {
-  const { map, ...files } = await loadGroup({
-    map: loadTilemap(game, level),
-    backgroundImage: game.assets.loadImage(level.background, assetUrl(level.background)),
-    enemiesImage: game.assets.loadImage(level.enemies, assetUrl(level.enemies)),
-    musicTrack: loadOptionalSound(game, level.music, level.music)
-  });
-  return { ...level, ...map, ...files };
 }
 
 function keepGameKeys() {
@@ -199,9 +204,9 @@ async function boot() {
   try {
     const image = (name) => game.assets.loadImage(name, assetUrl(`${name}.png`));
     const optionalImage = (name, file = `${name}.png`) => loadOptionalImage(game, name, assetUrl(file));
-    const sound = (name) => loadOptionalSound(game, name, name);
+    const sound = (name) => loadSound(game, name);
 
-    const files = await loadGroup({
+    const shared = loadGroup({
       touch: touchControls ? loadGroup({
         left: optionalImage('touch-left'),
         right: optionalImage('touch-right'),
@@ -248,20 +253,26 @@ async function boot() {
         stomp: sound('sfx-stomp'),
         hurt: sound('sfx-hurt'),
         gameOver: sound('sfx-gameover')
-      }),
-      levels: Promise.all(LEVELS.map((level) => loadLevel(game, level)))
+      })
     });
-    if (touchControls) touchControls.buttonImages = files.touch;
-    const titleImages = { ...files.title, play: files.ui.next };
 
     const transition = new BeeTransition({ engine: game });
     const run = { level: 0, collected: 0, total: 0 };
-    game.scenes.add('title', createTitle(game, titleImages, files.billy, files.titleTrack, transition, touchControls));
-    const mapImages = { ...files.worldMap, home: files.ui.home, billy: files.lives.billy };
-    game.scenes.add('world-map', createWorldMap(game, mapImages, files.titleTrack, transition, touchControls));
-    files.levels.forEach((level, i) => {
+    const levels = createLevelLoader(game, sound, async (level, i) => {
+      const files = await shared;
       game.scenes.add(level.scene, createLevel(game, i, level, files.billy, files.reward, files.ui, files.sounds, files.goal, transition, run, files.lives, files.power));
     });
+
+    // Only the level the player is about to open loads now. The map loads the others when they are chosen.
+    // If this one fails the game still starts, and the map says so.
+    const firstLevel = UNLOCKED_BY_ADDRESS ? UNLOCKED_BY_ADDRESS - 1 : nextLevel();
+    const [files] = await Promise.all([shared, levels.load(firstLevel)]);
+    if (touchControls) touchControls.buttonImages = files.touch;
+    const titleImages = { ...files.title, play: files.ui.next };
+
+    game.scenes.add('title', createTitle(game, titleImages, files.billy, files.titleTrack, transition, touchControls));
+    const mapImages = { ...files.worldMap, home: files.ui.home, billy: files.lives.billy };
+    game.scenes.add('world-map', createWorldMap(game, levels, mapImages, files.titleTrack, transition, touchControls));
     game.scenes.add('level-clear', createLevelClear(game, files.ui, transition, run));
     game.setScene('title');
     game.start();
