@@ -5,7 +5,7 @@ import { HIT_TIME, drawEnemies, readEnemies, resetEnemies, updateEnemies } from 
 import { BUG_TOTAL, LEVELS } from './levels.js';
 import { recordCleared } from './progress.js';
 import { collectPowerups, createPower, drawPowerups, isPowerup, readPowerups, resetPowerups } from './powerup.js';
-import { createPauseMenu, drawPauseButton, pausePressed } from './pause.js';
+import { createMenu, createPauseMenu, drawPauseButton, pausePressed } from './pause.js';
 
 const VIEW_W = 960;
 const VIEW_H = 540;
@@ -51,6 +51,13 @@ const GAME_OVER_ICON = '#e7fff2';
 const GAME_OVER_BUTTON_R = 36;
 const GAME_OVER_BUTTON_Y = 318;
 const GAME_OVER_BUTTON_GAP = 56;
+const GAME_OVER_ROWS_Y = 272;
+const GAME_OVER_ITEMS = [
+  { action: 'retry', label: 'RETRY', image: 'retry' },
+  { action: 'map', label: 'LEVEL MAP', image: 'round', drawIcon: drawMapIcon }
+];
+// Someone still tapping jump when the last life goes must not choose Retry by accident.
+const GAME_OVER_INPUT_DELAY = 0.5;
 const MUTE_KEY = 'billy-debug-muted';
 const MUTE_BUTTON_R = 22;
 const MUTE_BUTTON_X = VIEW_W - 42;
@@ -137,6 +144,8 @@ function restartFromSpawn(scene) {
 function triggerGameOver(scene, game, gameOverSound) {
   if (!scene || scene.gameOver) return;
   scene.gameOver = true;
+  scene.gameOverTime = 0;
+  if (game.touchControls) game.touchControls.hidden = true;
   if (scene.power) scene.power.stop();
   const billy = scene.billy;
   if (billy) {
@@ -260,6 +269,24 @@ function drawHomeIcon(ctx, x, y) {
   ctx.fill();
 }
 
+// Three stops on a path, like the level map.
+function drawMapIcon(ctx, x, y) {
+  const stops = [[x - 12, y + 5], [x, y - 6], [x + 12, y + 5]];
+  ctx.save();
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = '#3dff9a';
+  ctx.beginPath();
+  for (const [stopX, stopY] of stops) ctx.lineTo(stopX, stopY);
+  ctx.stroke();
+  ctx.fillStyle = GAME_OVER_ICON;
+  for (const [stopX, stopY] of stops) {
+    ctx.beginPath();
+    ctx.arc(stopX, stopY, 4.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
 export function uiReady(image) {
   return !!(image && image.width > 0 && image.height > 0);
 }
@@ -311,13 +338,18 @@ export function handleMuteInput(game, input) {
 let currentTrack = null;
 // The last music a scene asked for, to start it again when the player comes back.
 let lastMusic = null;
+// A phone that has just woken up can crackle. The music waits a moment, then fades in slowly.
+const WAKE_DELAY_MS = 800;
+const WAKE_FADE = 2;
+let asleep = false;
+let wakeTimer = 0;
 
 // `name` is a loaded sound. Scenes ask on every frame, so a track that arrives late starts then.
 // Asking for the track that is already playing keeps it going, so a retry does not restart it.
-export function playMusic(game, name, volume) {
+export function playMusic(game, name, volume, fade = 0.45) {
   if (!name) return;
   lastMusic = { name, volume };
-  if (name === currentTrack || document.hidden) return;
+  if (name === currentTrack || asleep) return;
   if (!game || !game.audio || typeof game.audio.music !== 'function') return;
   if (!game.assets.getSound(name)) {
     // Silence is better than the music of the previous screen.
@@ -327,7 +359,7 @@ export function playMusic(game, name, volume) {
   }
   currentTrack = name;
   try {
-    game.audio.music(name, { loop: true, volume });
+    game.audio.music(name, { loop: true, volume, fade });
   } catch (error) {
     // Autoplay or a missing decoder must not stop the game.
   }
@@ -336,6 +368,8 @@ export function playMusic(game, name, volume) {
 /** The player left the page: nothing may play in the background. The mute choice does not change. */
 export function silenceGame(game) {
   const audio = game.audio;
+  asleep = true;
+  clearTimeout(wakeTimer);
   currentTrack = null;
   audio.stop('music');
   audio.stop('sfx');
@@ -344,9 +378,16 @@ export function silenceGame(game) {
 
 /** The player is back. Before the first key or touch there is nothing to wake. */
 export function wakeGame(game) {
-  if (!game.audio.unlocked) return;
+  clearTimeout(wakeTimer);
+  if (!game.audio.unlocked) {
+    asleep = false;
+    return;
+  }
   game.audio.unlock();
-  if (lastMusic) playMusic(game, lastMusic.name, lastMusic.volume);
+  wakeTimer = setTimeout(() => {
+    asleep = false;
+    if (lastMusic) playMusic(game, lastMusic.name, lastMusic.volume, WAKE_FADE);
+  }, WAKE_DELAY_MS);
 }
 
 const LEVEL_MUSIC_VOLUME = 0.5;
@@ -442,20 +483,14 @@ export function drawMuteButton(ctx, game) {
   ctx.restore();
 }
 
-function drawGameOver(ctx, scene, uiImages) {
-  const retry = { x: VIEW_W / 2 - GAME_OVER_BUTTON_GAP, y: GAME_OVER_BUTTON_Y, radius: GAME_OVER_BUTTON_R };
-  const home = { x: VIEW_W / 2 + GAME_OVER_BUTTON_GAP, y: GAME_OVER_BUTTON_Y, radius: GAME_OVER_BUTTON_R };
-  scene.gameOverButtons = { retry, home };
-
+function drawGameOver(ctx, menu, uiImages) {
   ctx.save();
   ctx.fillStyle = GAME_OVER_OVERLAY;
   ctx.fillRect(0, 0, VIEW_W, VIEW_H);
-
-  const images = uiImages && typeof uiImages === 'object' ? uiImages : {};
   ctx.imageSmoothingEnabled = true;
 
-  if (uiReady(images.gameOver)) {
-    ctx.drawImage(images.gameOver, (VIEW_W - 320) / 2, 210 - 30, 320, 60);
+  if (uiReady(uiImages.gameOver)) {
+    ctx.drawImage(uiImages.gameOver, (VIEW_W - 320) / 2, 180, 320, 60);
   } else {
     ctx.fillStyle = GAME_OVER_TITLE;
     ctx.font = '700 42px ui-monospace, Consolas, monospace';
@@ -463,32 +498,8 @@ function drawGameOver(ctx, scene, uiImages) {
     ctx.textBaseline = 'middle';
     ctx.fillText('GAME OVER', VIEW_W / 2, 210);
   }
-
-  const buttons = [retry, home];
-  const buttonImages = [images.retry, images.home];
-  for (let i = 0; i < buttons.length; i++) {
-    const button = buttons[i];
-    const picture = buttonImages[i];
-    if (uiReady(picture)) {
-      const size = button.radius * 2;
-      ctx.drawImage(picture, button.x - button.radius, button.y - button.radius, size, size);
-      continue;
-    }
-    ctx.beginPath();
-    ctx.arc(button.x, button.y, button.radius, 0, Math.PI * 2);
-    ctx.fillStyle = GAME_OVER_BUTTON_FILL;
-    ctx.fill();
-    ctx.lineWidth = 2;
-    ctx.strokeStyle = GAME_OVER_BUTTON_STROKE;
-    ctx.stroke();
-    ctx.strokeStyle = GAME_OVER_ICON;
-    ctx.fillStyle = GAME_OVER_ICON;
-    ctx.lineWidth = 3;
-    ctx.lineCap = 'round';
-    if (i === 0) drawRetryIcon(ctx, button.x, button.y);
-    else drawHomeIcon(ctx, button.x, button.y);
-  }
   ctx.restore();
+  menu.draw(ctx, uiImages);
 }
 
 /**
@@ -976,6 +987,7 @@ export function createLevel(game, levelIndex, level, billyImage, rewardImage, ui
   const worldWidth = Math.max(VIEW_W, mapWidth);
   const worldHeight = Math.max(VIEW_H, mapHeight);
   const pauseMenu = createPauseMenu();
+  const gameOverMenu = createMenu(GAME_OVER_ITEMS, GAME_OVER_ROWS_Y, 'map');
 
   return {
     entities: [],
@@ -1283,20 +1295,17 @@ export function createLevel(game, levelIndex, level, billyImage, rewardImage, ui
 
       if (this.gameOver) {
         if (transition && typeof transition.isBusy === 'function' && transition.isBusy()) return;
-        if (input && (input.wasPressed('Enter') || input.wasPressed('NumpadEnter'))) {
+        if (this.gameOverTime === 0) gameOverMenu.open(input);
+        this.gameOverTime += dt;
+        if (this.gameOverTime < GAME_OVER_INPUT_DELAY) return;
+        const action = gameOverMenu.read(input);
+        if (!action) return;
+        if (this.gameOverVoice) game.audio.stop(this.gameOverVoice);
+        if (action === 'map') {
+          fadeToScene(game, transition, 'world-map');
+        } else {
+          if (game.touchControls) game.touchControls.hidden = false;
           restartLevel(this);
-          return;
-        }
-        if (input && input.mouse && input.mouse.wasPressed && this.gameOverButtons) {
-          const x = input.mouse.x;
-          const y = input.mouse.y;
-          if (hitGameOverButton(this.gameOverButtons.retry, x, y)) {
-            restartLevel(this);
-            return;
-          }
-          if (hitGameOverButton(this.gameOverButtons.home, x, y)) {
-            fadeToScene(game, transition, 'title');
-          }
         }
         return;
       }
@@ -1380,7 +1389,7 @@ export function createLevel(game, levelIndex, level, billyImage, rewardImage, ui
         drawLivesHud(ctx, this, livesImages);
       }
       if (this.gameOver) {
-        drawGameOver(ctx, this, uiImages);
+        drawGameOver(ctx, gameOverMenu, uiImages);
         drawMuteButton(ctx, game);
         if (transition && typeof transition.draw === 'function') transition.draw(ctx);
         return;

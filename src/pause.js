@@ -6,21 +6,13 @@ const BUTTON = { x: VIEW_W - 96, y: 66, radius: 22 };
 const BUTTON_HIT = 27;
 
 const PANEL = { x: 300, y: 104, w: 360, h: 332 };
-const ROW = { x: 320, y: 184, w: 320, h: 68, gap: 10 };
-const ITEMS = [
+const ROW = { x: 320, w: 320, h: 68, gap: 10 };
+const PAUSE_ROWS_Y = 184;
+const PAUSE_ITEMS = [
   { action: 'resume', label: 'CONTINUE', image: 'next' },
   { action: 'restart', label: 'RESTART LEVEL', image: 'retry' },
   { action: 'home', label: 'TITLE SCREEN', image: 'home' }
 ];
-
-function rowY(index) {
-  return ROW.y + index * (ROW.h + ROW.gap);
-}
-
-function rowAt(x, y) {
-  if (x < ROW.x || x > ROW.x + ROW.w) return -1;
-  return ITEMS.findIndex((item, i) => y >= rowY(i) && y <= rowY(i) + ROW.h);
-}
 
 function anyPressed(input, codes) {
   return codes.some((code) => input.wasPressed(code));
@@ -34,7 +26,16 @@ export function pausePressed(input) {
   return Math.hypot(input.mouse.x - BUTTON.x, input.mouse.y - BUTTON.y) <= BUTTON_HIT;
 }
 
-export function createPauseMenu() {
+/**
+ * Rows with an icon and a label, for the keyboard, the mouse and touch. The first row starts at `top`.
+ * Each item has an action, a label, and the name of its image. `drawIcon` can draw over that image.
+ * Esc chooses `escapeAction`.
+ */
+export function createMenu(items, top, escapeAction) {
+  const rowY = (index) => top + index * (ROW.h + ROW.gap);
+  const rowAt = (x, y) => (x < ROW.x || x > ROW.x + ROW.w
+    ? -1
+    : items.findIndex((item, i) => y >= rowY(i) && y <= rowY(i) + ROW.h));
   let selected = 0;
   let mouseX = null;
   let mouseY = null;
@@ -46,13 +47,13 @@ export function createPauseMenu() {
       mouseY = input.mouse.y;
     },
 
-    /** Returns 'resume', 'restart', or 'home' when an entry is chosen, otherwise null. */
+    /** Returns the action of the entry chosen in this frame, otherwise null. */
     read(input) {
       if (!input) return null;
-      if (input.wasPressed('Escape')) return 'resume';
+      if (input.wasPressed('Escape')) return escapeAction;
 
-      if (anyPressed(input, ['ArrowDown', 'KeyS'])) selected = (selected + 1) % ITEMS.length;
-      if (anyPressed(input, ['ArrowUp', 'KeyW'])) selected = (selected + ITEMS.length - 1) % ITEMS.length;
+      if (anyPressed(input, ['ArrowDown', 'KeyS'])) selected = (selected + 1) % items.length;
+      if (anyPressed(input, ['ArrowUp', 'KeyW'])) selected = (selected + items.length - 1) % items.length;
 
       const { x, y, wasPressed } = input.mouse;
       const row = rowAt(x, y);
@@ -62,8 +63,40 @@ export function createPauseMenu() {
       mouseY = y;
 
       const chosen = (wasPressed && row >= 0) || anyPressed(input, ['Enter', 'NumpadEnter', 'Space']);
-      return chosen ? ITEMS[selected].action : null;
+      return chosen ? items[selected].action : null;
     },
+
+    draw(ctx, images) {
+      ctx.save();
+      ctx.lineWidth = 2;
+      ctx.font = '600 22px ui-monospace, Consolas, monospace';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.imageSmoothingEnabled = true;
+      items.forEach((item, i) => {
+        const y = rowY(i);
+        const active = i === selected;
+        ctx.fillStyle = active ? 'rgba(61, 255, 154, 0.22)' : 'rgba(61, 255, 154, 0.06)';
+        ctx.fillRect(ROW.x, y, ROW.w, ROW.h);
+        ctx.strokeStyle = active ? '#3dff9a' : 'rgba(61, 255, 154, 0.3)';
+        ctx.strokeRect(ROW.x, y, ROW.w, ROW.h);
+        const icon = images[item.image];
+        if (icon) ctx.drawImage(icon, ROW.x + 12, y + 10, 48, 48);
+        if (item.drawIcon) item.drawIcon(ctx, ROW.x + 36, y + 34);
+        ctx.fillStyle = '#e7fff2';
+        ctx.fillText(item.label, ROW.x + 78, y + ROW.h / 2 + 1);
+      });
+      ctx.restore();
+    }
+  };
+}
+
+export function createPauseMenu() {
+  const menu = createMenu(PAUSE_ITEMS, PAUSE_ROWS_Y, 'resume');
+
+  return {
+    open: menu.open,
+    read: menu.read,
 
     draw(ctx, images) {
       ctx.save();
@@ -80,22 +113,8 @@ export function createPauseMenu() {
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText('PAUSED', VIEW_W / 2, 146);
-
-      ctx.font = '600 22px ui-monospace, Consolas, monospace';
-      ctx.textAlign = 'left';
-      ctx.imageSmoothingEnabled = true;
-      ITEMS.forEach((item, i) => {
-        const y = rowY(i);
-        const active = i === selected;
-        ctx.fillStyle = active ? 'rgba(61, 255, 154, 0.22)' : 'rgba(61, 255, 154, 0.06)';
-        ctx.fillRect(ROW.x, y, ROW.w, ROW.h);
-        ctx.strokeStyle = active ? '#3dff9a' : 'rgba(61, 255, 154, 0.3)';
-        ctx.strokeRect(ROW.x, y, ROW.w, ROW.h);
-        ctx.drawImage(images[item.image], ROW.x + 12, y + 10, 48, 48);
-        ctx.fillStyle = '#e7fff2';
-        ctx.fillText(item.label, ROW.x + 78, y + ROW.h / 2 + 1);
-      });
       ctx.restore();
+      menu.draw(ctx, images);
     }
   };
 }

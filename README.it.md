@@ -3,13 +3,13 @@
 ![Billy-Debug](https://beeenginejs.com/wp-content/uploads/2026/12/006bdc8b4ec868b21ae2199325cd8d391628ea632df0319d739286adf53bc2ca.png)
 # Billy Debug
 
-**Versione 0.1.47**. Il gioco è giocabile nel browser su PC e, in orizzontale, su telefono. Si può aprire su GitHub Pages.
+**Versione 0.1.48**. Il gioco è giocabile nel browser su PC e, in orizzontale, su telefono. Si può aprire su GitHub Pages.
 
 Billy Debug è un platform 2D. Billy è il figlio di [BeeEngine](https://www.npmjs.com/package/beeengine) e di BeeLadybug: attraversa livelli fatti di codice e sistema i bug con la chiave inglese. BeeEngine è il motore che esegue il gioco. BeeLadybug è la compagna di debug di BeeEngine, la console e l'overlay delle hitbox inclusi nel motore. Billy eredita entrambi: un personaggio che cammina nel codice, e un mondo che sembra una scheda in riparazione.
 
 Questo repository è il gioco. Non è un fork del motore.
 
-## Questa versione (0.1.47)
+## Questa versione (0.1.48)
 
 Il livello 01, Boot Sequence, è il primo stage giocabile.
 
@@ -27,7 +27,7 @@ Il livello 01, Boot Sequence, è il primo stage giocabile.
 - Doppio salto: dal livello 01 Billy può saltare ancora una volta in aria, con un suono dedicato. Lo recupera quando atterra. Funziona con la tastiera e con il pulsante touch.
 - Sui PC senza schermo tattile, i pulsanti per camminare e saltare non coprono più le piattaforme in basso. I comandi da tastiera restano invariati. Sullo schermo tattile puoi ancora tenere premuta una direzione con un dito e saltare con un altro.
 - Schermata iniziale: il gioco si apre con il logo, Billy e un pulsante Play. Play, Invio o Spazio avviano il gioco. La musica del titolo parte dopo il primo tasto o tocco, perché fino ad allora i browser tengono bloccato l'audio. Qui i pulsanti touch per camminare e saltare restano nascosti.
-- Home, nelle schermate Game Over e **BUG 1/5 FIXED!**, apre la schermata iniziale. Retry riavvia ancora il livello 01.
+- Home, nella schermata **BUG 1/5 FIXED!**, apre la schermata iniziale. Retry riavvia il livello appena finito.
 - Suono di Game Over: parte una volta quando si perde l'ultima vita. Il pulsante mute silenzia anche questo.
 - Il ragno pattuglia il passaggio in basso alla fine del livello 01. Lì il soffitto è più alto, così Billy può saltargli sopra.
 - Feedback quando si perde una vita: parte il suono hurt, lo schermo lampeggia di rosso e Billy lampeggia e fa un saltello per circa 0,5 secondi prima di ripartire. L'ultima vita porta ancora subito al Game Over. Il pulsante mute silenzia anche il suono hurt.
@@ -39,7 +39,7 @@ Il livello 01, Boot Sequence, è il primo stage giocabile.
 - Sul telefono in orizzontale, il salto non sposta più tutta la vista di gioco. Canvas, HUD e pulsanti touch restano fermi.
 - Billy riproduce un suono di salto quando il salto parte davvero, anche se era stato premuto poco prima. I passi si sentono mentre cammina a terra. Raccogliere un bit riproduce il suono del premio, e sconfiggere un nemico saltandoci sopra riproduce il suono dello stomp.
 - Il livello 01 riproduce la sua musica in loop. Tocca 🔊 o premi M per silenziare o riattivare. La scelta resta dopo un ricaricamento. Il pulsante mute silenzia anche salto, passi, premio e stomp.
-- Quando tutte le vite sono perse, una schermata Game Over mostra Retry e Home. Retry riavvia il livello 01 e Home apre la schermata iniziale. La schermata usa le immagini UI di Billy Debug.
+- Quando tutte le vite sono perse, un menu Game Over offre Retry e Level map. Retry riavvia lo stesso livello con 3 vite. Level map apre la mappa e i livelli sbloccati restano sbloccati. Si usa con il touch, con il mouse o con le frecce e Invio o Spazio. Esc apre la mappa.
 - Il livello 01 ha quattro nemici: ragno, coccinella, drone e bruco. Saltargli sopra li sconfigge. Toccarli di lato costa 1 vita.
 - All'inizio del livello 01 Billy si presenta con un breve dialogo BeeDialogue.
 - Un salto premuto poco prima di atterrare viene ricordato e Billy salta appena tocca terra.
@@ -124,7 +124,7 @@ Billy-Debug/
 ├── .nojekyll                  # GitHub Pages tiene node_modules e la import map
 ├── index.html                 # pagina, import map, canvas, controlli
 ├── manifest.webmanifest       # schermata Home: schermo intero, orizzontale
-├── package.json               # versione 0.1.47, dipendenza beeengine ^2.15.0
+├── package.json               # versione 0.1.48, dipendenza beeengine ^2.15.0
 ├── package-lock.json
 ├── CREDITS-AUDIO.md           # crediti di musica e suoni
 ├── assets/
@@ -198,7 +198,7 @@ Billy-Debug/
 
 Frame di `assets/billy.png`:
 
-| Riga | Frame | Uso in 0.1.47 |
+| Riga | Frame | Uso in 0.1.48 |
 | --- | --- | --- |
 | 1 | 0–3 | Idle |
 | 2 | 4–7 | Corsa |

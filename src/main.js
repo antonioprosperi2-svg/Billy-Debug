@@ -292,6 +292,8 @@ async function boot() {
     const firstLevel = UNLOCKED_BY_ADDRESS ? UNLOCKED_BY_ADDRESS - 1 : nextLevel();
     const [files] = await Promise.all([shared, levels.load(firstLevel)]);
     if (touchControls) touchControls.buttonImages = files.touch;
+    // The Game Over menu uses the round button of the map.
+    files.ui.round = files.worldMap.button;
     const titleImages = { ...files.title, play: files.ui.next };
 
     game.scenes.add('title', createTitle(game, titleImages, files.billy, files.titleTrack, transition, touchControls));

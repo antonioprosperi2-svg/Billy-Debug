@@ -4,13 +4,13 @@
 
 # Billy Debug
 
-**Version 0.1.47**. The game is playable in the browser on a PC and, in landscape, on a phone. It can be opened on GitHub Pages.
+**Version 0.1.48**. The game is playable in the browser on a PC and, in landscape, on a phone. It can be opened on GitHub Pages.
 
 Billy Debug is a 2D platform game. Billy is the child of [BeeEngine](https://www.npmjs.com/package/beeengine) and BeeLadybug: he crosses levels made of code and fixes bugs with his wrench. BeeEngine is the engine that runs the game. BeeLadybug is BeeEngine's debug companion, the console and hitbox overlay that ships inside the engine. Billy inherits both: a character who walks through code, and a world that looks like a board under repair.
 
 This repository is the game. It is not a fork of the engine.
 
-## This version (0.1.47)
+## This version (0.1.48)
 
 Level 01, Boot Sequence, is the first playable stage.
 
@@ -28,7 +28,7 @@ Level 01, Boot Sequence, is the first playable stage.
 - Double jump: from Level 01, Billy can jump once more in the air, with its own sound. He gets it back when he lands. It works with the keyboard and the touch button.
 - On a PC without a touchscreen, the walk and jump buttons no longer cover the lower platforms. Keyboard controls stay the same. On a touchscreen, you can still hold a direction with one finger and jump with another.
 - Title screen: the game opens on the logo, Billy and a Play button. Play, Enter or Space starts the game. The title music plays after the first key or touch, because browsers keep audio locked until then. The on-screen walk and jump buttons stay hidden here.
-- Home on the Game Over and **BUG 1/5 FIXED!** screens opens the title screen. Retry still restarts Level 01.
+- Home on the **BUG 1/5 FIXED!** screen opens the title screen. Retry restarts the level just completed.
 - Game Over sound: it plays once when the last life is lost. The mute button also silences it.
 - The spider patrols the lower passage at the end of Level 01. The ceiling there is higher, so Billy can jump on it.
 - Feedback when a life is lost: a hurt sound plays, the screen flashes red and Billy blinks and hops for about 0.5 seconds before he respawns. The last life still goes straight to Game Over. The mute button also silences the hurt sound.
@@ -40,7 +40,7 @@ Level 01, Boot Sequence, is the first playable stage.
 - On a phone in landscape, jumping no longer moves the whole game view. The canvas, HUD, and touch buttons stay still.
 - Billy plays a jump sound when a jump really starts, including a buffered jump. Footsteps play while he walks on the ground. Collecting a bit plays the reward sound, and defeating an enemy by jumping on it plays the stomp sound.
 - Level 01 plays its music in a loop. Tap 🔊 or press M to mute or unmute. The choice stays after a reload. The mute button also silences the jump, step, reward, and stomp sounds.
-- When all lives are lost, a Game Over screen shows Retry and Home. Retry restarts Level 01, and Home opens the title screen. The screen uses the Billy Debug UI images.
+- When all lives are lost, a Game Over menu offers Retry and Level map. Retry restarts the same level with 3 lives. Level map opens the map, with the unlocked levels kept. Use touch, the mouse, or the arrows with Enter or Space. Esc opens the map.
 - Level 01 has four enemies: spider, ladybug, drone, and caterpillar. Jump on them to defeat them. Touching one from the side costs 1 life.
 - At the start of Level 01, Billy introduces himself with a short BeeDialogue.
 - A jump pressed just before landing is remembered, and Billy jumps as soon as he touches the ground.
@@ -125,7 +125,7 @@ Billy-Debug/
 ├── .nojekyll                  # GitHub Pages keeps node_modules and the import map
 ├── index.html                 # page, import map, canvas, controls
 ├── manifest.webmanifest       # home screen: fullscreen, landscape
-├── package.json               # version 0.1.47, dependency beeengine ^2.15.0
+├── package.json               # version 0.1.48, dependency beeengine ^2.15.0
 ├── package-lock.json
 ├── CREDITS-AUDIO.md           # music and sound credits
 ├── assets/
@@ -199,7 +199,7 @@ Billy-Debug/
 
 `assets/billy.png` frames:
 
-| Row | Frames | Use in 0.1.47 |
+| Row | Frames | Use in 0.1.48 |
 | --- | --- | --- |
 | 1 | 0–3 | Idle |
 | 2 | 4–7 | Run |

@@ -4,6 +4,14 @@ All notable changes to Billy Debug are documented in this file.
 
 The format is based on Keep a Changelog, and this project follows Semantic Versioning.
 
+## [0.1.48] - 2026-12-28
+
+### Changed
+
+- The Game Over screen no longer leads back to the title. Its menu offers Retry, which restarts the level with 3 lives, and Level map, which keeps the unlocked levels.
+- On the Game Over screen the arrows choose, Enter and Space confirm, and Esc opens the map. The phone buttons are hidden there.
+- After the player comes back to the page, the music waits a moment and fades in slowly, to avoid crackling on phones.
+
 ## [0.1.47] - 2026-12-28
 
 ### Fixed
