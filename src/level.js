@@ -309,11 +309,15 @@ export function handleMuteInput(game, input) {
 }
 
 let currentTrack = null;
+// The last music a scene asked for, to start it again when the player comes back.
+let lastMusic = null;
 
 // `name` is a loaded sound. Scenes ask on every frame, so a track that arrives late starts then.
 // Asking for the track that is already playing keeps it going, so a retry does not restart it.
 export function playMusic(game, name, volume) {
-  if (!name || name === currentTrack) return;
+  if (!name) return;
+  lastMusic = { name, volume };
+  if (name === currentTrack || document.hidden) return;
   if (!game || !game.audio || typeof game.audio.music !== 'function') return;
   if (!game.assets.getSound(name)) {
     // Silence is better than the music of the previous screen.
@@ -327,6 +331,22 @@ export function playMusic(game, name, volume) {
   } catch (error) {
     // Autoplay or a missing decoder must not stop the game.
   }
+}
+
+/** The player left the page: nothing may play in the background. The mute choice does not change. */
+export function silenceGame(game) {
+  const audio = game.audio;
+  currentTrack = null;
+  audio.stop('music');
+  audio.stop('sfx');
+  if (audio.context && audio.context.state === 'running') audio.context.suspend().catch(() => {});
+}
+
+/** The player is back. Before the first key or touch there is nothing to wake. */
+export function wakeGame(game) {
+  if (!game.audio.unlocked) return;
+  game.audio.unlock();
+  if (lastMusic) playMusic(game, lastMusic.name, lastMusic.volume);
 }
 
 const LEVEL_MUSIC_VOLUME = 0.5;
@@ -965,9 +985,15 @@ export function createLevel(game, levelIndex, level, billyImage, rewardImage, ui
       setPaused(this, game, false);
     },
 
+    /** The page is hidden or lost the focus. The next update opens the pause menu. */
+    onPlayerLeft() {
+      if (!this.paused) this.playerLeft = true;
+    },
+
     enter() {
       if (run) run.level = levelIndex;
       this.paused = false;
+      this.playerLeft = false;
       const solids = [];
       game.collisions.clear();
       game.collisions.createGroup('player');
@@ -1243,10 +1269,14 @@ export function createLevel(game, levelIndex, level, billyImage, rewardImage, ui
         }
         return;
       }
-      if (!this.gameOver && !this.goalPhase && !transition.isBusy() && pausePressed(input)) {
-        pauseMenu.open(input);
-        setPaused(this, game, true);
-        return;
+      if (!transition.isBusy()) {
+        const wantsPause = this.playerLeft || pausePressed(input);
+        this.playerLeft = false;
+        if (wantsPause && !this.gameOver && !this.goalPhase) {
+          pauseMenu.open(input);
+          setPaused(this, game, true);
+          return;
+        }
       }
 
       if (this.goalPhase || this.dying) return;

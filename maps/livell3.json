@@ -505,7 +505,7 @@
                 }, 
                 {
                  "height":0,
-                 "id":103,
+                 "id":119,
                  "name":"",
                  "opacity":1,
                  "point":true,
@@ -513,8 +513,8 @@
                  "type":"",
                  "visible":true,
                  "width":0,
-                 "x":3763,
-                 "y":435
+                 "x":3671,
+                 "y":440
                 }],
          "opacity":1,
          "type":"objectgroup",
@@ -747,7 +747,7 @@
          "y":0
         }],
  "nextlayerid":10,
- "nextobjectid":119,
+ "nextobjectid":120,
  "orientation":"orthogonal",
  "renderorder":"right-down",
  "tiledversion":"1.12.2",

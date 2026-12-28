@@ -4,13 +4,13 @@
 
 # Billy Debug
 
-**Version 0.1.46**. The game is playable in the browser on a PC and, in landscape, on a phone. It can be opened on GitHub Pages.
+**Version 0.1.47**. The game is playable in the browser on a PC and, in landscape, on a phone. It can be opened on GitHub Pages.
 
 Billy Debug is a 2D platform game. Billy is the child of [BeeEngine](https://www.npmjs.com/package/beeengine) and BeeLadybug: he crosses levels made of code and fixes bugs with his wrench. BeeEngine is the engine that runs the game. BeeLadybug is BeeEngine's debug companion, the console and hitbox overlay that ships inside the engine. Billy inherits both: a character who walks through code, and a world that looks like a board under repair.
 
 This repository is the game. It is not a fork of the engine.
 
-## This version (0.1.46)
+## This version (0.1.47)
 
 Level 01, Boot Sequence, is the first playable stage.
 
@@ -20,6 +20,7 @@ Level 01, Boot Sequence, is the first playable stage.
 - First game: with no completed levels, Play goes straight to Level 01. After that it opens the level map.
 - Level map: a map with five levels. Completed levels and the next one are lit and can be played, and the others show a padlock. Tap a level, or use the arrows and Enter. Completing a level unlocks the next, and the browser remembers it. Levels that are not ready yet say COMING SOON.
 - Pause: tap the button next to 🔊, or press Esc. The level stops and a menu offers Continue, Restart level (with 3 lives) and Title screen. Use touch, the mouse, or the arrows with Enter. The music keeps playing, and the mute button still works.
+- Leaving the game: with the Home button, the screen off or another tab, all sounds stop and the level opens the pause menu. It goes on only from Continue. If only the window loses focus, the level pauses and the music keeps playing.
 - Faster start: images, sounds and the map load together. On a simulated 4G connection, the time to the title screen went from about 6.6 to 3.6 seconds.
 - The game is ready for more levels. `src/levels.js` lists each level with its name, map, background, enemies, music and intro lines. On the clear screen, Next or Enter opens the level map. Level 01 is still the only level players see. Level 02 is a draft: to try it, add `?test=1` to the end of the address to play all levels in order from the first, or `?level=2` to start from Level 02. Test links keep their own progress, and it starts again when the tab is closed.
 - Power-up: touching an Energy Core turns Billy into Robot Billy for 9 seconds. He is a little faster, and enemies he touches are defeated. In the last 2 seconds he flashes, then he returns to normal. Pits still cost a life. Losing a life or restarting removes the power and puts the cores back. To place one in Tiled, add an object called `powerup` to any object layer. Levels without one play as before.
@@ -124,7 +125,7 @@ Billy-Debug/
 ├── .nojekyll                  # GitHub Pages keeps node_modules and the import map
 ├── index.html                 # page, import map, canvas, controls
 ├── manifest.webmanifest       # home screen: fullscreen, landscape
-├── package.json               # version 0.1.46, dependency beeengine ^2.15.0
+├── package.json               # version 0.1.47, dependency beeengine ^2.15.0
 ├── package-lock.json
 ├── CREDITS-AUDIO.md           # music and sound credits
 ├── assets/
@@ -198,7 +199,7 @@ Billy-Debug/
 
 `assets/billy.png` frames:
 
-| Row | Frames | Use in 0.1.46 |
+| Row | Frames | Use in 0.1.47 |
 | --- | --- | --- |
 | 1 | 0–3 | Idle |
 | 2 | 4–7 | Run |

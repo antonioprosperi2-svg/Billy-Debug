@@ -4,6 +4,21 @@ All notable changes to Billy Debug are documented in this file.
 
 The format is based on Keep a Changelog, and this project follows Semantic Versioning.
 
+## [0.1.47] - 2026-12-28
+
+### Fixed
+
+- The music no longer plays in the background when the player leaves the page: Home button, screen off, another tab or another app (#32). It starts again when the player comes back, unless the game is muted.
+
+### Added
+
+- When the player leaves during a level, or the window loses focus, the pause menu opens. The level goes on only from Continue (#32).
+
+### Changed
+
+- Billy can double jump from Level 01, and his intro lines explain it.
+- New Level 01 map.
+
 ## [0.1.46] - 2026-12-27
 
 ### Changed

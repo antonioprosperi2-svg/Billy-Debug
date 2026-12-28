@@ -1,6 +1,6 @@
 import { BeeEngine } from 'beeengine';
 import { BeeTransition } from '../node_modules/beeengine/src/plugins/BeeTransition.js';
-import { createLevel, createLevelClear } from './level.js';
+import { createLevel, createLevelClear, silenceGame, wakeGame } from './level.js';
 import { createLevelLoader } from './level-loader.js';
 import { UNLOCKED_BY_ADDRESS } from './levels.js';
 import { nextLevel } from './progress.js';
@@ -183,6 +183,30 @@ function watchPhoneScreen(canvas) {
   fitVisibleScreen();
 }
 
+// Home button, screen off, another tab or another app.
+function watchPlayerLeaving(game) {
+  const pauseLevel = () => {
+    const scene = game.currentScene;
+    if (scene && scene.onPlayerLeft) scene.onPlayerLeft();
+  };
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      pauseLevel();
+      silenceGame(game);
+    } else {
+      wakeGame(game);
+    }
+  });
+  window.addEventListener('blur', pauseLevel);
+
+  // iPhones give the sound back only when a finger is lifted.
+  window.addEventListener('touchend', () => {
+    const { context } = game.audio;
+    if (context && context.state !== 'running') game.audio.unlock();
+  });
+}
+
 async function boot() {
   keepGameKeys();
 
@@ -274,6 +298,7 @@ async function boot() {
     const mapImages = { ...files.worldMap, home: files.ui.home, billy: files.lives.billy };
     game.scenes.add('world-map', createWorldMap(game, levels, mapImages, files.titleTrack, transition, touchControls));
     game.scenes.add('level-clear', createLevelClear(game, files.ui, transition, run));
+    watchPlayerLeaving(game);
     game.setScene('title');
     game.start();
     hideStatus();
