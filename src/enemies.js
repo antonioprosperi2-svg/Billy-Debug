@@ -1,3 +1,4 @@
+import { isCheckpoint } from './checkpoint.js';
 import { isPowerup } from './powerup.js';
 
 export const ENEMY_SIZE = 60;
@@ -25,7 +26,7 @@ const GROUND_SPEED = {
   caterpillar: 35
 };
 
-function solidUnder(solids, x, y) {
+export function solidUnder(solids, x, y) {
   let best = null;
   let bestTop = Infinity;
   const list = solids || [];
@@ -64,7 +65,7 @@ function readPoints(mapJson, name) {
   const points = [];
   for (let i = 0; i < layer.objects.length; i++) {
     const point = layer.objects[i];
-    if (!point || point.point !== true || isPowerup(point)) continue;
+    if (!point || point.point !== true || isPowerup(point) || isCheckpoint(point)) continue;
     if (!Number.isFinite(point.x) || !Number.isFinite(point.y)) continue;
     points.push(point);
   }

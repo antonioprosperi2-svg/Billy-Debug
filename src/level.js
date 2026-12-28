@@ -1,9 +1,10 @@
 import { BeeAnimatedSprite, BeePlatform, BeeSpriteSheet } from 'beeengine';
 import { BeeDialogue } from 'beeengine/plugins';
 import { BILLY_HIT_H, BILLY_HIT_W, BILLY_JUMP_FORCE, BILLY_SIZE, createBilly } from './billy.js';
+import { createCheckpoint, drawCheckpoint, isCheckpoint, reachCheckpoint } from './checkpoint.js';
 import { HIT_TIME, drawEnemies, readEnemies, resetEnemies, updateEnemies } from './enemies.js';
 import { BUG_TOTAL, LEVELS } from './levels.js';
-import { recordCleared } from './progress.js';
+import { isBitCollected, recordBit, recordCleared, totalScore } from './progress.js';
 import { collectPowerups, createPower, drawPowerups, isPowerup, readPowerups, resetPowerups } from './powerup.js';
 import { createMenu, createPauseMenu, drawPauseButton, pausePressed } from './pause.js';
 
@@ -113,9 +114,13 @@ function overlapsEnemy(billy, enemy) {
     && billy.worldY + billy.height > enemy.y;
 }
 
-function restartFromSpawn(scene) {
+// Billy starts again from the checkpoint when he has reached it. Collected bits stay collected.
+function respawn(scene) {
   const billy = scene.billy;
-  const spawn = scene.spawn;
+  const { checkpoint } = scene;
+  const spawn = checkpoint && checkpoint.active
+    ? { x: checkpoint.x - BILLY_HIT_W / 2, y: checkpoint.y - BILLY_HIT_H }
+    : scene.spawn;
   if (!billy || !spawn) return;
   billy.worldX = spawn.x;
   billy.worldY = spawn.y;
@@ -123,7 +128,6 @@ function restartFromSpawn(scene) {
   billy.vy = 0;
   billy.jumpBuffer = 0;
   billy.jumpWasDown = false;
-  resetRewards(scene);
   resetPowerups(scene.powerups);
   if (scene.power) scene.power.stop();
   resetEnemies(scene.enemies);
@@ -194,7 +198,7 @@ function updateDeath(scene, dt) {
   scene.hudTime = (scene.hudTime || 0) + step;
   if (scene.deathTimer >= DEATH_TIME) {
     scene.dying = false;
-    restartFromSpawn(scene);
+    respawn(scene);
     return;
   }
   const t = scene.deathTimer;
@@ -216,7 +220,8 @@ function drawDeathFlash(ctx, scene) {
 function restartLevel(scene) {
   if (!scene) return;
   scene.lives = START_LIVES;
-  restartFromSpawn(scene);
+  if (scene.checkpoint) scene.checkpoint.active = false;
+  respawn(scene);
 }
 
 // At time scale 0 the engine keeps calling update and draw, but Billy, the enemies,
@@ -397,6 +402,7 @@ const REWARD_VOLUME = 0.8;
 const STOMP_VOLUME = 0.8;
 const HURT_VOLUME = 0.8;
 const GAME_OVER_VOLUME = 0.8;
+const CHECKPOINT_VOLUME = 0.25;
 const STEP_INTERVAL = 0.3;
 
 function playSfx(game, sound, volume) {
@@ -406,6 +412,19 @@ function playSfx(game, sound, volume) {
   } catch (error) {
     return null;
   }
+}
+
+// Two rising notes. They use the effects bus, so the mute button silences them.
+function playCheckpointSound(game) {
+  const note = (frequency) => {
+    try {
+      game.audio.tone({ type: 'triangle', frequency, duration: 0.14, bus: 'sfx', volume: CHECKPOINT_VOLUME });
+    } catch (error) {
+      // A missing sound must not stop the game.
+    }
+  };
+  note(660);
+  game.after(0.12, () => note(990));
 }
 
 function restartSfx(game, scene, voiceKey, sound, volume) {
@@ -645,7 +664,7 @@ function findSpawn(solids, worldWidth, worldHeight) {
   return { x: Math.max(0, ground.worldX), y: Math.max(0, y) };
 }
 
-function readRewards(mapJson) {
+function readRewards(mapJson, sceneName) {
   const layers = mapJson && Array.isArray(mapJson.layers) ? mapJson.layers : [];
   const layer = layers.find((entry) => entry && entry.type === 'objectgroup' && entry.name === 'rewards');
   if (!layer || !Array.isArray(layer.objects)) return [];
@@ -653,26 +672,19 @@ function readRewards(mapJson) {
   const rewards = [];
   for (let i = 0; i < layer.objects.length; i++) {
     const point = layer.objects[i];
-    if (!point || point.point !== true || isPowerup(point)) continue;
+    if (!point || point.point !== true || isPowerup(point) || isCheckpoint(point)) continue;
     if (!Number.isFinite(point.x) || !Number.isFinite(point.y)) continue;
+    // Tiled gives each object its own id. The position is enough for maps without ids.
+    const id = point.id || `${point.x},${point.y}`;
     rewards.push({
+      id,
       x: point.x,
       y: point.y,
       phase: rewards.length * 0.9,
-      collected: false
+      collected: isBitCollected(sceneName, id)
     });
   }
   return rewards;
-}
-
-function resetRewards(scene) {
-  const rewards = scene.rewards || [];
-  for (let i = 0; i < rewards.length; i++) {
-    const reward = rewards[i];
-    if (!reward) continue;
-    reward.collected = false;
-  }
-  scene.collected = 0;
 }
 
 function rewardOverlapsBilly(billy, reward) {
@@ -950,6 +962,7 @@ function drawHud(ctx, collected, total, rewardImage, hideTitle, levelLabel) {
     ctx.textBaseline = 'alphabetic';
     ctx.fillText(label, right, 28);
     const textWidth = ctx.measureText(label).width;
+    ctx.fillText(`SCORE ${totalScore()}`, right - textWidth - 8 - icon - 22, 28);
     if (rewardImage && rewardImage.width > 0 && rewardImage.height > 0) {
       ctx.imageSmoothingEnabled = true;
       ctx.drawImage(rewardImage, right - textWidth - 8 - icon, 28 - 14, icon, icon);
@@ -1090,14 +1103,15 @@ export function createLevel(game, levelIndex, level, billyImage, rewardImage, ui
       this.worldWidth = worldWidth;
       this.worldHeight = worldHeight;
       this.tilemap = tilemap;
-      this.rewards = readRewards(mapJson);
+      this.rewards = readRewards(mapJson, level.scene);
       this.powerups = readPowerups(mapJson);
       this.power = createPower(billy, powerArt.billy);
-      this.collected = 0;
+      this.collected = this.rewards.filter((reward) => reward.collected).length;
       this.rewardTime = 0;
       this.rewardClock = 0;
       const spawned = readEnemies(mapJson, solids);
       this.enemies = spawned.filter((enemy) => !patrolNearSpawn(enemy, spawn.x));
+      this.checkpoint = createCheckpoint(mapJson, solids, this.enemies, worldWidth);
       this.safeTimer = 1.0;
       this.lives = START_LIVES;
       this.hudTime = 0;
@@ -1194,8 +1208,12 @@ export function createLevel(game, levelIndex, level, billyImage, rewardImage, ui
         if (!rewardOverlapsBilly(billy, reward)) continue;
         reward.collected = true;
         this.collected += 1;
+        recordBit(level.scene, reward.id);
         restartSfx(game, this, 'rewardVoice', rewardSound, REWARD_VOLUME);
       }
+
+      if (this.checkpoint && step > 0) this.checkpoint.time += step;
+      if (reachCheckpoint(this.checkpoint, billy)) playCheckpointSound(game);
 
       this.power.update(step);
       if (collectPowerups(this.powerups, billy)) {
@@ -1354,6 +1372,7 @@ export function createLevel(game, levelIndex, level, billyImage, rewardImage, ui
         ctx.restore();
       }
 
+      drawCheckpoint(ctx, this.checkpoint);
       drawEnemies(ctx, this.enemies, enemiesImage);
 
       if (rewardImage && rewardImage.width > 0 && rewardImage.height > 0) {
@@ -1497,7 +1516,7 @@ export function createLevelClear(game, uiImages, transition, run) {
       ctx.fillText(`BUG ${clearedIndex() + 1}/${BUG_TOTAL} FIXED!`, VIEW_W / 2, 190);
       ctx.font = '600 22px ui-monospace, Consolas, monospace';
       ctx.fillStyle = 'rgba(176, 236, 202, 0.92)';
-      ctx.fillText(`${collected} / ${total}`, VIEW_W / 2, 246);
+      ctx.fillText(`${collected} / ${total}  ·  SCORE ${totalScore()}`, VIEW_W / 2, 246);
 
       const images = uiImages && typeof uiImages === 'object' ? uiImages : {};
       ctx.imageSmoothingEnabled = true;

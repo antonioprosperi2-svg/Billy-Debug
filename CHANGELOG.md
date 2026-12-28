@@ -4,6 +4,18 @@ All notable changes to Billy Debug are documented in this file.
 
 The format is based on Keep a Changelog, and this project follows Semantic Versioning.
 
+## [0.1.49] - 2026-12-28
+
+### Added
+
+- Checkpoint: a terminal near the middle of each level lights up when Billy goes past it. After losing a life he starts again from there. A point called `checkpoint` in the Tiled map sets the place. Without one, the game picks safe ground near the middle.
+- Total score, shown next to the bit counter and on the level clear screen: 10 points for each bit, added up across levels and saved in the browser.
+
+### Changed
+
+- Collected bits stay collected after losing a life, Retry, or closing the game. The same bit gives points only once.
+- Progress is now saved under `billy.debug`. Levels already completed are kept.
+
 ## [0.1.48] - 2026-12-28
 
 ### Changed
