@@ -21,8 +21,10 @@ const ALL_LEVELS = [
     background: 'bg-level1.webp',
     enemies: 'enemies-level1.png',
     music: 'music-level1',
+    doubleJump: true,
     intro: [
       "Boot sequence started. I'm Billy Debug!",
+      'Press jump again in the air to double jump!',
       'Collect every code bit on the way.',
       "Watch out for the pits. Let's fix some bugs!"
     ]
@@ -36,8 +38,8 @@ const ALL_LEVELS = [
     music: 'music-level1',
     doubleJump: true,
     intro: [
-      'Update installed: double jump!',
-      'Press jump again in the air to go higher.'
+      'Welcome to Crystal Peaks!',
+      'Use your double jump to reach the high platforms.'
     ],
     draft: true
   },
