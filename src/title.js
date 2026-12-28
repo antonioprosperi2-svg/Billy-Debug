@@ -1,12 +1,10 @@
 import { drawMuteButton, handleMuteInput, hitGameOverButton, jumpKeyDown, playMusic, uiReady } from './level.js';
 import { LEVELS, START_SCENE } from './levels.js';
+import { drawCredit, drawLoadingBar, drawTitleBackdrop } from './loading-screen.js';
 import { clearedLevels } from './progress.js';
 
-const VIEW_W = 960;
-const VIEW_H = 540;
 const FRAME = 256;
 
-const LOGO = { x: 226, y: 26, w: 508, h: 258 };
 const PLAY = { x: 480, y: 350, radius: 50 };
 const PRESS_PLAY = { x: 356, y: 430, w: 246, h: 30 };
 // Whole 256px frames of billy.png, placed so both pairs of boots stand on y = 500.
@@ -16,11 +14,27 @@ const IDLE_FRAMES = 4;
 const IDLE_FPS = 6;
 const PLAY_PULSE = 0.04;
 const PULSE_SPEED = 4;
+// PLAY works from the first moment. Only its look fades in over the full bar.
+const PLAY_FADE = 0.2;
 export const TITLE_MUSIC_VOLUME = 0.5;
 
 function drawBilly(ctx, image, pose, col) {
   if (!uiReady(image)) return;
   ctx.drawImage(image, col * FRAME, pose.row * FRAME, FRAME, FRAME, pose.x, pose.y, pose.size, pose.size);
+}
+
+function drawPlay(ctx, image, radius) {
+  if (uiReady(image)) {
+    ctx.drawImage(image, PLAY.x - radius, PLAY.y - radius, radius * 2, radius * 2);
+    return;
+  }
+  ctx.beginPath();
+  ctx.moveTo(PLAY.x - radius * 0.4, PLAY.y - radius * 0.6);
+  ctx.lineTo(PLAY.x + radius * 0.7, PLAY.y);
+  ctx.lineTo(PLAY.x - radius * 0.4, PLAY.y + radius * 0.6);
+  ctx.closePath();
+  ctx.fillStyle = '#3dff9a';
+  ctx.fill();
 }
 
 function hitPlay(x, y) {
@@ -42,13 +56,18 @@ function playScene(game) {
   return game.scenes.has(scene) ? scene : 'world-map';
 }
 
-export function createTitle(game, images, billyImage, musicTrack, transition, touchControls) {
+/**
+ * Opens while the game is still loading, and shows the bar in the place of PLAY until `progress` is finished.
+ * `images` is filled as the files arrive.
+ */
+export function createTitle(game, images, musicTrack, transition, touchControls, progress) {
   return {
     entities: [],
 
     enter() {
       this.time = 0;
       this.hold = true;
+      this.playAlpha = progress.finished ? 1 : 0;
       if (touchControls) touchControls.hidden = true;
       if (game.camera && typeof game.camera.follow === 'function') {
         game.camera.follow(null);
@@ -65,6 +84,12 @@ export function createTitle(game, images, billyImage, musicTrack, transition, to
       if (Number.isFinite(dt) && dt > 0) this.time += dt;
       const muteChanged = handleMuteInput(game, input);
       if (transition.isBusy()) return;
+
+      if (!progress.finished) {
+        progress.update(dt);
+        return;
+      }
+      if (dt > 0) this.playAlpha = Math.min(1, this.playAlpha + dt / PLAY_FADE);
 
       // The key or finger that opened this screen must be released first.
       if (this.hold) {
@@ -83,25 +108,23 @@ export function createTitle(game, images, billyImage, musicTrack, transition, to
     draw(ctx) {
       if (!ctx) return;
       ctx.save();
-      ctx.fillStyle = '#07111a';
-      ctx.fillRect(0, 0, VIEW_W, VIEW_H);
-      ctx.imageSmoothingEnabled = true;
-      if (uiReady(images.background)) ctx.drawImage(images.background, 0, 0, VIEW_W, VIEW_H);
+      drawTitleBackdrop(ctx, images);
 
-      drawBilly(ctx, billyImage, BILLY_LEFT, Math.floor(this.time * IDLE_FPS) % IDLE_FRAMES);
-      drawBilly(ctx, billyImage, BILLY_RIGHT, BILLY_RIGHT.col);
+      drawBilly(ctx, images.billy, BILLY_LEFT, Math.floor(this.time * IDLE_FPS) % IDLE_FRAMES);
+      drawBilly(ctx, images.billy, BILLY_RIGHT, BILLY_RIGHT.col);
 
-      if (uiReady(images.logo)) ctx.drawImage(images.logo, LOGO.x, LOGO.y, LOGO.w, LOGO.h);
-
+      if (this.playAlpha < 1) drawLoadingBar(ctx, progress.shown, 1 - this.playAlpha);
       const wave = Math.sin(this.time * PULSE_SPEED);
       const radius = PLAY.radius * (1 + PLAY_PULSE * wave);
-      ctx.drawImage(images.play, PLAY.x - radius, PLAY.y - radius, radius * 2, radius * 2);
+      ctx.globalAlpha = this.playAlpha;
+      drawPlay(ctx, images.play, radius);
 
       if (uiReady(images.pressPlay)) {
-        ctx.globalAlpha = 0.7 + 0.3 * wave;
+        ctx.globalAlpha = this.playAlpha * (0.7 + 0.3 * wave);
         ctx.drawImage(images.pressPlay, PRESS_PLAY.x, PRESS_PLAY.y, PRESS_PLAY.w, PRESS_PLAY.h);
       }
       ctx.restore();
+      drawCredit(ctx);
       drawMuteButton(ctx, game);
       transition.draw(ctx);
     }

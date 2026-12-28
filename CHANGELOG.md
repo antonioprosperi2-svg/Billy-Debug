@@ -4,6 +4,22 @@ All notable changes to Billy Debug are documented in this file.
 
 The format is based on Keep a Changelog, and this project follows Semantic Versioning.
 
+## [0.1.50] - 2026-12-28
+
+### Added
+
+- Loading bar on the title screen, from 0% to 100%, in the place of the Play button. It follows the files really downloaded, and Play appears as soon as they are ready.
+- "Powered by BeeEngine" at the bottom of the title screen.
+
+### Changed
+
+- The title screen shows as soon as the page opens, while the game is still downloading.
+- An image that cannot load no longer stops the game from starting. If Billy's own image is missing, the level map can load it again.
+
+### Fixed
+
+- The title music no longer keeps playing under the level music when a phone is slow to give the sound back after the player returns to the page.
+
 ## [0.1.49] - 2026-12-28
 
 ### Added

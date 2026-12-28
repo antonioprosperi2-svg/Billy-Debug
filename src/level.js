@@ -341,6 +341,7 @@ export function handleMuteInput(game, input) {
 }
 
 let currentTrack = null;
+let waitingForAudio = false;
 // The last music a scene asked for, to start it again when the player comes back.
 let lastMusic = null;
 // A phone that has just woken up can crackle. The music waits a moment, then fades in slowly.
@@ -349,6 +350,21 @@ const WAKE_FADE = 2;
 let asleep = false;
 let wakeTimer = 0;
 
+// A phone can take seconds to give the sound back. Tracks asked for meanwhile would all start
+// together, so only the last one starts, when the sound is really back.
+function waitForAudio(game, fade) {
+  const { context } = game.audio;
+  if (!context || context.state === 'running') return false;
+  if (!waitingForAudio) {
+    waitingForAudio = true;
+    context.addEventListener('statechange', () => {
+      waitingForAudio = false;
+      if (lastMusic) playMusic(game, lastMusic.name, lastMusic.volume, fade);
+    }, { once: true });
+  }
+  return true;
+}
+
 // `name` is a loaded sound. Scenes ask on every frame, so a track that arrives late starts then.
 // Asking for the track that is already playing keeps it going, so a retry does not restart it.
 export function playMusic(game, name, volume, fade = 0.45) {
@@ -356,6 +372,7 @@ export function playMusic(game, name, volume, fade = 0.45) {
   lastMusic = { name, volume };
   if (name === currentTrack || asleep) return;
   if (!game || !game.audio || typeof game.audio.music !== 'function') return;
+  if (waitForAudio(game, fade)) return;
   if (!game.assets.getSound(name)) {
     // Silence is better than the music of the previous screen.
     if (currentTrack) game.audio.stop('music', 0.45);

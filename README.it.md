@@ -3,16 +3,17 @@
 ![Billy-Debug](https://beeenginejs.com/wp-content/uploads/2026/12/006bdc8b4ec868b21ae2199325cd8d391628ea632df0319d739286adf53bc2ca.png)
 # Billy Debug
 
-**Versione 0.1.49**. Il gioco è giocabile nel browser su PC e, in orizzontale, su telefono. Si può aprire su GitHub Pages.
+**Versione 0.1.50**. Il gioco è giocabile nel browser su PC e, in orizzontale, su telefono. Si può aprire su GitHub Pages.
 
 Billy Debug è un platform 2D. Billy è il figlio di [BeeEngine](https://www.npmjs.com/package/beeengine) e di BeeLadybug: attraversa livelli fatti di codice e sistema i bug con la chiave inglese. BeeEngine è il motore che esegue il gioco. BeeLadybug è la compagna di debug di BeeEngine, la console e l'overlay delle hitbox inclusi nel motore. Billy eredita entrambi: un personaggio che cammina nel codice, e un mondo che sembra una scheda in riparazione.
 
 Questo repository è il gioco. Non è un fork del motore.
 
-## Questa versione (0.1.49)
+## Questa versione (0.1.50)
 
 Il livello 01, Boot Sequence, è il primo stage giocabile.
 
+- Barra di caricamento: la schermata iniziale compare appena si apre la pagina, con una barra che segue i file davvero scaricati, da 0% a 100%. PLAY prende il suo posto appena tutto è pronto, senza attese aggiunte. Un file che non si carica non ferma la barra. In basso c'è la scritta **Powered by BeeEngine**.
 - I livelli si caricano quando servono: all'avvio il gioco scarica solo i file comuni e il prossimo livello da giocare. La mappa carica gli altri quando li scegli, e intanto mostra LOADING LEVEL. Se un livello non si carica, la mappa lo dice e puoi riprovare.
 - I suoni lenti non bloccano il gioco: dopo 4 secondi parte senza, e li usa appena arrivano.
 - Sfondo del livello 01 più leggero: l'immagine ora è in WebP, 88 KB invece di 485 KB, alle stesse dimensioni.
@@ -33,7 +34,7 @@ Il livello 01, Boot Sequence, è il primo stage giocabile.
 - Suono di Game Over: parte una volta quando si perde l'ultima vita. Il pulsante mute silenzia anche questo.
 - Il ragno pattuglia il passaggio in basso alla fine del livello 01. Lì il soffitto è più alto, così Billy può saltargli sopra.
 - Feedback quando si perde una vita: parte il suono hurt, lo schermo lampeggia di rosso e Billy lampeggia e fa un saltello per circa 0,5 secondi prima di ripartire. L'ultima vita porta ancora subito al Game Over. Il pulsante mute silenzia anche il suono hurt.
-- HUD delle vite: il livello 01 parte con 3 vite. Un pannello in alto a sinistra, dove c'era la scritta BILLY DEBUG, mostra Billy e tre coccinelle. Una vita rimasta usa la coccinella piena, e una vita persa usa la coccinella vuota. Toccare un nemico di lato, o cadere sotto il mondo, costa 1 vita. Dopo una breve pausa Billy riparte dallo spawn, premi e nemici si resettano, e lampeggia mentre è protetto. Game Over compare solo quando tutte e 3 le vite sono perse. Retry e Invio riportano 3 vite. L'HUD resta nascosto sulla schermata Game Over e durante la sequenza dell'obiettivo.
+- HUD delle vite: il livello 01 parte con 3 vite. Un pannello in alto a sinistra, dove c'era la scritta BILLY DEBUG, mostra Billy e tre coccinelle. Una vita rimasta usa la coccinella piena, e una vita persa usa la coccinella vuota. Toccare un nemico di lato, o cadere sotto il mondo, costa 1 vita. Dopo una breve pausa Billy riparte dall'inizio, o dal checkpoint se è acceso, i nemici si resettano, e lampeggia mentre è protetto. Game Over compare solo quando tutte e 3 le vite sono perse. Retry e Invio riportano 3 vite. L'HUD resta nascosto sulla schermata Game Over e durante la sequenza dell'obiettivo.
 - Obiettivo del livello 01: una chiave inglese fluttua sul punto `goal` di `maps/livell1.json`. Quando Billy la tocca, si ferma, guarda a destra e digita al computer per circa 1,5 secondi. Il computer è un arredo del layer `arredi`: viene disegnato e non è solido. Poi la chiave sparisce, Billy alza la chiave inglese, parte l'effetto di teletrasporto e lo schermo sfuma su **BUG 1/5 FIXED!** con i bit raccolti. Retry riavvia il livello 01 e Home apre la schermata iniziale. Prendere la chiave riproduce il suono del premio. Durante quella sequenza i nemici non possono ferire Billy, e lui non può cadere. Se la mappa non ha un oggetto `goal`, il livello si gioca come prima.
 - Effetti sonori di premio e di salto sul nemico. Raccogliere un bit riproduce il suono del premio, e saltare su un nemico riproduce il suono dello stomp. Un colpo di lato non riproduce lo stomp. Se i premi arrivano in fretta, il suono riparte invece di sovrapporsi.
 - Pulsanti touch 3D più grandi, disegnati dalle immagini, con un'area di tocco più ampia. Sinistra e destra stanno in basso a sinistra, il salto in basso a destra, e un pulsante premuto si disegna più piccolo e più scuro. I pulsanti sono semitrasparenti, così il livello si vede anche sotto, e quello premuto è più pieno.
@@ -45,7 +46,7 @@ Il livello 01, Boot Sequence, è il primo stage giocabile.
 - Il livello 01 ha quattro nemici: ragno, coccinella, drone e bruco. Saltargli sopra li sconfigge. Toccarli di lato costa 1 vita.
 - All'inizio del livello 01 Billy si presenta con un breve dialogo BeeDialogue.
 - Un salto premuto poco prima di atterrare viene ricordato e Billy salta appena tocca terra.
-- Cadere nel fosso costa 1 vita. Se restano vite, Billy torna all'inizio, con tutte le ricompense di nuovo al loro posto e il contatore a 0.
+- Cadere nel fosso costa 1 vita. Se restano vite, Billy riparte dall'inizio o dal checkpoint, e i bit raccolti restano raccolti.
 - Il casco e la testa di Billy restano interamente visibili ai bordi sinistro e destro del livello 01.
 - Billy sta sul terreno e sulle piattaforme. Non le attraversa cadendo. Il suo riquadro di collisione segue gli stivali visibili, così inizia a cadere appena gli stivali lasciano un bordo. Resta fermo sulla piattaforma, senza tremolio.
 - Cammina a sinistra e a destra, e salta. Il movimento è più deciso: camminata più veloce, salita scattante e caduta più pesante. Billy non può uscire dalla cima del livello.
@@ -126,7 +127,7 @@ Billy-Debug/
 ├── .nojekyll                  # GitHub Pages tiene node_modules e la import map
 ├── index.html                 # pagina, import map, canvas, controlli
 ├── manifest.webmanifest       # schermata Home: schermo intero, orizzontale
-├── package.json               # versione 0.1.49, dipendenza beeengine ^2.15.0
+├── package.json               # versione 0.1.50, dipendenza beeengine ^2.15.0
 ├── package-lock.json
 ├── CREDITS-AUDIO.md           # crediti di musica e suoni
 ├── assets/
@@ -181,6 +182,7 @@ Billy-Debug/
 │   └── livell1.json           # mappa Tiled del livello 01
 ├── src/
 │   ├── main.js                # avvio, file comuni, tastiera e controlli touch
+│   ├── loading-screen.js      # primo script della pagina: sfondo del titolo, barra di caricamento e credito
 │   ├── level-loader.js        # carica ogni livello quando serve
 │   ├── progress.js            # livelli superati, bit e punteggio, salvati nel browser
 │   ├── checkpoint.js          # terminale del checkpoint
@@ -201,7 +203,7 @@ Billy-Debug/
 
 Frame di `assets/billy.png`:
 
-| Riga | Frame | Uso in 0.1.49 |
+| Riga | Frame | Uso in 0.1.50 |
 | --- | --- | --- |
 | 1 | 0–3 | Idle |
 | 2 | 4–7 | Corsa |

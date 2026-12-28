@@ -10,9 +10,10 @@ function tilesetImages(mapJson) {
 /**
  * Loads each level the first time it is asked for, and keeps it.
  * `loadSound(name)` ends when the track is ready or is not worth waiting for. It never rejects.
+ * `track(promise)` is told about each file, and gives the same promise back.
  * `addScene(level, index)` receives the LEVELS entry plus its files. The level is ready when it ends.
  */
-export function createLevelLoader(game, loadSound, addScene) {
+export function createLevelLoader(game, loadSound, track, addScene) {
   const statuses = LEVELS.map(() => 'idle');
   const loads = [];
   const files = new Map();
@@ -29,7 +30,7 @@ export function createLevelLoader(game, loadSound, addScene) {
   }
 
   function loadImage(name) {
-    return once(name, () => game.assets.loadImage(name, new URL(`../assets/${name}`, import.meta.url).href));
+    return once(name, () => track(game.assets.loadImage(name, new URL(`../assets/${name}`, import.meta.url).href)));
   }
 
   async function loadMap(file) {
@@ -48,7 +49,7 @@ export function createLevelLoader(game, loadSound, addScene) {
     const level = LEVELS[index];
     try {
       const [map, backgroundImage, enemiesImage] = await Promise.all([
-        loadMap(level.map),
+        track(loadMap(level.map)),
         loadImage(level.background),
         loadImage(level.enemies),
         once(level.music, () => loadSound(level.music))

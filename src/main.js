@@ -2,6 +2,7 @@ import { BeeEngine } from 'beeengine';
 import { BeeTransition } from '../node_modules/beeengine/src/plugins/BeeTransition.js';
 import { createLevel, createLevelClear, silenceGame, wakeGame } from './level.js';
 import { createLevelLoader } from './level-loader.js';
+import { handOver, progress, titleImages, titleImagesLoaded } from './loading-screen.js';
 import { UNLOCKED_BY_ADDRESS } from './levels.js';
 import { nextLevel } from './progress.js';
 import { createTitle } from './title.js';
@@ -81,6 +82,7 @@ async function loadOptionalImage(game, name, url) {
     if (image && image.width > 0 && image.height > 0) return image;
     return null;
   } catch (error) {
+    console.warn(`The image ${name} could not be loaded.`);
     return null;
   }
 }
@@ -108,13 +110,6 @@ function showStatus(message) {
   if (!status) return;
   status.hidden = false;
   status.textContent = message;
-}
-
-function hideStatus() {
-  const status = document.getElementById('status');
-  if (!status) return;
-  status.textContent = '';
-  status.hidden = true;
 }
 
 function isTouchDevice() {
@@ -226,42 +221,53 @@ async function boot() {
   }
 
   try {
-    const image = (name) => game.assets.loadImage(name, assetUrl(`${name}.png`));
-    const optionalImage = (name, file = `${name}.png`) => loadOptionalImage(game, name, assetUrl(file));
-    const sound = (name) => loadSound(game, name);
+    const track = (promise) => progress.track(promise);
+    const loadBilly = () => game.assets.loadImage('billy', assetUrl('billy.png'));
+    // A missing picture does not stop the game: the screens draw without it.
+    const image = (name, file = `${name}.png`) => track(loadOptionalImage(game, name, assetUrl(file)));
+    const sound = (name) => track(loadSound(game, name));
+
+    // The title screen shows its pictures as they arrive.
+    const showOnTitle = async (key, pending) => {
+      titleImages[key] = await pending;
+      return titleImages[key];
+    };
+
+    titleImagesLoaded.forEach(track);
+    const billyLoading = showOnTitle('billy', image('billy'));
+    const playLoading = showOnTitle('play', image('ui-play'));
 
     const shared = loadGroup({
       touch: touchControls ? loadGroup({
-        left: optionalImage('touch-left'),
-        right: optionalImage('touch-right'),
-        action: optionalImage('touch-jump')
+        left: image('touch-left'),
+        right: image('touch-right'),
+        action: image('touch-jump')
       }) : null,
-      billy: image('billy'),
+      billy: billyLoading,
       reward: image('reward-bit'),
       ui: loadGroup({
         gameOver: image('ui-gameover'),
         retry: image('ui-retry'),
         home: image('ui-home'),
-        next: image('ui-play')
+        next: playLoading
       }),
       title: loadGroup({
-        background: optionalImage('title-bg', 'title-bg.webp'),
-        logo: optionalImage('title-logo'),
-        pressPlay: optionalImage('title-press-play')
+        early: Promise.all(titleImagesLoaded),
+        pressPlay: showOnTitle('pressPlay', image('title-press-play'))
       }),
       worldMap: loadGroup({
-        background: optionalImage('world-map', 'world-map.webp'),
-        button: optionalImage('ui-button-round'),
-        lock: optionalImage('ui-lock')
+        background: image('world-map', 'world-map.webp'),
+        button: image('ui-button-round'),
+        lock: image('ui-lock')
       }),
       lives: loadGroup({
-        panel: optionalImage('hud-lives-panel'),
-        billy: optionalImage('hud-billy'),
-        ladybug: optionalImage('life-ladybug')
+        panel: image('hud-lives-panel'),
+        billy: image('hud-billy'),
+        ladybug: image('life-ladybug')
       }),
       power: loadGroup({
-        billy: optionalImage('billy-powerup'),
-        core: optionalImage('powerup-core')
+        billy: image('billy-powerup'),
+        core: image('powerup-core')
       }),
       goal: loadGroup({
         typing: image('billy-typing'),
@@ -281,9 +287,18 @@ async function boot() {
     });
 
     const transition = new BeeTransition({ engine: game });
+    handOver();
+    game.scenes.add('title', createTitle(game, titleImages, 'music-title', transition, touchControls, progress));
+    watchPlayerLeaving(game);
+    game.setScene('title');
+    game.start();
+    canvas.focus();
+
     const run = { level: 0, collected: 0, total: 0 };
-    const levels = createLevelLoader(game, sound, async (level, i) => {
+    const levels = createLevelLoader(game, sound, track, async (level, i) => {
       const files = await shared;
+      // A level cannot be played without Billy. If he is missing, the map can ask for him again.
+      if (!files.billy) files.billy = await showOnTitle('billy', loadBilly());
       game.scenes.add(level.scene, createLevel(game, i, level, files.billy, files.reward, files.ui, files.sounds, files.goal, transition, run, files.lives, files.power));
     });
 
@@ -294,17 +309,10 @@ async function boot() {
     if (touchControls) touchControls.buttonImages = files.touch;
     // The Game Over menu uses the round button of the map.
     files.ui.round = files.worldMap.button;
-    const titleImages = { ...files.title, play: files.ui.next };
-
-    game.scenes.add('title', createTitle(game, titleImages, files.billy, files.titleTrack, transition, touchControls));
     const mapImages = { ...files.worldMap, home: files.ui.home, billy: files.lives.billy };
     game.scenes.add('world-map', createWorldMap(game, levels, mapImages, files.titleTrack, transition, touchControls));
     game.scenes.add('level-clear', createLevelClear(game, files.ui, transition, run));
-    watchPlayerLeaving(game);
-    game.setScene('title');
-    game.start();
-    hideStatus();
-    canvas.focus();
+    progress.finish();
   } catch (error) {
     const detail = error && error.message ? error.message : 'Unknown error';
     showStatus(`Billy could not start. Open this folder through a local server, then reload. ${detail}`);

@@ -4,16 +4,17 @@
 
 # Billy Debug
 
-**Version 0.1.49**. The game is playable in the browser on a PC and, in landscape, on a phone. It can be opened on GitHub Pages.
+**Version 0.1.50**. The game is playable in the browser on a PC and, in landscape, on a phone. It can be opened on GitHub Pages.
 
 Billy Debug is a 2D platform game. Billy is the child of [BeeEngine](https://www.npmjs.com/package/beeengine) and BeeLadybug: he crosses levels made of code and fixes bugs with his wrench. BeeEngine is the engine that runs the game. BeeLadybug is BeeEngine's debug companion, the console and hitbox overlay that ships inside the engine. Billy inherits both: a character who walks through code, and a world that looks like a board under repair.
 
 This repository is the game. It is not a fork of the engine.
 
-## This version (0.1.49)
+## This version (0.1.50)
 
 Level 01, Boot Sequence, is the first playable stage.
 
+- Loading bar: the title screen shows as soon as the page opens, with a bar that follows the files really downloaded, from 0% to 100%. PLAY takes its place as soon as everything is ready, with no added wait. A file that cannot load does not stop the bar. **Powered by BeeEngine** is shown at the bottom.
 - Levels load when they are needed: at startup the game downloads only the shared files and the next level to play. The map loads the others when you choose them, and shows LOADING LEVEL while you wait. If a level cannot load, the map says so and you can try again.
 - Slow sounds do not block the game: after 4 seconds it starts without them, and uses them as soon as they arrive.
 - Lighter Level 01 background: the image is now WebP, 88 KB instead of 485 KB, at the same size.
@@ -34,7 +35,7 @@ Level 01, Boot Sequence, is the first playable stage.
 - Game Over sound: it plays once when the last life is lost. The mute button also silences it.
 - The spider patrols the lower passage at the end of Level 01. The ceiling there is higher, so Billy can jump on it.
 - Feedback when a life is lost: a hurt sound plays, the screen flashes red and Billy blinks and hops for about 0.5 seconds before he respawns. The last life still goes straight to Game Over. The mute button also silences the hurt sound.
-- Lives HUD: Level 01 starts with 3 lives. A panel in the top-left corner, where the BILLY DEBUG title was, shows Billy and three ladybugs. A remaining life uses the full ladybug, and a lost life uses the empty ladybug. Touching an enemy from the side, or falling below the world, costs 1 life. After a short pause, Billy restarts at the spawn, rewards and enemies reset, and he blinks while he is protected. Game Over appears only when all 3 lives are lost. Retry and Enter restore 3 lives. The HUD stays hidden on the Game Over screen and during the goal sequence.
+- Lives HUD: Level 01 starts with 3 lives. A panel in the top-left corner, where the BILLY DEBUG title was, shows Billy and three ladybugs. A remaining life uses the full ladybug, and a lost life uses the empty ladybug. Touching an enemy from the side, or falling below the world, costs 1 life. After a short pause, Billy restarts at the spawn, or at the checkpoint once it is lit, enemies reset, and he blinks while he is protected. Game Over appears only when all 3 lives are lost. Retry and Enter restore 3 lives. The HUD stays hidden on the Game Over screen and during the goal sequence.
 - Level 01 goal: a wrench floats at the `goal` point in `maps/livell1.json`. When Billy touches it, he stops, faces right, and types at the computer for about 1.5 seconds. The computer is decoration on the `arredi` layer: it is drawn, and it is not solid. Then the wrench disappears, Billy raises the wrench, a teleport effect plays, and the screen fades to **BUG 1/5 FIXED!** with the bits collected. Retry restarts Level 01, and Home opens the title screen. Taking the wrench plays the reward sound. During that sequence enemies cannot hurt Billy, and he cannot fall. If the map has no `goal` object, the level plays as before.
 - Reward and stomp sound effects. Collecting a bit plays the reward sound, and jumping on an enemy plays the stomp sound. A side hit does not play the stomp. Fast pickups restart the reward sound instead of stacking it.
 - Bigger 3D touch buttons drawn from images, with a larger touch area. Left and right sit at the bottom-left, jump sits at the bottom-right, and a pressed button draws smaller and darker. The buttons are see-through, so the level stays visible under them, and a pressed button is more solid.
@@ -46,7 +47,7 @@ Level 01, Boot Sequence, is the first playable stage.
 - Level 01 has four enemies: spider, ladybug, drone, and caterpillar. Jump on them to defeat them. Touching one from the side costs 1 life.
 - At the start of Level 01, Billy introduces himself with a short BeeDialogue.
 - A jump pressed just before landing is remembered, and Billy jumps as soon as he touches the ground.
-- Falling into the pit costs 1 life. If lives remain, Billy returns to the start, with all rewards back and the counter at 0.
+- Falling into the pit costs 1 life. If lives remain, Billy starts again from the start or the checkpoint, and collected bits stay collected.
 - Billy's helmet and head stay fully visible at the left and right edges of Level 01.
 - Billy stands on the ground and on the platforms. He does not fall through them. His collision box matches his visible boots, so he starts falling as soon as his boots leave an edge. He stands steady on a platform, without jitter.
 - He walks left and right, and he jumps. Movement is brisk: a faster walk, a snappy rise, and a heavier fall. He cannot leave the top of the level.
@@ -127,7 +128,7 @@ Billy-Debug/
 ├── .nojekyll                  # GitHub Pages keeps node_modules and the import map
 ├── index.html                 # page, import map, canvas, controls
 ├── manifest.webmanifest       # home screen: fullscreen, landscape
-├── package.json               # version 0.1.49, dependency beeengine ^2.15.0
+├── package.json               # version 0.1.50, dependency beeengine ^2.15.0
 ├── package-lock.json
 ├── CREDITS-AUDIO.md           # music and sound credits
 ├── assets/
@@ -182,6 +183,7 @@ Billy-Debug/
 │   └── livell1.json           # Tiled map for Level 01
 ├── src/
 │   ├── main.js                # boot, shared files, keyboard and touch controls
+│   ├── loading-screen.js      # first script of the page: title backdrop, loading bar and credit
 │   ├── level-loader.js        # loads each level when it is needed
 │   ├── progress.js            # completed levels, bits and score, saved in the browser
 │   ├── checkpoint.js          # checkpoint terminal
@@ -202,7 +204,7 @@ Billy-Debug/
 
 `assets/billy.png` frames:
 
-| Row | Frames | Use in 0.1.49 |
+| Row | Frames | Use in 0.1.50 |
 | --- | --- | --- |
 | 1 | 0–3 | Idle |
 | 2 | 4–7 | Run |

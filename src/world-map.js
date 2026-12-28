@@ -180,7 +180,7 @@ export function createWorldMap(game, levels, images, musicTrack, transition, tou
       ctx.font = `600 20px ${FONT}`;
       ctx.fillText(caption(this.selected, levels.status(this.selected)), VIEW_W / 2, 457);
 
-      ctx.drawImage(images.home, HOME.x - HOME.radius, HOME.y - HOME.radius, HOME.radius * 2, HOME.radius * 2);
+      if (uiReady(images.home)) ctx.drawImage(images.home, HOME.x - HOME.radius, HOME.y - HOME.radius, HOME.radius * 2, HOME.radius * 2);
       ctx.restore();
       drawMuteButton(ctx, game);
       transition.draw(ctx);
