@@ -56,6 +56,20 @@ const ALL_LEVELS = [
       'Careful, there is nothing under the servers.'
     ],
     draft: true
+  },
+  {
+    scene: 'level-four',
+    name: 'DATA VOLCANO',
+    map: 'livell4.json',
+    background: 'bg-level4.webp',
+    enemies: 'enemies-level4.png',
+    music: 'music-level1',
+    doubleJump: true,
+    intro: [
+      'Warning: the Data Volcano is overheating!',
+      'Mind the gaps and keep moving.'
+    ],
+    draft: true
   }
 ];
 

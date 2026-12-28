@@ -4,6 +4,13 @@ All notable changes to Billy Debug are documented in this file.
 
 The format is based on Keep a Changelog, and this project follows Semantic Versioning.
 
+## [0.1.51] - 2026-12-28
+
+### Added
+
+- Level 04, Data Volcano, as a draft: a starter Tiled map (`maps/livell4.json`) with its own background, tiles and enemies, 30 bits, a metal bridge, one Energy Core and the goal. Players do not see it yet; open the game with `?test=1` or `?level=4`.
+
+
 ## [0.1.50] - 2026-12-28
 
 ### Added
