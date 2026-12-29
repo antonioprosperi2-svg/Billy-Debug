@@ -3,13 +3,13 @@
 ![Billy-Debug](https://beeenginejs.com/wp-content/uploads/2026/12/006bdc8b4ec868b21ae2199325cd8d391628ea632df0319d739286adf53bc2ca.png)
 # Billy Debug
 
-**Versione 0.1.52**. Il gioco è giocabile nel browser su PC e, in orizzontale, su telefono. Si può aprire su GitHub Pages.
+**Versione 0.1.53**. Il gioco è giocabile nel browser su PC e, in orizzontale, su telefono. Si può aprire su GitHub Pages.
 
 Billy Debug è un platform 2D. Billy è il figlio di [BeeEngine](https://www.npmjs.com/package/beeengine) e di BeeLadybug: attraversa livelli fatti di codice e sistema i bug con la chiave inglese. BeeEngine è il motore che esegue il gioco. BeeLadybug è la compagna di debug di BeeEngine, la console e l'overlay delle hitbox inclusi nel motore. Billy eredita entrambi: un personaggio che cammina nel codice, e un mondo che sembra una scheda in riparazione.
 
 Questo repository è il gioco. Non è un fork del motore.
 
-## Questa versione (0.1.52)
+## Questa versione (0.1.53)
 
 Il livello 01, Boot Sequence, è il primo stage giocabile.
 
@@ -64,16 +64,18 @@ Non in questa versione: il suono di atterraggio. `assets/tiles.jpeg` è un rifer
 
 Una piattaforma glitch è solida per 1,6 s, lampeggia per 0,5 s come avviso (è ancora solida), poi si spegne per 1,0 s, e ricomincia. Se si spegne sotto Billy, lui cade. Non si riaccende finché Billy è dentro il suo spazio.
 
-Un terminale è un piccolo schermo con un **404** rosso. Quando Billy lo tocca diventa verde, mostra **200 OK** e compare **BUG FIXED!**. Ogni terminale ripara solo le piattaforme glitch alla sua destra, fino al terminale successivo. Restano solide anche se perdi una vita. Retry, Restart level e riaprire il livello dalla mappa le rompono di nuovo.
+Un terminale è un piccolo schermo con un **404** rosso. Quando Billy lo tocca diventa verde, mostra **200 OK** e compare **BUG FIXED!**. Ogni terminale ripara solo la piattaforma glitch più vicina, a sinistra o a destra. Quella piattaforma resta solida anche se perdi una vita. Retry, Restart level e riaprire il livello dalla mappa la rompono di nuovo.
 
 Per aggiungerli in Tiled (non servono nomi né proprietà):
 
-1. Seleziona il livello oggetti `glitch` e disegna dei rettangoli con lo strumento Rettangolo. Ogni rettangolo è una piattaforma glitch.
-2. Seleziona il livello oggetti `terminal` e aggiungi dei punti con lo strumento Punto, sul terreno o poco sopra. Ogni punto è un terminale: mettine quanti vuoi.
-3. Metti ogni terminale a sinistra delle piattaforme che deve riparare.
+1. Seleziona il livello oggetti `glitch` e disegna dei rettangoli con lo strumento Rettangolo. Ogni rettangolo è una piattaforma glitch:
+   - sopra dei tile di terreno, sono quei tile a glitchare: lampeggiano, spariscono e tornano;
+   - nel vuoto, lì viene disegnata una piattaforma nuova.
+2. Seleziona il livello oggetti `terminal` e aggiungi dei punti con lo strumento Punto, sul terreno o poco sopra. Ogni punto è un terminale.
+3. Metti il terminale più vicino alla piattaforma che deve riparare che a qualsiasi altra.
 4. Salva la mappa in JSON e ricarica il gioco.
 
-Tutte e quattro le mappe hanno già i due livelli. Una piattaforma a sinistra del primo terminale non si ripara mai. Disegna le piattaforme dove non ci sono tile, a multipli di 32 px (il gioco arrotonda alla griglia). Controlla che ogni terminale si possa raggiungere mentre le sue piattaforme sono ancora guaste, e non mettere nemici di terra sulle piattaforme glitch: le ignorano e si posano sul terreno sotto.
+Tutte e quattro le mappe hanno già i due livelli. Una piattaforma che nessun terminale ha come più vicina non si ripara mai. I rettangoli sono arrotondati alla griglia di 32 px. Controlla che ogni terminale si possa raggiungere mentre la sua piattaforma è ancora guasta. I nemici ignorano il glitch: tienili lontani dalle piattaforme glitch.
 
 ## Controlli
 
@@ -144,7 +146,7 @@ Billy-Debug/
 ├── .nojekyll                  # GitHub Pages tiene node_modules e la import map
 ├── index.html                 # pagina, import map, canvas, controlli
 ├── manifest.webmanifest       # schermata Home: schermo intero, orizzontale
-├── package.json               # versione 0.1.52, dipendenza beeengine ^2.15.0
+├── package.json               # versione 0.1.53, dipendenza beeengine ^2.15.0
 ├── package-lock.json
 ├── CREDITS-AUDIO.md           # crediti di musica e suoni
 ├── assets/
@@ -227,7 +229,7 @@ Billy-Debug/
 
 Frame di `assets/billy.png`:
 
-| Riga | Frame | Uso in 0.1.52 |
+| Riga | Frame | Uso in 0.1.53 |
 | --- | --- | --- |
 | 1 | 0–3 | Idle |
 | 2 | 4–7 | Corsa |

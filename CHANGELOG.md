@@ -4,6 +4,14 @@ All notable changes to Billy Debug are documented in this file.
 
 The format is based on Keep a Changelog, and this project follows Semantic Versioning.
 
+## [0.1.53] - 2026-12-29
+
+### Changed
+
+- A rectangle in the `glitch` layer drawn over ground tiles now turns those tiles into a glitch platform: they flicker, lose their collision, and come back. Over empty space it still adds a platform.
+- A terminal fixes only the glitch platform nearest to it.
+- The flicker is stronger, with a white flash, a wider color split, and a clearer outline while the platform is off.
+
 ## [0.1.52] - 2026-12-29
 
 ### Added

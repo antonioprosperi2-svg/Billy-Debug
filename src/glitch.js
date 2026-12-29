@@ -1,7 +1,8 @@
 // Glitch platforms turn off and on until Billy reaches their terminal.
 // In Tiled: rectangles in an object layer called "glitch", and points in an object
-// layer called "terminal". The objects need no name and no property. A terminal fixes
-// the platforms to its right, up to the next terminal.
+// layer called "terminal". The objects need no name and no property. A rectangle over
+// ground tiles turns those tiles into a glitch platform; over empty space it adds one.
+// A terminal fixes only the glitch platform nearest to it.
 import { solidUnder } from './enemies.js';
 
 const PLATFORM_LAYER = 'glitch';
@@ -77,54 +78,144 @@ function groundTiles(mapJson) {
 }
 
 // Rectangles are snapped to the 32 px grid.
-function readPlatform(object) {
-  const snap = (value) => Math.round(value / TILE) * TILE;
+function readRect(object) {
+  const snap = (value) => Math.round(value / TILE);
   return {
-    x: snap(object.x),
-    y: snap(object.y),
-    width: Math.max(TILE, snap(object.width)),
-    height: Math.max(TILE, snap(object.height)),
-    solid: null
+    column: snap(object.x),
+    row: snap(object.y),
+    columns: Math.max(1, snap(object.width)),
+    rows: Math.max(1, snap(object.height))
   };
 }
 
-// The last terminal left of the platform's center. Platforms before the first one have none.
-function terminalFor(terminals, platform) {
-  const center = platform.x + platform.width / 2;
-  return terminals.filter((terminal) => terminal.x < center).pop() || null;
+const tileLayers = (mapJson) => ((mapJson && mapJson.layers) || [])
+  .filter((layer) => layer && layer.type === 'tilelayer' && Array.isArray(layer.data));
+
+const gidAt = (layer, column, row) => (column < 0 || column >= layer.width || row < 0 || row >= layer.height
+  ? 0 : layer.data[row * layer.width + column]);
+
+const keyOf = ({ column, row }) => `${column},${row}`;
+
+// The ground tiles under the rectangle, with the decorations drawn on them.
+function groundCells(mapJson, { column, row, columns, rows }) {
+  const layers = tileLayers(mapJson);
+  const ground = layers.filter((layer) => String(layer.name).toLowerCase() === 'platforms');
+  const cells = [];
+  for (let y = row; y < row + rows; y++) {
+    for (let x = column; x < column + columns; x++) {
+      if (!ground.some((layer) => gidAt(layer, x, y))) continue;
+      cells.push({ column: x, row: y, gids: layers.map((layer) => gidAt(layer, x, y)).filter(Boolean) });
+    }
+  }
+  return cells;
+}
+
+// A new platform over empty space, built like the islands of the level.
+function newCells({ column, row, columns, rows }, tiles) {
+  const cells = [];
+  for (let y = 0; y < rows; y++) {
+    const line = tiles[y === 0 ? 0 : y === rows - 1 ? 2 : 1];
+    for (let x = 0; x < columns; x++) {
+      const gid = line[columns === 1 ? 1 : x === 0 ? 0 : x === columns - 1 ? 2 : 1];
+      cells.push({ column: column + x, row: row + y, gids: [gid] });
+    }
+  }
+  return cells;
+}
+
+// Joins cells into as few rectangles as it can: runs in a row, then equal runs below them.
+function rectanglesOf(cells) {
+  const rectangles = [];
+  const sorted = [...cells].sort((a, b) => a.row - b.row || a.column - b.column);
+  const runs = [];
+  for (const { column, row } of sorted) {
+    const run = runs[runs.length - 1];
+    if (run && run.row === row && run.column + run.columns === column) run.columns++;
+    else runs.push({ column, row, columns: 1 });
+  }
+  for (const run of runs) {
+    const above = rectangles.find((r) => r.column === run.column && r.columns === run.columns && r.row + r.rows === run.row);
+    if (above) above.rows++;
+    else rectangles.push({ ...run, rows: 1 });
+  }
+  return rectangles;
+}
+
+const solidFor = ({ column, row, columns, rows }, addSolid) => addSolid(column * TILE, row * TILE, columns * TILE, rows * TILE);
+
+// Takes the glitch cells out of the ground, so that their collision can be switched off.
+function cutGround(ground, holes, addSolid) {
+  for (const solid of ground) {
+    const kept = [];
+    let cut = false;
+    for (let row = solid.worldY / TILE; row < (solid.worldY + solid.height) / TILE; row++) {
+      for (let column = solid.worldX / TILE; column < (solid.worldX + solid.width) / TILE; column++) {
+        if (holes.has(keyOf({ column, row }))) cut = true;
+        else kept.push({ column, row });
+      }
+    }
+    if (!cut) continue;
+    solid.active = false;
+    for (const rectangle of rectanglesOf(kept)) solidFor(rectangle, addSolid);
+  }
+}
+
+// From a point to the closest edge of the platform.
+function distanceTo({ x, y }, platform) {
+  const dx = Math.max(platform.x - x, 0, x - platform.x - platform.width);
+  const dy = Math.max(platform.y - y, 0, y - platform.y - platform.height);
+  return Math.hypot(dx, dy);
 }
 
 /**
- * The glitch platforms and terminals of one run. `solids` is the static ground.
+ * The glitch platforms and terminals of one run. `ground` is the solids of the ground tiles.
  * `addSolid(x, y, width, height)` makes a solid and gives it back.
  */
-export function createGlitch(mapJson, solids, addSolid) {
-  const platforms = objectsIn(mapJson, PLATFORM_LAYER).filter(isRectangle).map(readPlatform);
-  for (const platform of platforms) {
-    platform.solid = addSolid(platform.x, platform.y, platform.width, platform.height);
+export function createGlitch(mapJson, ground, addSolid) {
+  const tiles = groundTiles(mapJson);
+  const taken = new Set();
+  const platforms = [];
+  for (const object of objectsIn(mapJson, PLATFORM_LAYER).filter(isRectangle)) {
+    const rectangle = readRect(object);
+    const found = groundCells(mapJson, rectangle);
+    const cells = (found.length > 0 ? found : newCells(rectangle, tiles)).filter((cell) => !taken.has(keyOf(cell)));
+    if (cells.length === 0) continue;
+    for (const cell of cells) taken.add(keyOf(cell));
+    const left = Math.min(...cells.map((cell) => cell.column)) * TILE;
+    const top = Math.min(...cells.map((cell) => cell.row)) * TILE;
+    platforms.push({
+      x: left,
+      y: top,
+      width: (Math.max(...cells.map((cell) => cell.column)) + 1) * TILE - left,
+      height: (Math.max(...cells.map((cell) => cell.row)) + 1) * TILE - top,
+      cells,
+      onGround: found.length > 0,
+      fixed: false,
+      solids: []
+    });
   }
+
+  cutGround(ground, taken, addSolid);
+  for (const platform of platforms) {
+    platform.solids = rectanglesOf(platform.cells).map((rectangle) => solidFor(rectangle, addSolid));
+  }
+
   // A terminal stands on the ground below its point, and never inside a glitch platform.
-  const ground = [...solids, ...platforms.map((platform) => platform.solid)];
+  const floor = [...ground, ...platforms.filter((platform) => !platform.onGround).flatMap((platform) => platform.solids)];
   const terminals = objectsIn(mapJson, TERMINAL_LAYER)
     .filter((object) => object.point === true)
     .map((object) => {
-      const below = solidUnder(ground, object.x, object.y);
-      return { x: object.x, y: below && below.worldY > 0 ? below.worldY : object.y, fixed: false, time: 0 };
-    })
-    .sort((a, b) => a.x - b.x);
-  for (const platform of platforms) platform.terminal = terminalFor(terminals, platform);
-  return {
-    platforms,
-    terminals,
-    tiles: platforms.length > 0 ? groundTiles(mapJson) : null,
-    clock: 0,
-    messageTime: 0
-  };
+      const below = solidUnder(floor, object.x, object.y);
+      const terminal = { x: object.x, y: below && below.worldY > 0 ? below.worldY : object.y, fixed: false, time: 0 };
+      terminal.platform = [...platforms].sort((a, b) => distanceTo(terminal, a) - distanceTo(terminal, b))[0] || null;
+      return terminal;
+    });
+  return { platforms, terminals, clock: 0, messageTime: 0 };
 }
 
 /** 'fixed', 'solid', 'warning' (still solid), or 'off'. */
 export function platformState(glitch, platform) {
-  if (platform.terminal && platform.terminal.fixed) return 'fixed';
+  if (platform.fixed) return 'fixed';
   const time = glitch.clock % (SOLID_TIME + WARNING_TIME + OFF_TIME);
   if (time < SOLID_TIME) return 'solid';
   return time < SOLID_TIME + WARNING_TIME ? 'warning' : 'off';
@@ -135,14 +226,15 @@ function overlaps(billy, x, y, width, height) {
     && billy.worldY < y + height && billy.worldY + billy.height > y;
 }
 
+const isOn = (platform) => platform.solids.every((solid) => solid.active);
+
 function applySolids(glitch, billy) {
   for (const platform of glitch.platforms) {
-    if (platformState(glitch, platform) === 'off') {
-      platform.solid.active = false;
-    } else if (!platform.solid.active) {
-      // It does not come back on top of Billy, which would push him through the level.
-      platform.solid.active = !billy || !overlaps(billy, platform.x, platform.y, platform.width, platform.height);
-    }
+    const off = platformState(glitch, platform) === 'off';
+    if (!off && isOn(platform)) continue;
+    // It does not come back on top of Billy, which would push him through the level.
+    const inside = !off && billy && platform.solids.some((s) => overlaps(billy, s.worldX, s.worldY, s.width, s.height));
+    for (const solid of platform.solids) solid.active = !off && !inside;
   }
 }
 
@@ -157,6 +249,7 @@ export function updateGlitch(glitch, billy, dt) {
     const { x, y } = terminal;
     if (terminal.fixed || !overlaps(billy, x - SCREEN_W / 2, y - SCREEN_LIFT, SCREEN_W, SCREEN_LIFT)) continue;
     terminal.fixed = true;
+    if (terminal.platform) terminal.platform.fixed = true;
     terminal.time = 0;
     glitch.messageTime = MESSAGE_TIME;
     fixedNow = true;
@@ -176,26 +269,35 @@ export function restartGlitchCycle(glitch) {
 export function resetGlitch(glitch) {
   if (!glitch) return;
   for (const terminal of glitch.terminals) terminal.fixed = false;
+  for (const platform of glitch.platforms) platform.fixed = false;
   glitch.messageTime = 0;
   restartGlitchCycle(glitch);
 }
 
-// The platform as one picture, and its silhouette in two colors for the color split.
-// Returns null until the tile images are there.
-function platformArt(engine, tilemap, tiles, { width, height }) {
+/** The tile layers as the engine draws them, without the tiles that glitch. */
+export function hideGlitchTiles(mapJson, glitch) {
+  const cells = glitch.platforms.flatMap((platform) => platform.cells);
+  return tileLayers(mapJson).map((layer) => {
+    const data = [...layer.data];
+    for (const { column, row } of cells) {
+      if (column >= 0 && column < layer.width && row >= 0 && row < layer.height) data[row * layer.width + column] = 0;
+    }
+    return { ...layer, data };
+  });
+}
+
+// The platform as one picture, and its silhouette in three colors for the flash and the
+// color split. Returns null until the tile images are there.
+function platformArt(engine, tilemap, { x, y, width, height, cells }) {
   const sheet = () => Object.assign(document.createElement('canvas'), { width, height });
   const normal = sheet();
   const ctx = normal.getContext('2d');
-  const columns = width / TILE;
-  const rows = height / TILE;
-  for (let row = 0; row < rows; row++) {
-    const line = tiles[row === 0 ? 0 : row === rows - 1 ? 2 : 1];
-    for (let column = 0; column < columns; column++) {
-      const gid = line[columns === 1 ? 1 : column === 0 ? 0 : column === columns - 1 ? 2 : 1];
+  for (const { column, row, gids } of cells) {
+    for (const gid of gids) {
       const tile = tilemap.tileLookup.get(gid & 0x1fffffff);
       const image = tile && engine.assets.getImage(tile.imageName);
       if (!image) return null;
-      ctx.drawImage(image, tile.sx, tile.sy, tile.width, tile.height, column * TILE, row * TILE, TILE, TILE);
+      ctx.drawImage(image, tile.sx, tile.sy, tile.width, tile.height, column * TILE - x, row * TILE - y, TILE, TILE);
     }
   }
   const tinted = (color) => {
@@ -207,11 +309,11 @@ function platformArt(engine, tilemap, tiles, { width, height }) {
     paint.fillRect(0, 0, width, height);
     return copy;
   };
-  return { normal, cyan: tinted(CYAN), magenta: tinted(MAGENTA) };
+  return { normal, cyan: tinted(CYAN), magenta: tinted(MAGENTA), white: tinted('#ffffff') };
 }
 
 function drawPlatform(ctx, engine, tilemap, glitch, platform) {
-  platform.art = platform.art || platformArt(engine, tilemap, glitch.tiles, platform);
+  platform.art = platform.art || platformArt(engine, tilemap, platform);
   const { art, x, y, width, height } = platform;
   if (!art) return;
   const state = platformState(glitch, platform);
@@ -220,35 +322,44 @@ function drawPlatform(ctx, engine, tilemap, glitch, platform) {
     return;
   }
   // A platform still waiting for Billy to leave it looks switched off.
-  const look = state !== 'off' && !platform.solid.active ? 'off' : state;
-  // The pattern changes 16 times a second.
-  const tick = Math.floor(glitch.clock * 16);
+  const look = state !== 'off' && !isOn(platform) ? 'off' : state;
+  // 12 steps a second: slow enough to be seen on a small screen.
+  const tick = Math.floor(glitch.clock * 12);
   const noise = (seed) => Math.sin((tick + 1) * 12.9898 + seed * 78.233 + x);
 
   ctx.save();
-  // Color split: a cyan and a magenta copy peek out on the two sides.
-  const split = look === 'warning' ? 7 : look === 'solid' ? 2 + Math.round(Math.abs(noise(1)) * 2) : 3;
-  ctx.globalAlpha = look === 'off' ? 0.12 : 0.6;
-  ctx.drawImage(art.cyan, x - split, y);
-  ctx.drawImage(art.magenta, x + split, y);
-  // Flicker: often while warning, now and then while solid.
-  const dim = look === 'warning' ? tick % 2 === 0 : noise(5) > 0.85;
-  ctx.globalAlpha = look === 'off' ? 0.14 : dim ? 0.55 : 1;
+  // Color split: a cyan and a magenta copy stick out on the two sides.
+  const split = look === 'warning' ? 12 : look === 'off' ? 6 : 5 + Math.round(noise(1) * 2);
+  ctx.globalAlpha = look === 'off' ? 0.25 : 0.85;
+  ctx.drawImage(art.cyan, x - split, y - (look === 'warning' ? 2 : 0));
+  ctx.drawImage(art.magenta, x + split, y + (look === 'warning' ? 2 : 0));
+  ctx.globalAlpha = look === 'off' ? 0.14 : 1;
   ctx.drawImage(art.normal, x, y);
 
-  if (look === 'warning') {
-    // Slices of the platform jump sideways.
-    ctx.globalAlpha = 1;
-    for (let i = 0; i < 3; i++) {
-      const sliceY = Math.floor(Math.abs(noise(i + 7)) * (height - 5));
-      ctx.drawImage(art.normal, 0, sliceY, width, 5, x + Math.round(noise(i) * 9), y + sliceY, width, 5);
-    }
-  } else if (look === 'off') {
-    ctx.globalAlpha = 1;
-    ctx.strokeStyle = 'rgba(255, 61, 240, 0.35)';
-    ctx.lineWidth = 1;
+  if (look === 'off') {
+    ctx.globalAlpha = 0.75;
+    ctx.strokeStyle = MAGENTA;
+    ctx.lineWidth = 2;
     ctx.setLineDash([6, 6]);
-    ctx.strokeRect(x + 0.5, y + 0.5, width - 1, height - 1);
+    ctx.strokeRect(x + 1, y + 1, width - 2, height - 2);
+    ctx.restore();
+    return;
+  }
+
+  // A white flash: every other step while warning, twice a second while solid.
+  const flash = look === 'warning' ? (tick % 2 === 0 ? 0.85 : 0) : (tick % 6 === 0 ? 0.6 : 0);
+  if (flash > 0) {
+    ctx.globalAlpha = flash;
+    ctx.drawImage(art.white, x, y);
+  }
+  // Slices of the platform jump sideways.
+  ctx.globalAlpha = 1;
+  const slices = look === 'warning' ? 4 : 1;
+  const thick = 6;
+  for (let i = 0; i < slices; i++) {
+    const sliceY = Math.floor(Math.abs(noise(i + 7)) * (height - thick));
+    const shift = Math.round(noise(i) * (look === 'warning' ? 16 : 8));
+    ctx.drawImage(i % 2 ? art.cyan : art.normal, 0, sliceY, width, thick, x + shift, y + sliceY, width, thick);
   }
   ctx.restore();
 }
@@ -293,7 +404,10 @@ function drawTerminal(ctx, { x, y, fixed, time }) {
 /** Platforms and terminals, in level coordinates. */
 export function drawGlitch(ctx, engine, tilemap, glitch) {
   if (!glitch) return;
+  ctx.save();
+  ctx.imageSmoothingEnabled = false;
   for (const platform of glitch.platforms) drawPlatform(ctx, engine, tilemap, glitch, platform);
+  ctx.restore();
   for (const terminal of glitch.terminals) drawTerminal(ctx, terminal);
 }
 

@@ -4,13 +4,13 @@
 
 # Billy Debug
 
-**Version 0.1.52**. The game is playable in the browser on a PC and, in landscape, on a phone. It can be opened on GitHub Pages.
+**Version 0.1.53**. The game is playable in the browser on a PC and, in landscape, on a phone. It can be opened on GitHub Pages.
 
 Billy Debug is a 2D platform game. Billy is the child of [BeeEngine](https://www.npmjs.com/package/beeengine) and BeeLadybug: he crosses levels made of code and fixes bugs with his wrench. BeeEngine is the engine that runs the game. BeeLadybug is BeeEngine's debug companion, the console and hitbox overlay that ships inside the engine. Billy inherits both: a character who walks through code, and a world that looks like a board under repair.
 
 This repository is the game. It is not a fork of the engine.
 
-## This version (0.1.52)
+## This version (0.1.53)
 
 Level 01, Boot Sequence, is the first playable stage.
 
@@ -65,16 +65,18 @@ Not in this version: the landing sound. `assets/tiles.jpeg` is a style reference
 
 A glitch platform is solid for 1.6 s, flickers for 0.5 s as a warning (still solid), then is off for 1.0 s, and repeats. When it goes off under Billy, he falls. It does not come back while Billy is inside it.
 
-A terminal is a small screen showing a red **404**. When Billy touches it, it turns green, shows **200 OK**, and **BUG FIXED!** appears. Each terminal fixes only the glitch platforms to its right, up to the next terminal. They stay solid after a lost life. Retry, Restart level, and opening the level from the map break them again.
+A terminal is a small screen showing a red **404**. When Billy touches it, it turns green, shows **200 OK**, and **BUG FIXED!** appears. Each terminal fixes only the glitch platform nearest to it, to the left or to the right. That platform stays solid after a lost life. Retry, Restart level, and opening the level from the map break it again.
 
 To add them in Tiled (no names and no properties are needed):
 
-1. Select the object layer `glitch` and draw rectangles with the Rectangle tool. Every rectangle is a glitch platform.
-2. Select the object layer `terminal` and add points with the Point tool, on or just above the ground. Every point is a terminal; add as many as you like.
-3. Put each terminal to the left of the platforms it has to fix.
+1. Select the object layer `glitch` and draw rectangles with the Rectangle tool. Every rectangle is a glitch platform:
+   - over ground tiles, those tiles glitch: they flicker, disappear, and come back;
+   - over empty space, a new platform is drawn there.
+2. Select the object layer `terminal` and add points with the Point tool, on or just above the ground. Every point is a terminal.
+3. Put a terminal closer to the platform it has to fix than to any other one.
 4. Save the map as JSON and reload the game.
 
-All four maps already have both layers. A platform left of the first terminal is never fixed. Draw platforms where there are no tiles, in multiples of 32 px (the game rounds to the grid). Make each terminal reachable while its platforms are still glitching, and do not put ground enemies on glitch platforms: they ignore them and stand on the ground below.
+All four maps already have both layers. A platform with no terminal near it, because another one is nearer, is never fixed. Rectangles are rounded to the 32 px grid. Make each terminal reachable while its platform is still glitching. Enemies ignore the glitch: keep them off glitch platforms.
 
 ## Controls
 
@@ -145,7 +147,7 @@ Billy-Debug/
 ├── .nojekyll                  # GitHub Pages keeps node_modules and the import map
 ├── index.html                 # page, import map, canvas, controls
 ├── manifest.webmanifest       # home screen: fullscreen, landscape
-├── package.json               # version 0.1.52, dependency beeengine ^2.15.0
+├── package.json               # version 0.1.53, dependency beeengine ^2.15.0
 ├── package-lock.json
 ├── CREDITS-AUDIO.md           # music and sound credits
 ├── assets/
@@ -228,7 +230,7 @@ Billy-Debug/
 
 `assets/billy.png` frames:
 
-| Row | Frames | Use in 0.1.52 |
+| Row | Frames | Use in 0.1.53 |
 | --- | --- | --- |
 | 1 | 0–3 | Idle |
 | 2 | 4–7 | Run |

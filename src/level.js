@@ -9,6 +9,7 @@ import {
   createGlitch,
   drawGlitch,
   drawGlitchMessage,
+  hideGlitchTiles,
   resetGlitch,
   restartGlitchCycle,
   updateGlitch
@@ -1052,11 +1053,12 @@ export function createLevel(game, levelIndex, level, billyImage, rewardImage, ui
       game.collisions.createGroup('solids');
       game.collisions.solid('player', 'solids');
 
+      const ground = [];
       const colliders = tilemap && typeof tilemap.getColliders === 'function' ? tilemap.getColliders() : [];
       for (let i = 0; i < colliders.length; i++) {
         const collider = colliders[i];
         if (!collider || !(collider.width > 0) || !(collider.height > 0)) continue;
-        addSolid(game, solids, collider.x, collider.y, collider.width, collider.height);
+        ground.push(addSolid(game, solids, collider.x, collider.y, collider.width, collider.height));
       }
 
       addSolid(game, solids, SPRITE_SIDE_INSET - WALL, 0, WALL, worldHeight);
@@ -1139,8 +1141,10 @@ export function createLevel(game, levelIndex, level, billyImage, rewardImage, ui
       const spawned = readEnemies(mapJson, solids);
       this.enemies = spawned.filter((enemy) => !patrolNearSpawn(enemy, spawn.x));
       this.checkpoint = createCheckpoint(mapJson, solids, this.enemies, worldWidth);
-      // Added last: the start, the enemies, and the checkpoint only use ground that stays.
-      this.glitch = createGlitch(mapJson, solids.slice(), (x, y, width, height) => addSolid(game, solids, x, y, width, height));
+      // Added last: the start, the enemies, and the checkpoint see the ground as the map has it.
+      this.glitch = createGlitch(mapJson, ground, (x, y, width, height) => addSolid(game, solids, x, y, width, height));
+      // The engine must not draw the tiles that glitch. It draws the layers it is given.
+      if (tilemap) tilemap.layers = hideGlitchTiles(mapJson, this.glitch);
       this.safeTimer = 1.0;
       this.lives = START_LIVES;
       this.hudTime = 0;
