@@ -54,7 +54,12 @@ export function createLevelLoader(game, loadSound, track, addScene) {
         loadImage(level.enemies),
         once(level.music, () => loadSound(level.music))
       ]);
-      await addScene({ ...level, ...map, backgroundImage, enemiesImage }, index);
+      let bossImages = null;
+      if (level.boss) {
+        const [sheet, projectiles] = await Promise.all([loadImage(level.boss.sheet), loadImage(level.boss.projectiles)]);
+        bossImages = { sheet, projectiles };
+      }
+      await addScene({ ...level, ...map, backgroundImage, enemiesImage, bossImages }, index);
       statuses[index] = 'ready';
     } catch (error) {
       console.warn(`Level ${index + 1} could not be loaded.`, error);

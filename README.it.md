@@ -3,13 +3,13 @@
 ![Billy-Debug](https://beeenginejs.com/wp-content/uploads/2026/12/006bdc8b4ec868b21ae2199325cd8d391628ea632df0319d739286adf53bc2ca.png)
 # Billy Debug
 
-**Versione 0.1.53**. Il gioco è giocabile nel browser su PC e, in orizzontale, su telefono. Si può aprire su GitHub Pages.
+**Versione 0.1.54**. Il gioco è giocabile nel browser su PC e, in orizzontale, su telefono. Si può aprire su GitHub Pages.
 
 Billy Debug è un platform 2D. Billy è il figlio di [BeeEngine](https://www.npmjs.com/package/beeengine) e di BeeLadybug: attraversa livelli fatti di codice e sistema i bug con la chiave inglese. BeeEngine è il motore che esegue il gioco. BeeLadybug è la compagna di debug di BeeEngine, la console e l'overlay delle hitbox inclusi nel motore. Billy eredita entrambi: un personaggio che cammina nel codice, e un mondo che sembra una scheda in riparazione.
 
 Questo repository è il gioco. Non è un fork del motore.
 
-## Questa versione (0.1.53)
+## Questa versione (0.1.54)
 
 Il livello 01, Boot Sequence, è il primo stage giocabile.
 
@@ -24,8 +24,9 @@ Il livello 01, Boot Sequence, è il primo stage giocabile.
 - Pausa: tocca il pulsante vicino a 🔊, oppure premi Esc. Il livello si ferma e un menu offre Continua, Ricomincia livello (con 3 vite) e Torna al titolo. Si usa con il touch, con il mouse o con le frecce e Invio. La musica continua, e il pulsante mute funziona ancora.
 - Uscita dal gioco: con il tasto Home, lo schermo spento o un'altra scheda, tutti i suoni si fermano e il livello apre il menu di pausa. Riparte solo da Continua. Se la finestra perde solo il focus, il livello va in pausa e la musica continua.
 - Avvio più veloce: immagini, suoni e mappa si caricano insieme. Su una connessione 4G simulata, il tempo per arrivare alla schermata iniziale è passato da circa 6,6 a 3,6 secondi.
-- Il gioco è pronto per altri livelli. `src/levels.js` elenca ogni livello con nome, mappa, sfondo, nemici, musica e frasi iniziali. Nella schermata di fine livello, Avanti o Invio aprono la mappa dei livelli. Per ora i giocatori vedono solo il livello 01. I livelli 02, 03 e 04 sono bozze: per provarli, aggiungi alla fine dell'indirizzo `?test=1` per giocare tutti i livelli in ordine dal primo, oppure `?level=2`, `?level=3` o `?level=4` per partire da quel livello. I link di prova hanno progressi separati, che ripartono da zero quando chiudi la scheda.
+- Il gioco è pronto per altri livelli. `src/levels.js` elenca ogni livello con nome, mappa, sfondo, nemici, musica e frasi iniziali. Nella schermata di fine livello, Avanti o Invio aprono la mappa dei livelli. Per ora i giocatori vedono solo il livello 01. I livelli da 02 a 05 sono bozze: per provarli, aggiungi alla fine dell'indirizzo `?test=1` per giocare tutti i livelli in ordine dal primo, oppure `?level=2`, `?level=3`, `?level=4` o `?level=5` per partire da quel livello. I link di prova hanno progressi separati, che ripartono da zero quando chiudi la scheda.
 - Il livello 04, Data Volcano, è una bozza con una mappa di partenza in `maps/livell4.json`: piattaforme, fossi, un ponte di metallo, 30 bit, cinque nemici, un Core Energia e il traguardo. Apri il file con Tiled per modificarla.
+- Il livello 05, System Fortress, è una bozza ed è l'ultimo livello del mondo 1: un breve tratto a piattaforme con 20 bit, un checkpoint e cinque nemici, poi l'arena del boss; vedi [Combattimento col boss](#combattimento-col-boss).
 - Piattaforme glitch: piattaforme che si spengono e si riaccendono finché Billy raggiunge il loro terminale; vedi [Piattaforme glitch e terminali](#piattaforme-glitch-e-terminali).
 - Power-up: toccando un Core Energia, Billy diventa Billy Robotico per 9 secondi. È un po' più veloce e sconfigge i nemici che tocca. Negli ultimi 2 secondi lampeggia, poi torna normale. I burroni costano comunque una vita. Perdere una vita o ricominciare toglie il potere e rimette i core al loro posto. Per piazzarne uno in Tiled, aggiungi un oggetto chiamato `powerup` in un qualsiasi livello di oggetti. I livelli che non ne hanno funzionano come prima.
 - Il livello 02 ora finisce come il livello 01, con la chiave accanto al computer.
@@ -75,7 +76,20 @@ Per aggiungerli in Tiled (non servono nomi né proprietà):
 3. Metti il terminale più vicino alla piattaforma che deve riparare che a qualsiasi altra.
 4. Salva la mappa in JSON e ricarica il gioco.
 
-Tutte e quattro le mappe hanno già i due livelli. Una piattaforma che nessun terminale ha come più vicina non si ripara mai. I rettangoli sono arrotondati alla griglia di 32 px. Controlla che ogni terminale si possa raggiungere mentre la sua piattaforma è ancora guasta. I nemici ignorano il glitch: tienili lontani dalle piattaforme glitch.
+Tutte e cinque le mappe hanno già i due livelli. Una piattaforma che nessun terminale ha come più vicina non si ripara mai. I rettangoli sono arrotondati alla griglia di 32 px. Controlla che ogni terminale si possa raggiungere mentre la sua piattaforma è ancora guasta. I nemici ignorano il glitch: tienili lontani dalle piattaforme glitch.
+
+## Combattimento col boss
+
+Nel livello 05, entrando nell'arena si chiude la strada del ritorno e si sveglia **B.S.O.D.**; in alto compare la sua barra della vita. Il gioco si ferma su un pannello che spiega il combattimento, finché premi Salto. Dopo una vita persa non ricompare.
+
+1. Il boss fluttua a destra e sinistra, poi carica l'attacco.
+2. Piovono pop-up di errore (**ERROR 404**, **FATAL**). Un segno in alto e a terra mostra dove cadrà ognuno. Toccarne uno costa una vita.
+3. Il boss si surriscalda e resta stordito a terra per 4 secondi, e compare un adattatore dorato.
+4. Prendi l'adattatore e tocca il boss stordito. Perde 1 dei suoi 3 punti vita. Se il boss si risveglia prima, Billy tiene l'adattatore per la volta dopo.
+
+Dopo il terzo colpo il sistema si riavvia, compare **SYSTEM RESTORED!**, il boss sparisce e compare la chiave inglese del traguardo. Perdere una vita durante il combattimento riporta Billy al checkpoint dell'arena e ridà al boss tutta la vita. Il Game Over fa ricominciare tutto il livello. Fanno male solo i pop-up: il corpo del boss no.
+
+L'arena è il livello oggetti `boss` in `maps/livell5.json`: un rettangolo chiamato `arena`, largo una schermata, col bordo inferiore sul pavimento; un punto chiamato `respawn`; e dei punti chiamati `adapter`. I tempi sono nell'elenco `PHASES` di `src/boss.js`, pronto per altre fasi. Le pose di `assets/boss-bsod.png` sono nell'elenco `POSES` dello stesso file.
 
 ## Controlli
 
@@ -146,7 +160,7 @@ Billy-Debug/
 ├── .nojekyll                  # GitHub Pages tiene node_modules e la import map
 ├── index.html                 # pagina, import map, canvas, controlli
 ├── manifest.webmanifest       # schermata Home: schermo intero, orizzontale
-├── package.json               # versione 0.1.53, dipendenza beeengine ^2.15.0
+├── package.json               # versione 0.1.54, dipendenza beeengine ^2.15.0
 ├── package-lock.json
 ├── CREDITS-AUDIO.md           # crediti di musica e suoni
 ├── assets/
@@ -171,6 +185,11 @@ Billy-Debug/
 │   ├── bg-level4.webp         # sfondo parallasse del livello 04
 │   ├── tileset-level4.png     # tile del livello 04
 │   ├── enemies-level4.png     # nemici del livello 04
+│   ├── bg-level5.webp         # sfondo parallasse del livello 05
+│   ├── tileset-level5.png     # tile del livello 05
+│   ├── enemies-level5.png     # nemici del livello 05
+│   ├── boss-bsod.png          # sheet 1024×512, 4×2 frame da 256×256, il boss
+│   ├── boss-projectiles.png   # sheet 256×64, 4 frame da 64×64, pop-up e adattatore dorato
 │   ├── title-bg.webp          # sfondo della schermata iniziale
 │   ├── title-logo.png         # logo del gioco 508×258
 │   ├── title-press-play.png   # scritta PRESS PLAY 246×30
@@ -204,7 +223,8 @@ Billy-Debug/
 │   ├── livell1.json           # mappa Tiled del livello 01
 │   ├── livell2.json           # mappa Tiled del livello 02
 │   ├── livell3.json           # mappa Tiled del livello 03
-│   └── livell4.json           # mappa Tiled del livello 04
+│   ├── livell4.json           # mappa Tiled del livello 04
+│   └── livell5.json           # mappa Tiled del livello 05
 ├── src/
 │   ├── main.js                # avvio, file comuni, tastiera e controlli touch
 │   ├── loading-screen.js      # primo script della pagina: sfondo del titolo, barra di caricamento e credito
@@ -214,6 +234,7 @@ Billy-Debug/
 │   ├── world-map.js           # mappa dei livelli
 │   ├── title.js               # schermata iniziale
 │   ├── glitch.js              # piattaforme glitch e terminali
+│   ├── boss.js                # il combattimento con il boss B.S.O.D.
 │   ├── powerup.js             # power-up e Billy Robotico
 │   ├── pause.js               # pulsante e menu di pausa
 │   ├── touch-controls.js      # pulsanti del telefono disegnati dalle immagini
@@ -229,7 +250,7 @@ Billy-Debug/
 
 Frame di `assets/billy.png`:
 
-| Riga | Frame | Uso in 0.1.53 |
+| Riga | Frame | Uso in 0.1.54 |
 | --- | --- | --- |
 | 1 | 0–3 | Idle |
 | 2 | 4–7 | Corsa |

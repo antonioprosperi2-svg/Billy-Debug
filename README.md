@@ -4,13 +4,13 @@
 
 # Billy Debug
 
-**Version 0.1.53**. The game is playable in the browser on a PC and, in landscape, on a phone. It can be opened on GitHub Pages.
+**Version 0.1.54**. The game is playable in the browser on a PC and, in landscape, on a phone. It can be opened on GitHub Pages.
 
 Billy Debug is a 2D platform game. Billy is the child of [BeeEngine](https://www.npmjs.com/package/beeengine) and BeeLadybug: he crosses levels made of code and fixes bugs with his wrench. BeeEngine is the engine that runs the game. BeeLadybug is BeeEngine's debug companion, the console and hitbox overlay that ships inside the engine. Billy inherits both: a character who walks through code, and a world that looks like a board under repair.
 
 This repository is the game. It is not a fork of the engine.
 
-## This version (0.1.53)
+## This version (0.1.54)
 
 Level 01, Boot Sequence, is the first playable stage.
 
@@ -25,8 +25,9 @@ Level 01, Boot Sequence, is the first playable stage.
 - Pause: tap the button next to 🔊, or press Esc. The level stops and a menu offers Continue, Restart level (with 3 lives) and Title screen. Use touch, the mouse, or the arrows with Enter. The music keeps playing, and the mute button still works.
 - Leaving the game: with the Home button, the screen off or another tab, all sounds stop and the level opens the pause menu. It goes on only from Continue. If only the window loses focus, the level pauses and the music keeps playing.
 - Faster start: images, sounds and the map load together. On a simulated 4G connection, the time to the title screen went from about 6.6 to 3.6 seconds.
-- The game is ready for more levels. `src/levels.js` lists each level with its name, map, background, enemies, music and intro lines. On the clear screen, Next or Enter opens the level map. Level 01 is still the only level players see. Levels 02, 03 and 04 are drafts: to try them, add `?test=1` to the end of the address to play all levels in order from the first, or `?level=2`, `?level=3` or `?level=4` to start from that level. Test links keep their own progress, and it starts again when the tab is closed.
+- The game is ready for more levels. `src/levels.js` lists each level with its name, map, background, enemies, music and intro lines. On the clear screen, Next or Enter opens the level map. Level 01 is still the only level players see. Levels 02 to 05 are drafts: to try them, add `?test=1` to the end of the address to play all levels in order from the first, or `?level=2`, `?level=3`, `?level=4` or `?level=5` to start from that level. Test links keep their own progress, and it starts again when the tab is closed.
 - Level 04, Data Volcano, is a draft with a starter map in `maps/livell4.json`: platforms, gaps, a metal bridge, 30 bits, five enemies, one Energy Core and the goal. Open the file in Tiled to change it.
+- Level 05, System Fortress, is a draft and the last level of world 1: a short platform section with 20 bits, a checkpoint and five enemies, then a boss arena; see [Boss fight](#boss-fight).
 - Glitch platforms: platforms that switch off and on until Billy reaches their terminal; see [Glitch platforms and terminals](#glitch-platforms-and-terminals).
 - Power-up: touching an Energy Core turns Billy into Robot Billy for 9 seconds. He is a little faster, and enemies he touches are defeated. In the last 2 seconds he flashes, then he returns to normal. Pits still cost a life. Losing a life or restarting removes the power and puts the cores back. To place one in Tiled, add an object called `powerup` to any object layer. Levels without one play as before.
 - Level 02 now ends like Level 01, with the wrench next to the computer.
@@ -76,7 +77,20 @@ To add them in Tiled (no names and no properties are needed):
 3. Put a terminal closer to the platform it has to fix than to any other one.
 4. Save the map as JSON and reload the game.
 
-All four maps already have both layers. A platform with no terminal near it, because another one is nearer, is never fixed. Rectangles are rounded to the 32 px grid. Make each terminal reachable while its platform is still glitching. Enemies ignore the glitch: keep them off glitch platforms.
+All five maps already have both layers. A platform with no terminal near it, because another one is nearer, is never fixed. Rectangles are rounded to the 32 px grid. Make each terminal reachable while its platform is still glitching. Enemies ignore the glitch: keep them off glitch platforms.
+
+## Boss fight
+
+In Level 05, walking into the arena closes the way back and wakes **B.S.O.D.**; its health bar appears at the top. The game stops on a panel that explains the fight, until you press Jump. It does not come back after a lost life.
+
+1. The boss floats left and right, then charges an attack.
+2. Error pop-ups (**ERROR 404**, **FATAL**) rain down. A mark at the top and on the floor shows where each one will fall. Touching one costs a life.
+3. The boss overheats and stays stunned on the floor for 4 seconds, and a golden adapter appears.
+4. Pick up the adapter and touch the stunned boss. It loses 1 of its 3 health points. If the boss wakes up first, Billy keeps the adapter for the next chance.
+
+After the third hit the system reboots, **SYSTEM RESTORED!** appears, the boss is gone and the wrench goal appears. Losing a life in the fight puts Billy back at the arena checkpoint and gives the boss full health again. Game Over starts the whole level again. Only the pop-ups hurt: the body of the boss does not.
+
+The arena is the object layer `boss` in `maps/livell5.json`: a rectangle called `arena`, one screen wide, with its bottom edge on the floor; a point called `respawn`; and points called `adapter`. Timings are in the `PHASES` list in `src/boss.js`, ready for more phases. The poses of `assets/boss-bsod.png` are in the `POSES` list in the same file.
 
 ## Controls
 
@@ -147,7 +161,7 @@ Billy-Debug/
 ├── .nojekyll                  # GitHub Pages keeps node_modules and the import map
 ├── index.html                 # page, import map, canvas, controls
 ├── manifest.webmanifest       # home screen: fullscreen, landscape
-├── package.json               # version 0.1.53, dependency beeengine ^2.15.0
+├── package.json               # version 0.1.54, dependency beeengine ^2.15.0
 ├── package-lock.json
 ├── CREDITS-AUDIO.md           # music and sound credits
 ├── assets/
@@ -172,6 +186,11 @@ Billy-Debug/
 │   ├── bg-level4.webp         # parallax background for Level 04
 │   ├── tileset-level4.png     # tiles for Level 04
 │   ├── enemies-level4.png     # Level 04 enemies
+│   ├── bg-level5.webp         # parallax background for Level 05
+│   ├── tileset-level5.png     # tiles for Level 05
+│   ├── enemies-level5.png     # Level 05 enemies
+│   ├── boss-bsod.png          # 1024×512 sheet, 4×2 frames of 256×256, the boss
+│   ├── boss-projectiles.png   # 256×64 sheet, 4 frames of 64×64, pop-up and golden adapter
 │   ├── title-bg.webp          # title screen background
 │   ├── title-logo.png         # 508×258 game logo
 │   ├── title-press-play.png   # 246×30 PRESS PLAY text
@@ -205,7 +224,8 @@ Billy-Debug/
 │   ├── livell1.json           # Tiled map for Level 01
 │   ├── livell2.json           # Tiled map for Level 02
 │   ├── livell3.json           # Tiled map for Level 03
-│   └── livell4.json           # Tiled map for Level 04
+│   ├── livell4.json           # Tiled map for Level 04
+│   └── livell5.json           # Tiled map for Level 05
 ├── src/
 │   ├── main.js                # boot, shared files, keyboard and touch controls
 │   ├── loading-screen.js      # first script of the page: title backdrop, loading bar and credit
@@ -215,6 +235,7 @@ Billy-Debug/
 │   ├── world-map.js           # level map
 │   ├── title.js               # title screen
 │   ├── glitch.js              # glitch platforms and terminals
+│   ├── boss.js                # the B.S.O.D. boss fight
 │   ├── powerup.js             # power-ups and Robot Billy
 │   ├── pause.js               # pause button and menu
 │   ├── touch-controls.js      # phone buttons drawn from images
@@ -230,7 +251,7 @@ Billy-Debug/
 
 `assets/billy.png` frames:
 
-| Row | Frames | Use in 0.1.53 |
+| Row | Frames | Use in 0.1.54 |
 | --- | --- | --- |
 | 1 | 0–3 | Idle |
 | 2 | 4–7 | Run |

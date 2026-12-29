@@ -4,6 +4,16 @@ All notable changes to Billy Debug are documented in this file.
 
 The format is based on Keep a Changelog, and this project follows Semantic Versioning.
 
+## [0.1.54] - 2026-12-29
+
+### Added
+
+- Level 05, System Fortress, as a draft and the last level of world 1: a new Tiled map (`maps/livell5.json`) with its own background, tiles and enemies, 20 bits, a checkpoint, a boss arena and the goal. Players do not see it yet; open the game with `?test=1` or `?level=5`.
+- Boss fight against B.S.O.D. (phase 1): it floats over the arena, rains ERROR 404 and FATAL pop-ups, then overheats and stays stunned for 4 seconds. Plugging the golden adapter into it takes 1 of its 3 health points. After the third hit the system reboots and the goal appears.
+- A lost life in the fight restarts Billy at the arena checkpoint with the boss at full health.
+- When the fight starts, the game stops and a panel explains how to beat the boss; Jump (keyboard or touch button) starts it. It does not come back after a lost life, only after Game Over, Retry or Restart level.
+- "NOW! Grab the adapter!" appears for 2 seconds every time the boss is stunned.
+
 ## [0.1.53] - 2026-12-29
 
 ### Changed

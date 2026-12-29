@@ -1,5 +1,6 @@
 import { BeeAnimatedSprite, BeePlatform, BeeSpriteSheet } from 'beeengine';
 import { BeeDialogue } from 'beeengine/plugins';
+import { bossDefeated, bossFighting, bossRespawnPoint, createBoss, drawBoss, drawBossBriefing, drawBossHud, resetBoss, restartFight, updateBoss } from './boss.js';
 import { BILLY_HIT_H, BILLY_HIT_W, BILLY_JUMP_FORCE, BILLY_SIZE, createBilly } from './billy.js';
 import { createCheckpoint, drawCheckpoint, isCheckpoint, reachCheckpoint } from './checkpoint.js';
 import { HIT_TIME, drawEnemies, readEnemies, resetEnemies, updateEnemies } from './enemies.js';
@@ -53,6 +54,10 @@ const DEATH_GRAVITY = 2100;
 const DEATH_FLASH = 0.4;
 // Touch buttons are 120px with a 20px margin, so the dialogue box stays above that strip.
 const DIALOGUE_BOTTOM = VIEW_H - 120 - 20 - 12;
+// How fast the camera closes on the boss arena.
+const ARENA_CAMERA_SPEED = 700;
+// The press that was already on its way must not close the boss explanation.
+const BRIEFING_INPUT_DELAY_MS = 500;
 const GAME_OVER_OVERLAY = 'rgba(0, 0, 0, 0.6)';
 const GAME_OVER_TITLE = '#e7fff2';
 const GAME_OVER_BUTTON_FILL = 'rgba(7, 17, 26, 0.82)';
@@ -93,12 +98,41 @@ export function jumpKeyDown(input) {
 function lockLevelCameraY(camera, worldHeight) {
   if (!camera) return 0;
   const lockY = Math.max(0, worldHeight - VIEW_H);
-  const worldWidth = camera.bounds && Number.isFinite(camera.bounds.width)
-    ? camera.bounds.width
-    : VIEW_W;
-  camera.setBounds(0, lockY, worldWidth, VIEW_H);
+  // The left edge moves only in a boss fight.
+  const { x, width } = camera.bounds && Number.isFinite(camera.bounds.width)
+    ? camera.bounds
+    : { x: 0, width: VIEW_W };
+  camera.setBounds(x, lockY, width, VIEW_H);
   camera.y = lockY;
   return lockY;
+}
+
+// Keeps the camera from going left of minX. It never jumps: it closes in from where it is.
+function setCameraLeft(scene, minX) {
+  const { camera } = scene;
+  if (!camera) return;
+  camera.setBounds(minX, Math.max(0, scene.worldHeight - VIEW_H), scene.worldWidth - minX, VIEW_H);
+}
+
+function updateArenaCamera(scene, dt) {
+  const { boss, camera } = scene;
+  if (!boss || !camera || boss.state === 'waiting') return;
+  const left = camera.bounds ? camera.bounds.x : 0;
+  const from = Math.max(left, Math.min(camera.x, boss.arena.x));
+  setCameraLeft(scene, Math.min(boss.arena.x, from + ARENA_CAMERA_SPEED * dt));
+}
+
+// The game stands still while the fight is explained. The touch buttons stay, for Jump.
+function openBriefing(scene, game) {
+  scene.briefing = true;
+  scene.briefingAt = performance.now();
+  game.setTimeScale(0);
+  const { arena } = scene.boss;
+  // The camera cannot move while the game is still, so it goes to the arena at once.
+  setCameraLeft(scene, arena.x);
+  if (scene.camera) scene.camera.x = arena.x;
+  scene.billy.vx = 0;
+  scene.billy.hurtBlink = false;
 }
 
 function silentInput() {
@@ -126,10 +160,12 @@ function overlapsEnemy(billy, enemy) {
 // Billy starts again from the checkpoint when he has reached it. Collected bits stay collected.
 function respawn(scene) {
   const billy = scene.billy;
-  const { checkpoint } = scene;
-  const spawn = checkpoint && checkpoint.active
+  const { checkpoint, boss } = scene;
+  const inArena = bossFighting(boss);
+  let spawn = checkpoint && checkpoint.active
     ? { x: checkpoint.x - BILLY_HIT_W / 2, y: checkpoint.y - BILLY_HIT_H }
     : scene.spawn;
+  if (inArena) spawn = bossRespawnPoint(boss);
   if (!billy || !spawn) return;
   billy.worldX = spawn.x;
   billy.worldY = spawn.y;
@@ -151,6 +187,11 @@ function respawn(scene) {
   if (scene.billy) scene.billy.hurtBlink = false;
   if (scene.camera && typeof scene.camera.follow === 'function') {
     scene.camera.follow(billy, 0.14);
+  }
+  if (inArena) {
+    restartFight(boss);
+    setCameraLeft(scene, boss.arena.x);
+    if (scene.camera) scene.camera.x = boss.arena.x;
   }
   lockLevelCameraY(scene.camera, scene.worldHeight);
 }
@@ -232,6 +273,12 @@ function restartLevel(scene) {
   scene.lives = START_LIVES;
   if (scene.checkpoint) scene.checkpoint.active = false;
   resetGlitch(scene.glitch);
+  scene.briefing = false;
+  if (scene.boss) {
+    resetBoss(scene.boss);
+    scene.goal = null;
+    setCameraLeft(scene, 0);
+  }
   respawn(scene);
 }
 
@@ -453,6 +500,19 @@ function playCheckpointSound(game) {
   };
   note(660);
   game.after(0.12, () => note(990));
+}
+
+// Two low notes, when the boss arrives and before each attack.
+function playAlarm(game) {
+  const note = (frequency) => {
+    try {
+      game.audio.tone({ type: 'square', frequency, duration: 0.16, bus: 'sfx', volume: CHECKPOINT_VOLUME });
+    } catch (error) {
+      // A missing sound must not stop the game.
+    }
+  };
+  note(220);
+  game.after(0.18, () => note(165));
 }
 
 function restartSfx(game, scene, voiceKey, sound, volume) {
@@ -1030,6 +1090,24 @@ export function createLevel(game, levelIndex, level, billyImage, rewardImage, ui
   const pauseMenu = createPauseMenu();
   const gameOverMenu = createMenu(GAME_OVER_ITEMS, GAME_OVER_ROWS_Y, 'map');
 
+  function updateFight(scene, dt) {
+    for (const event of updateBoss(scene.boss, dt, scene.billy)) {
+      if (event === 'hurtBilly' && scene.safeTimer <= 0) {
+        loseLife(scene, game, hurtSound, gameOverSound);
+      } else if (event === 'start') {
+        // Only a fight that starts from the beginning emits this: not the one after a lost life.
+        openBriefing(scene, game);
+      } else if (event === 'charge') {
+        playAlarm(game);
+      } else if (event === 'pickup' || event === 'restored') {
+        restartSfx(game, scene, 'rewardVoice', rewardSound, REWARD_VOLUME);
+      } else if (event === 'hit' || event === 'reboot') {
+        restartSfx(game, scene, 'stompVoice', stompSound, STOMP_VOLUME);
+      }
+    }
+    if (bossDefeated(scene.boss) && !scene.goal) scene.goal = readGoal(mapJson);
+  }
+
   return {
     entities: [],
 
@@ -1047,6 +1125,7 @@ export function createLevel(game, levelIndex, level, billyImage, rewardImage, ui
       if (run) run.level = levelIndex;
       this.paused = false;
       this.playerLeft = false;
+      this.briefing = false;
       const solids = [];
       game.collisions.clear();
       game.collisions.createGroup('player');
@@ -1106,6 +1185,7 @@ export function createLevel(game, levelIndex, level, billyImage, rewardImage, ui
           return;
         }
         const blocking = scene.gameOverHold
+          || scene.briefing
           || (scene.dialogue && (scene.dialogue.isOpen() || scene.dialogueHold));
         if (!blocking) {
           moveBilly(dt, input, engine);
@@ -1145,6 +1225,7 @@ export function createLevel(game, levelIndex, level, billyImage, rewardImage, ui
       this.glitch = createGlitch(mapJson, ground, (x, y, width, height) => addSolid(game, solids, x, y, width, height));
       // The engine must not draw the tiles that glitch. It draws the layers it is given.
       if (tilemap) tilemap.layers = hideGlitchTiles(mapJson, this.glitch);
+      this.boss = createBoss(mapJson, (x, y, width, height) => addSolid(game, solids, x, y, width, height));
       this.safeTimer = 1.0;
       this.lives = START_LIVES;
       this.hudTime = 0;
@@ -1157,7 +1238,8 @@ export function createLevel(game, levelIndex, level, billyImage, rewardImage, ui
       this.gameOverHold = false;
       this.dying = false;
       this.deathTimer = 0;
-      this.goal = readGoal(mapJson);
+      // In a boss level the goal appears when the boss is gone.
+      this.goal = this.boss ? null : readGoal(mapJson);
       this.goalPhase = null;
       this.goalTimer = 0;
       this.goalLockX = null;
@@ -1300,12 +1382,15 @@ export function createLevel(game, levelIndex, level, billyImage, rewardImage, ui
         if (restart) loseLife(this, game, hurtSound, gameOverSound);
       }
 
+      if (this.boss && !introOpen && !this.dying && !this.gameOver) updateFight(this, step);
+
       updateHurtBlink(this);
 
       this.billyPrevBottom = billy.worldY + billy.height;
       this.billyPrevX = billy.worldX;
       this.billyPrevY = billy.worldY;
       this.billyPrevVy = billy.vy;
+      updateArenaCamera(this, step > 0 ? step : 0);
       lockLevelCameraY(this.camera, this.worldHeight);
       updateSteps(this, game, stepSound, step);
 
@@ -1333,6 +1418,19 @@ export function createLevel(game, levelIndex, level, billyImage, rewardImage, ui
           }
           // The key or tap that closed the menu must not make Billy jump.
           this.gameOverHold = true;
+        }
+        return;
+      }
+      if (this.briefing) {
+        this.playerLeft = false;
+        const ready = performance.now() - this.briefingAt >= BRIEFING_INPUT_DELAY_MS;
+        // The touch button presses Space.
+        if (ready && input && ['Space', 'ArrowUp', 'KeyW'].some((code) => input.wasPressed(code))) {
+          this.briefing = false;
+          game.setTimeScale(1);
+          // The press that closed the panel must not make Billy jump.
+          this.gameOverHold = true;
+          playAlarm(game);
         }
         return;
       }
@@ -1434,6 +1532,7 @@ export function createLevel(game, levelIndex, level, billyImage, rewardImage, ui
 
       drawPowerups(ctx, this.powerups, powerArt.core, this.rewardTime || 0);
       drawWrench(ctx, this, wrenchSprite);
+      drawBoss(ctx, this.boss, level.bossImages, this.billy, this.briefing);
     },
 
     draw(ctx) {
@@ -1452,6 +1551,7 @@ export function createLevel(game, levelIndex, level, billyImage, rewardImage, ui
         return;
       }
       drawGlitchMessage(ctx, this.glitch, VIEW_W / 2);
+      if (!this.goalPhase && !this.briefing) drawBossHud(ctx, this.boss);
       if (this.dialogue && this.dialogue.isOpen()) {
         const width = 720;
         this.dialogue.draw(ctx, {
@@ -1464,7 +1564,8 @@ export function createLevel(game, levelIndex, level, billyImage, rewardImage, ui
           speakerColor: '#ffe08a'
         });
       }
-      if (this.paused) pauseMenu.draw(ctx, uiImages);
+      if (this.briefing) drawBossBriefing(ctx, performance.now() / 1000);
+      else if (this.paused) pauseMenu.draw(ctx, uiImages);
       else if (!this.goalPhase) drawPauseButton(ctx);
       drawMuteButton(ctx, game);
       if (transition && typeof transition.draw === 'function') transition.draw(ctx);

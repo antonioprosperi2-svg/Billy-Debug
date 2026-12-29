@@ -10,6 +10,7 @@ export const BUG_TOTAL = 5;
  * - music: track in assets/audio/, without the extension (.ogg and .mp3 are both needed)
  * - intro: optional lines Billy says when the level first opens
  * - doubleJump: true lets Billy jump once more in the air
+ * - boss: optional boss art, `sheet` and `projectiles` in assets/. The map says where the arena is.
  * - draft: true hides an unfinished level from players. To try it, open the game with
  *   ?test=1 (all levels in order, from the first) or ?level=2 (Play starts from that level).
  */
@@ -68,6 +69,21 @@ const ALL_LEVELS = [
     intro: [
       'Warning: the Data Volcano is overheating!',
       'Mind the gaps and keep moving.'
+    ],
+    draft: true
+  },
+  {
+    scene: 'level-five',
+    name: 'SYSTEM FORTRESS',
+    map: 'livell5.json',
+    background: 'bg-level5.webp',
+    enemies: 'enemies-level5.png',
+    boss: { sheet: 'boss-bsod.png', projectiles: 'boss-projectiles.png' },
+    music: 'music-level1',
+    doubleJump: true,
+    intro: [
+      'The System Fortress: the last bug hides here.',
+      'When it overheats, plug an adapter into it!'
     ],
     draft: true
   }
