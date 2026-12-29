@@ -3,13 +3,13 @@
 ![Billy-Debug](https://beeenginejs.com/wp-content/uploads/2026/12/006bdc8b4ec868b21ae2199325cd8d391628ea632df0319d739286adf53bc2ca.png)
 # Billy Debug
 
-**Versione 0.1.51**. Il gioco è giocabile nel browser su PC e, in orizzontale, su telefono. Si può aprire su GitHub Pages.
+**Versione 0.1.52**. Il gioco è giocabile nel browser su PC e, in orizzontale, su telefono. Si può aprire su GitHub Pages.
 
 Billy Debug è un platform 2D. Billy è il figlio di [BeeEngine](https://www.npmjs.com/package/beeengine) e di BeeLadybug: attraversa livelli fatti di codice e sistema i bug con la chiave inglese. BeeEngine è il motore che esegue il gioco. BeeLadybug è la compagna di debug di BeeEngine, la console e l'overlay delle hitbox inclusi nel motore. Billy eredita entrambi: un personaggio che cammina nel codice, e un mondo che sembra una scheda in riparazione.
 
 Questo repository è il gioco. Non è un fork del motore.
 
-## Questa versione (0.1.51)
+## Questa versione (0.1.52)
 
 Il livello 01, Boot Sequence, è il primo stage giocabile.
 
@@ -26,6 +26,7 @@ Il livello 01, Boot Sequence, è il primo stage giocabile.
 - Avvio più veloce: immagini, suoni e mappa si caricano insieme. Su una connessione 4G simulata, il tempo per arrivare alla schermata iniziale è passato da circa 6,6 a 3,6 secondi.
 - Il gioco è pronto per altri livelli. `src/levels.js` elenca ogni livello con nome, mappa, sfondo, nemici, musica e frasi iniziali. Nella schermata di fine livello, Avanti o Invio aprono la mappa dei livelli. Per ora i giocatori vedono solo il livello 01. I livelli 02, 03 e 04 sono bozze: per provarli, aggiungi alla fine dell'indirizzo `?test=1` per giocare tutti i livelli in ordine dal primo, oppure `?level=2`, `?level=3` o `?level=4` per partire da quel livello. I link di prova hanno progressi separati, che ripartono da zero quando chiudi la scheda.
 - Il livello 04, Data Volcano, è una bozza con una mappa di partenza in `maps/livell4.json`: piattaforme, fossi, un ponte di metallo, 30 bit, cinque nemici, un Core Energia e il traguardo. Apri il file con Tiled per modificarla.
+- Piattaforme glitch: piattaforme che si spengono e si riaccendono finché Billy raggiunge il loro terminale; vedi [Piattaforme glitch e terminali](#piattaforme-glitch-e-terminali).
 - Power-up: toccando un Core Energia, Billy diventa Billy Robotico per 9 secondi. È un po' più veloce e sconfigge i nemici che tocca. Negli ultimi 2 secondi lampeggia, poi torna normale. I burroni costano comunque una vita. Perdere una vita o ricominciare toglie il potere e rimette i core al loro posto. Per piazzarne uno in Tiled, aggiungi un oggetto chiamato `powerup` in un qualsiasi livello di oggetti. I livelli che non ne hanno funzionano come prima.
 - Il livello 02 ora finisce come il livello 01, con la chiave accanto al computer.
 - Doppio salto: dal livello 01 Billy può saltare ancora una volta in aria, con un suono dedicato. Lo recupera quando atterra. Funziona con la tastiera e con il pulsante touch.
@@ -58,6 +59,21 @@ Il livello 01, Boot Sequence, è il primo stage giocabile.
 - I controlli sono sulla pagina. Sul telefono il gioco si gioca in orizzontale e riempie lo schermo visibile. Il primo tocco entra a schermo intero, così le barre del browser non coprono i pulsanti. BeeTouchControls disegna le immagini `assets/touch-left.png`, `assets/touch-right.png` e `assets/touch-jump.png`: in basso a sinistra sinistra e destra camminano, e in basso a destra il salto. L'area di tocco è più grande del disegno. Due dita possono tenere una direzione e saltare insieme. In verticale la pagina chiede di girare il telefono. Aggiungere Billy Debug alla schermata Home lo apre senza le barre del browser.
 
 Non in questa versione: il suono di atterraggio. `assets/tiles.jpeg` è un riferimento di stile. È un JPEG senza trasparenza, non viene ritagliato e il gioco non lo disegna.
+
+## Piattaforme glitch e terminali
+
+Una piattaforma glitch è solida per 1,6 s, lampeggia per 0,5 s come avviso (è ancora solida), poi si spegne per 1,0 s, e ricomincia. Se si spegne sotto Billy, lui cade. Non si riaccende finché Billy è dentro il suo spazio.
+
+Un terminale è un piccolo schermo con un **404** rosso. Quando Billy lo tocca diventa verde, mostra **200 OK** e compare **BUG FIXED!**. Ogni terminale ripara solo le piattaforme glitch alla sua destra, fino al terminale successivo. Restano solide anche se perdi una vita. Retry, Restart level e riaprire il livello dalla mappa le rompono di nuovo.
+
+Per aggiungerli in Tiled (non servono nomi né proprietà):
+
+1. Seleziona il livello oggetti `glitch` e disegna dei rettangoli con lo strumento Rettangolo. Ogni rettangolo è una piattaforma glitch.
+2. Seleziona il livello oggetti `terminal` e aggiungi dei punti con lo strumento Punto, sul terreno o poco sopra. Ogni punto è un terminale: mettine quanti vuoi.
+3. Metti ogni terminale a sinistra delle piattaforme che deve riparare.
+4. Salva la mappa in JSON e ricarica il gioco.
+
+Tutte e quattro le mappe hanno già i due livelli. Una piattaforma a sinistra del primo terminale non si ripara mai. Disegna le piattaforme dove non ci sono tile, a multipli di 32 px (il gioco arrotonda alla griglia). Controlla che ogni terminale si possa raggiungere mentre le sue piattaforme sono ancora guaste, e non mettere nemici di terra sulle piattaforme glitch: le ignorano e si posano sul terreno sotto.
 
 ## Controlli
 
@@ -128,7 +144,7 @@ Billy-Debug/
 ├── .nojekyll                  # GitHub Pages tiene node_modules e la import map
 ├── index.html                 # pagina, import map, canvas, controlli
 ├── manifest.webmanifest       # schermata Home: schermo intero, orizzontale
-├── package.json               # versione 0.1.51, dipendenza beeengine ^2.15.0
+├── package.json               # versione 0.1.52, dipendenza beeengine ^2.15.0
 ├── package-lock.json
 ├── CREDITS-AUDIO.md           # crediti di musica e suoni
 ├── assets/
@@ -195,6 +211,7 @@ Billy-Debug/
 │   ├── checkpoint.js          # terminale del checkpoint
 │   ├── world-map.js           # mappa dei livelli
 │   ├── title.js               # schermata iniziale
+│   ├── glitch.js              # piattaforme glitch e terminali
 │   ├── powerup.js             # power-up e Billy Robotico
 │   ├── pause.js               # pulsante e menu di pausa
 │   ├── touch-controls.js      # pulsanti del telefono disegnati dalle immagini
@@ -210,7 +227,7 @@ Billy-Debug/
 
 Frame di `assets/billy.png`:
 
-| Riga | Frame | Uso in 0.1.51 |
+| Riga | Frame | Uso in 0.1.52 |
 | --- | --- | --- |
 | 1 | 0–3 | Idle |
 | 2 | 4–7 | Corsa |

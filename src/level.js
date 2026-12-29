@@ -5,6 +5,14 @@ import { createCheckpoint, drawCheckpoint, isCheckpoint, reachCheckpoint } from 
 import { HIT_TIME, drawEnemies, readEnemies, resetEnemies, updateEnemies } from './enemies.js';
 import { BUG_TOTAL, LEVELS } from './levels.js';
 import { isBitCollected, recordBit, recordCleared, totalScore } from './progress.js';
+import {
+  createGlitch,
+  drawGlitch,
+  drawGlitchMessage,
+  resetGlitch,
+  restartGlitchCycle,
+  updateGlitch
+} from './glitch.js';
 import { collectPowerups, createPower, drawPowerups, isPowerup, readPowerups, resetPowerups } from './powerup.js';
 import { createMenu, createPauseMenu, drawPauseButton, pausePressed } from './pause.js';
 
@@ -131,6 +139,7 @@ function respawn(scene) {
   resetPowerups(scene.powerups);
   if (scene.power) scene.power.stop();
   resetEnemies(scene.enemies);
+  restartGlitchCycle(scene.glitch);
   scene.safeTimer = 1.0;
   scene.billyPrevBottom = spawn.y + billy.height;
   scene.billyPrevX = spawn.x;
@@ -221,6 +230,7 @@ function restartLevel(scene) {
   if (!scene) return;
   scene.lives = START_LIVES;
   if (scene.checkpoint) scene.checkpoint.active = false;
+  resetGlitch(scene.glitch);
   respawn(scene);
 }
 
@@ -1129,6 +1139,8 @@ export function createLevel(game, levelIndex, level, billyImage, rewardImage, ui
       const spawned = readEnemies(mapJson, solids);
       this.enemies = spawned.filter((enemy) => !patrolNearSpawn(enemy, spawn.x));
       this.checkpoint = createCheckpoint(mapJson, solids, this.enemies, worldWidth);
+      // Added last: the start, the enemies, and the checkpoint only use ground that stays.
+      this.glitch = createGlitch(mapJson, solids.slice(), (x, y, width, height) => addSolid(game, solids, x, y, width, height));
       this.safeTimer = 1.0;
       this.lives = START_LIVES;
       this.hudTime = 0;
@@ -1231,6 +1243,10 @@ export function createLevel(game, levelIndex, level, billyImage, rewardImage, ui
 
       if (this.checkpoint && step > 0) this.checkpoint.time += step;
       if (reachCheckpoint(this.checkpoint, billy)) playCheckpointSound(game);
+
+      if (updateGlitch(this.glitch, billy, this.paused ? 0 : step)) {
+        restartSfx(game, this, 'rewardVoice', rewardSound, REWARD_VOLUME);
+      }
 
       this.power.update(step);
       if (collectPowerups(this.powerups, billy)) {
@@ -1389,6 +1405,7 @@ export function createLevel(game, levelIndex, level, billyImage, rewardImage, ui
         ctx.restore();
       }
 
+      drawGlitch(ctx, game, this.tilemap, this.glitch);
       drawCheckpoint(ctx, this.checkpoint);
       drawEnemies(ctx, this.enemies, enemiesImage);
 
@@ -1430,6 +1447,7 @@ export function createLevel(game, levelIndex, level, billyImage, rewardImage, ui
         if (transition && typeof transition.draw === 'function') transition.draw(ctx);
         return;
       }
+      drawGlitchMessage(ctx, this.glitch, VIEW_W / 2);
       if (this.dialogue && this.dialogue.isOpen()) {
         const width = 720;
         this.dialogue.draw(ctx, {

@@ -4,6 +4,17 @@ All notable changes to Billy Debug are documented in this file.
 
 The format is based on Keep a Changelog, and this project follows Semantic Versioning.
 
+## [0.1.52] - 2026-12-29
+
+### Added
+
+- Glitch platforms: every rectangle in a Tiled object layer called `glitch`. They are solid, then flicker as a warning, then switch off, and repeat.
+- Terminals: every point in an object layer called `terminal` is a screen with a red "404". Touching it turns it green with "200 OK", shows "BUG FIXED!", and keeps the glitch platforms to its right, up to the next terminal, solid until a new run.
+- A glitch platform takes the position and size of its Tiled rectangle (layer offset included, snapped to the 32 px grid) and is built with the level's own island tiles, with flicker and color split until fixed.
+- All four maps have both layers, ready to draw in.
+
+No map has a glitch platform yet; levels without these objects play as before.
+
 ## [0.1.51] - 2026-12-28
 
 ### Added
