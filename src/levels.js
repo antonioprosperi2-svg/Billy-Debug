@@ -85,7 +85,7 @@ const ALL_LEVELS = [
       'The System Fortress: the last bug hides here.',
       'When it overheats, plug an adapter into it!'
     ],
-    draft: true
+
   }
 ];
 
