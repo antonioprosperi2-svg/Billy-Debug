@@ -18,7 +18,7 @@
   </script>
 </head>
 
-<!-- The page for game portals: only the game. `npm run build:portal` makes it the index.html of dist/portal/. -->
+<!-- The page for Yandex Games: only the game. `npm run build:portal` makes it the index.html of dist/portal/. -->
 <body class="portal">
   <div class="rotate-hint" role="status">
     <p class="rotate-mark" aria-hidden="true">↻</p>
@@ -36,6 +36,8 @@
 
   <script src="src/portal.js"></script>
   <script type="module" src="src/loading-screen.js"></script>
+  <!-- Loads the Yandex Games SDK. It must come before main.js. -->
+  <script type="module" src="src/yandex.js"></script>
   <script type="module" src="src/main.js"></script>
 </body>
 

@@ -1,10 +1,12 @@
-// Makes dist/portal/, the folder to zip for a game portal: portal.html as index.html,
-// with only the files the game loads. Run with `npm run build:portal`.
+// Makes dist/portal/ and dist/billy-debug-yandex.zip, to upload to Yandex Games:
+// portal.html as index.html, with only the files the game loads. Run with `npm run build:portal`.
 const fs = require('fs');
 const path = require('path');
+const { writeZip } = require('./zip.js');
 
 const root = path.resolve(__dirname, '..');
 const out = path.join(root, 'dist', 'portal');
+const zip = path.join(root, 'dist', 'billy-debug-yandex.zip');
 
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 const list = (folder) => fs.readdirSync(path.join(root, folder), { withFileTypes: true })
@@ -59,7 +61,15 @@ fs.rmSync(out, { recursive: true, force: true });
 copy('portal.html', 'index.html');
 files.forEach((file) => copy(file));
 
+// Yandex Games refuses spaces and Cyrillic letters in names.
+const badName = files.find((file) => !/^[\w./-]+$/.test(file));
+if (badName) throw new Error(`Rename this file, Yandex Games does not accept its name: ${badName}`);
+
+// index.html is at the root of the zip.
+writeZip(zip, ['index.html', ...files].map((name) => ({ name, data: fs.readFileSync(path.join(out, name)) })));
+
 const bytes = ['index.html', ...files].reduce((sum, file) => sum + fs.statSync(path.join(out, file)).size, 0);
 console.log(`Portal build: ${files.length + 1} files, ${(bytes / 1024 / 1024).toFixed(1)} MB, in ${out}`);
+console.log(`Zip to upload: ${(fs.statSync(zip).size / 1024 / 1024).toFixed(1)} MB, ${zip}`);
 const skipped = assets.filter((file) => !needed.includes(file));
 if (skipped.length > 0) console.log(`Left out, not used by the game: ${skipped.join(', ')}`);

@@ -4,6 +4,13 @@ All notable changes to Billy Debug are documented in this file.
 
 The format is based on Keep a Changelog, and this project follows Semantic Versioning.
 
+## [0.1.61] - 2026-12-30
+
+### Added
+
+- The portal build uses the Yandex Games SDK: it signals that the game is ready, reports when a level is being played, and stops game and sound when Yandex asks for a pause. The game still works if the SDK cannot load. The website page does not load it.
+- `npm run build:portal` also makes `dist/billy-debug-yandex.zip`, with `index.html` at its root.
+
 ## [0.1.60] - 2026-12-30
 
 ### Added

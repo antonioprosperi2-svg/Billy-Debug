@@ -292,6 +292,8 @@ async function boot() {
     watchPlayerLeaving(game);
     game.setScene('title');
     game.start();
+    // The portal page listens for this, to pause the game when the portal asks.
+    window.dispatchEvent(new CustomEvent('billy:game', { detail: game }));
     canvas.focus();
 
     const run = { level: 0, collected: 0, total: 0 };
