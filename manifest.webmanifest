@@ -2,7 +2,7 @@
   "name": "Billy Debug",
   "short_name": "Billy Debug",
   "display": "fullscreen",
-  "orientation": "any",
+  "orientation": "landscape",
   "start_url": "./",
   "scope": "./",
   "background_color": "#05080c",

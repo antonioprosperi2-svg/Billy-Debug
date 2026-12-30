@@ -3,8 +3,6 @@ import { BUG_TOTAL, LEVELS } from './levels.js';
 import { clearedLevels, isUnlocked, nextLevel } from './progress.js';
 import { TITLE_MUSIC_VOLUME } from './title.js';
 
-import { isPortrait, view } from './view.js';
-
 const VIEW_W = 960;
 const VIEW_H = 540;
 
@@ -18,21 +16,10 @@ const HOME = { x: 48, y: 52, radius: 28 };
 const BILLY = { w: 48, h: 68, frames: 4, fps: 6 };
 const PULSE = 0.05;
 const PULSE_SPEED = 4;
-// Held upright the five buttons make a path down the screen: [from the middle, height].
-const PORTRAIT_SPOTS = [[-90, 176], [90, 176], [90, 292], [-90, 292], [0, 408]];
-const PORTRAIT = { radius: 42, hit: 56 };
-const PORTRAIT_HOME = { x: 30, y: 30, radius: 24 };
-
-function spot(index) {
-  if (!isPortrait()) return { x: BUTTON_X[index], y: BUTTON_Y };
-  const [dx, y] = PORTRAIT_SPOTS[index];
-  return { x: view.w / 2 + dx, y: y + view.mid };
-}
 const FONT = 'ui-monospace, Consolas, monospace';
 
 function buttonAt(x, y) {
-  const radius = isPortrait() ? PORTRAIT.hit : BUTTON_HIT;
-  return BUTTON_X.findIndex((_, index) => hitGameOverButton({ ...spot(index), radius }, x, y));
+  return BUTTON_X.findIndex((buttonX) => hitGameOverButton({ x: buttonX, y: BUTTON_Y, radius: BUTTON_HIT }, x, y));
 }
 
 function pressed(input, codes) {
@@ -53,14 +40,14 @@ function caption(index, status) {
  */
 export function createWorldMap(game, levels, images, musicTrack, transition, touchControls) {
   function drawButton(ctx, index, radius) {
-    const { x, y } = spot(index);
+    const x = BUTTON_X[index];
     const open = isUnlocked(index);
 
     if (uiReady(images.button)) {
-      ctx.drawImage(images.button, x - radius, y - radius, radius * 2, radius * 2);
+      ctx.drawImage(images.button, x - radius, BUTTON_Y - radius, radius * 2, radius * 2);
     } else {
       ctx.beginPath();
-      ctx.arc(x, y, radius - 2, 0, Math.PI * 2);
+      ctx.arc(x, BUTTON_Y, radius - 2, 0, Math.PI * 2);
       ctx.fillStyle = '#07111a';
       ctx.fill();
       ctx.lineWidth = 4;
@@ -70,22 +57,22 @@ export function createWorldMap(game, levels, images, musicTrack, transition, tou
 
     if (!open) {
       ctx.beginPath();
-      ctx.arc(x, y, radius, 0, Math.PI * 2);
+      ctx.arc(x, BUTTON_Y, radius, 0, Math.PI * 2);
       ctx.fillStyle = 'rgba(4, 8, 16, 0.66)';
       ctx.fill();
       if (uiReady(images.lock)) {
-        ctx.drawImage(images.lock, x - LOCK_SIZE / 2, y - LOCK_SIZE / 2, LOCK_SIZE, LOCK_SIZE);
+        ctx.drawImage(images.lock, x - LOCK_SIZE / 2, BUTTON_Y - LOCK_SIZE / 2, LOCK_SIZE, LOCK_SIZE);
         return;
       }
     }
 
     ctx.fillStyle = open ? '#e7fff2' : 'rgba(231, 255, 242, 0.4)';
     ctx.font = `700 34px ${FONT}`;
-    ctx.fillText(String(index + 1), x, y + 2);
+    ctx.fillText(String(index + 1), x, BUTTON_Y + 2);
 
     if (index < clearedLevels()) {
       const badgeX = x + 26;
-      const badgeY = y + 26;
+      const badgeY = BUTTON_Y + 26;
       ctx.beginPath();
       ctx.arc(badgeX, badgeY, 12, 0, Math.PI * 2);
       ctx.fillStyle = '#ffd34d';
@@ -102,7 +89,6 @@ export function createWorldMap(game, levels, images, musicTrack, transition, tou
 
   return {
     entities: [],
-
 
     enter() {
       this.time = 0;
@@ -134,7 +120,7 @@ export function createWorldMap(game, levels, images, musicTrack, transition, tou
       }
 
       const tapped = !!(input.mouse && input.mouse.wasPressed);
-      if (input.wasPressed('Escape') || (tapped && hitGameOverButton(isPortrait() ? PORTRAIT_HOME : HOME, input.mouse.x, input.mouse.y))) {
+      if (input.wasPressed('Escape') || (tapped && hitGameOverButton(HOME, input.mouse.x, input.mouse.y))) {
         fadeToScene(game, transition, 'title');
         return;
       }
@@ -164,44 +150,37 @@ export function createWorldMap(game, levels, images, musicTrack, transition, tou
       if (!ctx) return;
       ctx.save();
       ctx.fillStyle = '#07111a';
-      ctx.fillRect(0, 0, view.w, view.h);
+      ctx.fillRect(0, 0, VIEW_W, VIEW_H);
       ctx.imageSmoothingEnabled = true;
-      // Held upright only the middle of the picture fits.
-      const wide = Math.max(view.w, (view.h * VIEW_W) / VIEW_H);
-      if (uiReady(images.background)) ctx.drawImage(images.background, (view.w - wide) / 2, 0, wide, view.h);
+      if (uiReady(images.background)) ctx.drawImage(images.background, 0, 0, VIEW_W, VIEW_H);
 
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = '#e7fff2';
-      const portrait = isPortrait();
-      const radius = portrait ? PORTRAIT.radius : BUTTON_R;
-      ctx.font = `700 ${portrait ? 28 : 32}px ${FONT}`;
-      ctx.fillText('SELECT LEVEL', view.w / 2, portrait ? 76 + view.mid : 54);
+      ctx.font = `700 32px ${FONT}`;
+      ctx.fillText('SELECT LEVEL', VIEW_W / 2, 54);
 
       for (let i = 0; i < BUG_TOTAL; i++) {
         const pulse = i === this.selected && isUnlocked(i) ? 1 + PULSE * Math.sin(this.time * PULSE_SPEED) : 1;
-        drawButton(ctx, i, radius * pulse);
+        drawButton(ctx, i, BUTTON_R * pulse);
       }
 
       if (uiReady(images.billy)) {
         const frame = Math.floor(this.time * BILLY.fps) % BILLY.frames;
-        const at = spot(this.selected);
         ctx.drawImage(images.billy, frame * BILLY.w, 0, BILLY.w, BILLY.h,
-          at.x - BILLY.w / 2, at.y - (portrait ? radius - 6 : BUTTON_R) - BILLY.h, BILLY.w, BILLY.h);
+          BUTTON_X[this.selected] - BILLY.w / 2, BUTTON_Y - BUTTON_R - BILLY.h, BILLY.w, BILLY.h);
       }
 
-      const box = portrait ? { w: view.w - 20, y: 474 + view.mid } : { w: 520, y: 430 };
       ctx.fillStyle = 'rgba(7, 17, 26, 0.82)';
-      ctx.fillRect(view.w / 2 - box.w / 2, box.y, box.w, 52);
+      ctx.fillRect(VIEW_W / 2 - 260, 430, 520, 52);
       ctx.lineWidth = 2;
       ctx.strokeStyle = 'rgba(61, 255, 154, 0.75)';
-      ctx.strokeRect(view.w / 2 - box.w / 2, box.y, box.w, 52);
+      ctx.strokeRect(VIEW_W / 2 - 260, 430, 520, 52);
       ctx.fillStyle = isUnlocked(this.selected) ? '#e7fff2' : 'rgba(231, 255, 242, 0.6)';
-      ctx.font = `600 ${portrait ? 17 : 20}px ${FONT}`;
-      ctx.fillText(caption(this.selected, levels.status(this.selected)), view.w / 2, box.y + 27);
+      ctx.font = `600 20px ${FONT}`;
+      ctx.fillText(caption(this.selected, levels.status(this.selected)), VIEW_W / 2, 457);
 
-      const home = portrait ? PORTRAIT_HOME : HOME;
-      if (uiReady(images.home)) ctx.drawImage(images.home, home.x - home.radius, home.y - home.radius, home.radius * 2, home.radius * 2);
+      if (uiReady(images.home)) ctx.drawImage(images.home, HOME.x - HOME.radius, HOME.y - HOME.radius, HOME.radius * 2, HOME.radius * 2);
       ctx.restore();
       drawMuteButton(ctx, game);
       transition.draw(ctx);

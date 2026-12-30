@@ -3,17 +3,10 @@ import { LEVELS, START_SCENE } from './levels.js';
 import { drawCredit, drawLoadingBar, drawTitleBackdrop } from './loading-screen.js';
 import { clearedLevels } from './progress.js';
 
-import { isPortrait, view } from './view.js';
-
 const FRAME = 256;
 
 const PLAY = { x: 480, y: 350, radius: 50 };
 const PRESS_PLAY = { x: 356, y: 430, w: 246, h: 30 };
-// Held upright everything is in one column in the middle.
-const playButton = () => (isPortrait() ? { x: view.w / 2, y: 290, radius: 62 } : PLAY);
-const pressPlayText = () => (isPortrait() ? { x: view.w / 2 - 123, y: 372, w: 246, h: 30 } : PRESS_PLAY);
-const billyLeft = () => (isPortrait() ? { x: 24, y: 398, size: 138, row: 0 } : BILLY_LEFT);
-const billyRight = () => (isPortrait() ? { x: view.w - 166, y: 395, size: 143, row: 3, col: 2 } : BILLY_RIGHT);
 // Whole 256px frames of billy.png, placed so both pairs of boots stand on y = 500.
 const BILLY_LEFT = { x: 71.6, y: 300, size: 204.8, row: 0 };
 const BILLY_RIGHT = { x: 674.7, y: 295, size: 212.4, row: 3, col: 2 };
@@ -31,31 +24,29 @@ function drawBilly(ctx, image, pose, col) {
 }
 
 function drawPlay(ctx, image, radius) {
-  const at = playButton();
   if (uiReady(image)) {
-    ctx.drawImage(image, at.x - radius, at.y - radius, radius * 2, radius * 2);
+    ctx.drawImage(image, PLAY.x - radius, PLAY.y - radius, radius * 2, radius * 2);
     return;
   }
   ctx.beginPath();
-  ctx.moveTo(at.x - radius * 0.4, at.y - radius * 0.6);
-  ctx.lineTo(at.x + radius * 0.7, at.y);
-  ctx.lineTo(at.x - radius * 0.4, at.y + radius * 0.6);
+  ctx.moveTo(PLAY.x - radius * 0.4, PLAY.y - radius * 0.6);
+  ctx.lineTo(PLAY.x + radius * 0.7, PLAY.y);
+  ctx.lineTo(PLAY.x - radius * 0.4, PLAY.y + radius * 0.6);
   ctx.closePath();
   ctx.fillStyle = '#3dff9a';
   ctx.fill();
 }
 
 function hitPlay(x, y) {
-  if (hitGameOverButton(playButton(), x, y)) return true;
-  const text = pressPlayText();
-  return x >= text.x && x <= text.x + text.w && y >= text.y && y <= text.y + text.h;
+  if (hitGameOverButton(PLAY, x, y)) return true;
+  return x >= PRESS_PLAY.x && x <= PRESS_PLAY.x + PRESS_PLAY.w
+    && y >= PRESS_PLAY.y && y <= PRESS_PLAY.y + PRESS_PLAY.h;
 }
 
 function startPressed(input) {
   if (!input) return false;
   if (input.wasPressed('Enter') || input.wasPressed('NumpadEnter') || input.wasPressed('Space')) return true;
-  // The picture is moved down by `view.mid`, and so is the finger.
-  return !!(input.mouse && input.mouse.wasPressed && hitPlay(input.mouse.x, input.mouse.y - view.mid));
+  return !!(input.mouse && input.mouse.wasPressed && hitPlay(input.mouse.x, input.mouse.y));
 }
 
 // New players go straight to the first level. The map opens once there is progress to show.
@@ -119,26 +110,19 @@ export function createTitle(game, images, musicTrack, transition, touchControls,
       ctx.save();
       drawTitleBackdrop(ctx, images);
 
-      ctx.save();
-      ctx.translate(0, view.mid);
-      drawBilly(ctx, images.billy, billyLeft(), Math.floor(this.time * IDLE_FPS) % IDLE_FRAMES);
-      drawBilly(ctx, images.billy, billyRight(), BILLY_RIGHT.col);
+      drawBilly(ctx, images.billy, BILLY_LEFT, Math.floor(this.time * IDLE_FPS) % IDLE_FRAMES);
+      drawBilly(ctx, images.billy, BILLY_RIGHT, BILLY_RIGHT.col);
 
-      ctx.restore();
       if (this.playAlpha < 1) drawLoadingBar(ctx, progress.shown, 1 - this.playAlpha);
-      ctx.save();
-      ctx.translate(0, view.mid);
       const wave = Math.sin(this.time * PULSE_SPEED);
-      const radius = playButton().radius * (1 + PLAY_PULSE * wave);
+      const radius = PLAY.radius * (1 + PLAY_PULSE * wave);
       ctx.globalAlpha = this.playAlpha;
       drawPlay(ctx, images.play, radius);
 
       if (uiReady(images.pressPlay)) {
         ctx.globalAlpha = this.playAlpha * (0.7 + 0.3 * wave);
-        const text = pressPlayText();
-        ctx.drawImage(images.pressPlay, text.x, text.y, text.w, text.h);
+        ctx.drawImage(images.pressPlay, PRESS_PLAY.x, PRESS_PLAY.y, PRESS_PLAY.w, PRESS_PLAY.h);
       }
-      ctx.restore();
       ctx.restore();
       drawCredit(ctx);
       drawMuteButton(ctx, game);

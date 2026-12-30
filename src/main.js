@@ -8,8 +8,6 @@ import { nextLevel } from './progress.js';
 import { createTitle } from './title.js';
 import { createWorldMap } from './world-map.js';
 import { createTouchControls } from './touch-controls.js';
-import { createPortraitControls } from './portrait-controls.js';
-import { applyView, isPortrait, view } from './view.js';
 
 const GAME_KEYS = new Set([
   'ArrowLeft',
@@ -119,7 +117,7 @@ function isTouchDevice() {
 }
 
 // The browser bars cover 100dvh in landscape. Size the page to the visible viewport
-// so the canvas keeps its proportions and the buttons stay on screen.
+// so the canvas stays 960×540 and the buttons stay on screen.
 function fitVisibleScreen() {
   const root = document.documentElement;
   if (!isTouchDevice()) {
@@ -146,8 +144,7 @@ function fitSoon() {
 }
 
 function enterFullscreenFromTouch() {
-  // Held upright the game stays in the page, where the buttons under it have their room.
-  if (!isTouchDevice() || isPortrait()) return;
+  if (!isTouchDevice()) return;
   if (document.fullscreenElement) return;
 
   const root = document.documentElement;
@@ -216,8 +213,7 @@ async function boot() {
 
   watchPhoneScreen(canvas);
 
-  applyView(canvas);
-  const game = new BeeEngine(canvas, view.w, view.h);
+  const game = new BeeEngine(canvas, 960, 540);
   game.ctx.imageSmoothingEnabled = true;
   const touchControls = createTouchControls(game, navigator.maxTouchPoints, isTouchDevice());
   if (game.audio && typeof game.audio.mute === 'function') {
@@ -296,7 +292,6 @@ async function boot() {
     watchPlayerLeaving(game);
     game.setScene('title');
     game.start();
-    createPortraitControls(game, touchControls);
     canvas.focus();
 
     const run = { level: 0, collected: 0, total: 0 };

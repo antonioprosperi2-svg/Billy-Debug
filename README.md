@@ -4,13 +4,13 @@
 
 # Billy Debug
 
-**Version 0.1.57**. The game is playable in the browser on a PC and on a phone, upright or sideways. It can be opened on GitHub Pages.
+**Version 0.1.58**. The game is playable in the browser on a PC and, in landscape, on a phone. It can be opened on GitHub Pages.
 
 Billy Debug is a 2D platform game. Billy is the child of [BeeEngine](https://www.npmjs.com/package/beeengine) and BeeLadybug: he crosses levels made of code and fixes bugs with his wrench. BeeEngine is the engine that runs the game. BeeLadybug is BeeEngine's debug companion, the console and hitbox overlay that ships inside the engine. Billy inherits both: a character who walks through code, and a world that looks like a board under repair.
 
 This repository is the game. It is not a fork of the engine.
 
-## This version (0.1.57)
+## This version (0.1.58)
 
 Level 01, Boot Sequence, is the first playable stage.
 
@@ -58,7 +58,7 @@ Level 01, Boot Sequence, is the first playable stage.
 - Level 01 is loaded from the Tiled JSON map `maps/livell1.json`. `BeeTilemapLoader` draws `assets/tileset.png` over the background `assets/bg-level1.webp`. That image fills the view height and scrolls slowly behind the platforms. Every alternate copy is mirrored, so the edges meet without a vertical seam. The solid tiles of the `platforms` layer are invisible platforms, so Billy can stand on them.
 - The browser tab and the home-screen shortcut use the Billy Debug icon `assets/favicon.png`.
 - Level 01 has collectible rewards from `assets/reward-bit.png`, placed on the `rewards` points in `maps/livell1.json`. They float gently and disappear when Billy touches them, without blocking him. A counter in the top-right corner shows how many he has collected.
-- Controls are shown on the page. On a phone the game is played upright or sideways. Sideways it fills the visible screen, and the first touch enters fullscreen so the browser bars do not cover the buttons. BeeTouchControls draws the button images `assets/touch-left.png`, `assets/touch-right.png`, and `assets/touch-jump.png`: bottom-left left and right walk, and bottom-right jump. The touch area is larger than the drawing. Two fingers can hold a direction and jump together. Upright, the game is at the top at the full width, with larger buttons under it. Adding Billy Debug to the home screen opens it without the browser bars.
+- Controls are shown on the page. On a phone the game is played in landscape and fills the visible screen. The first touch enters fullscreen so the browser bars do not cover the buttons. BeeTouchControls draws the button images `assets/touch-left.png`, `assets/touch-right.png`, and `assets/touch-jump.png`: bottom-left left and right walk, and bottom-right jump. The touch area is larger than the drawing. Two fingers can hold a direction and jump together. Portrait asks the player to turn the phone. Adding Billy Debug to the home screen opens it without the browser bars.
 
 Not in this version: the landing sound. `assets/tiles.jpeg` is a style reference. It is a JPEG without transparency, it is not cut up, and the game does not draw it.
 
@@ -107,11 +107,7 @@ Click the game first, so the page has keyboard focus.
 | Tap the pause button, or press Esc | Pause or resume |
 | Tap 🔊, or press M | Mute or unmute the music |
 
-On a phone, play upright or sideways. Sideways, the first touch on the game enters fullscreen and hides the browser bars. The game fills the visible screen and keeps the 960×540 proportions, including after leaving fullscreen and after rotating the phone. Hold a direction and the action button together to jump while walking. Add Billy Debug to the home screen to open it without the browser bars, in either direction. The on-screen buttons are BeeEngine's `BeeTouchControls`, turned on with `enableTouchControls()` and laid out in `src/touch-controls.js`. They use the 3D button images, and a press draws the button smaller and darker. If an image cannot load, the old circle buttons stay available. Keyboard controls and the page layout stay the same on a PC.
-
-### Upright (portrait)
-
-The game fills the whole screen, inside the safe areas. The camera shows about 400 px of the level's width; the map sits at the bottom and the sky continues above it. It looks a little further ahead in the direction Billy is running, and in the boss fight an arrow at the edge points to the boss, the adapter or the goal when they are out of view. Pause (or home) and mute are small buttons in the top corners. Left and right arrows lie over the bottom-left corner of the game and jump over the bottom-right one: they are semi-transparent page buttons (`src/portrait-controls.js`) with the same size on every phone, and they press the same keys as the keyboard. The boss bar, messages and dialogues are at the top, under the HUD, so the buttons do not cover them. Sideways phones and PCs keep the 960×540 view. Poki requires every game to work this way.
+On a phone, turn it to landscape. The first touch on the game enters fullscreen and hides the browser bars. The game fills the visible screen and keeps the 960×540 proportions, including after leaving fullscreen and after rotating the phone. Hold a direction and the action button together to jump while walking. In portrait, the page asks you to turn the phone sideways. Add Billy Debug to the home screen to open it in landscape without the browser bars. The on-screen buttons are BeeEngine's `BeeTouchControls`, turned on with `enableTouchControls()` and laid out in `src/touch-controls.js`. They use the 3D button images, and a press draws the button smaller and darker. If an image cannot load, the old circle buttons stay available. Keyboard controls and the page layout stay the same on a PC.
 
 ## Install
 
@@ -164,8 +160,8 @@ Use a current Chrome, Edge, or Firefox. The page relies on import maps.
 Billy-Debug/
 ├── .nojekyll                  # GitHub Pages keeps node_modules and the import map
 ├── index.html                 # page, import map, canvas, controls
-├── manifest.webmanifest       # home screen: fullscreen, upright or sideways
-├── package.json               # version 0.1.57, dependency beeengine ^2.15.0
+├── manifest.webmanifest       # home screen: fullscreen, landscape
+├── package.json               # version 0.1.58, dependency beeengine ^2.15.0
 ├── package-lock.json
 ├── CREDITS-AUDIO.md           # music and sound credits
 ├── assets/
@@ -243,8 +239,6 @@ Billy-Debug/
 │   ├── powerup.js             # power-ups and Robot Billy
 │   ├── pause.js               # pause button and menu
 │   ├── touch-controls.js      # phone buttons drawn from images
-│   ├── portrait-controls.js   # buttons over the game on an upright phone
-│   ├── view.js                # picture size: narrow on an upright phone
 │   ├── levels.js              # list of levels and their files
 │   ├── level.js               # one level from its Tiled map, backdrop, collision, clear screen
 │   ├── billy.js               # sheet, clips, animator
@@ -257,7 +251,7 @@ Billy-Debug/
 
 `assets/billy.png` frames:
 
-| Row | Frames | Use in 0.1.57 |
+| Row | Frames | Use in 0.1.58 |
 | --- | --- | --- |
 | 1 | 0–3 | Idle |
 | 2 | 4–7 | Run |

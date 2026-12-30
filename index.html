@@ -24,6 +24,12 @@
 </head>
 
 <body>
+  <div class="rotate-hint" role="status">
+    <p class="rotate-mark" aria-hidden="true">↻</p>
+    <p class="rotate-title">Turn your phone sideways</p>
+    <p>Billy Debug is played in landscape.</p>
+  </div>
+
   <header class="site-header">
     <p class="eyebrow">BeeEngine · BeeLadybug</p>
     <h1>Billy Debug</h1>
@@ -33,15 +39,8 @@
   <main>
     <div class="stage">
       <canvas id="game" width="960" height="540" tabindex="0"
-        aria-label="Billy Debug. Press Play, Enter, or Space on the title screen. After level 1, choose a level on the map. On a PC, click the game and use the keyboard. On a phone, play upright or sideways. Walk with the ◄ and ► buttons on the left, and jump with the ↑ button on the right."></canvas>
+        aria-label="Billy Debug. Press Play, Enter, or Space on the title screen. After level 1, choose a level on the map. On a PC, click the game and use the keyboard. On a phone, turn to landscape. Walk with the bottom-left ◄ and ► buttons, and jump with the bottom-right ↑ button."></canvas>
       <p id="status" role="status" hidden></p>
-    </div>
-
-    <!-- Phone held upright: the buttons over the bottom of the game. -->
-    <div id="portrait-controls">
-      <button type="button" class="move-left" data-hold="ArrowLeft" aria-label="Walk left"></button>
-      <button type="button" class="move-right" data-hold="ArrowRight" aria-label="Walk right"></button>
-      <button type="button" class="move-jump" data-hold="Space" aria-label="Jump"></button>
     </div>
 
     <section class="controls" aria-labelledby="controls-heading">
@@ -57,7 +56,7 @@
         <li><kbd>Space</kbd> or <kbd>Enter</kbd> advances Billy's intro dialogue</li>
         <li><kbd>Esc</kbd> — pause and resume</li>
       </ul>
-      <p>On a phone, play upright or sideways. The buttons are on the game. Sideways, the first touch hides the browser bars.</p>
+      <p>On a phone, turn it to landscape. The first touch on the game hides the browser bars. Then use the buttons on the game:</p>
       <ul>
         <li>Tap Play. Once you have completed a level, tap a level on the map</li>
         <li>Bottom-left <kbd>◄</kbd> <kbd>►</kbd> — walk</li>
@@ -65,12 +64,12 @@
         <li>Tap the game or press <kbd>↑</kbd> to advance the intro dialogue</li>
         <li>Tap the pause button at the top right to stop the game</li>
       </ul>
-      <p>Hold a walk button and the jump button together to jump while walking. Add Billy Debug to the home screen to open it without the browser bars.</p>
+      <p>Hold a walk button and the jump button together to jump while walking. In portrait, the page asks you to turn the phone sideways. Add Billy Debug to the home screen to open it without the browser bars.</p>
     </section>
   </main>
 
   <footer class="site-footer">
-    <p>Billy Debug 0.1.57 · built with BeeEngine 2.15.0</p>
+    <p>Billy Debug 0.1.58 · built with BeeEngine 2.15.0</p>
   </footer>
 
   <script type="module" src="src/loading-screen.js"></script>

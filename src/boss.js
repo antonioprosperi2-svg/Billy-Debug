@@ -4,13 +4,9 @@
 // "adapter" where the golden adapter can appear.
 import { BILLY_HIT_H, BILLY_HIT_W } from './billy.js';
 import { drawCheckpoint, reachCheckpoint } from './checkpoint.js';
-import { isPortrait, view, wrapText } from './view.js';
 
 const BOSS_LAYER = 'boss';
-// Held upright the buttons cover the bottom: the health bar and the messages go
-// under the HUD.
-const PORTRAIT_HEALTH_Y = 96;
-const PORTRAIT_HINT_Y = 178;
+const VIEW_W = 960;
 const FONT = 'ui-monospace, Consolas, monospace';
 const NAME = 'B.S.O.D.';
 
@@ -62,6 +58,7 @@ const BRIEFING_STEPS = [
   ['2. When the boss overheats, it falls down stunned.', 'Grab the golden adapter!'],
   ['3. Touch the boss with the adapter.', '3 hits to reboot the system!']
 ];
+
 const HOVER_FEET = 300;
 const SIDE = 170;
 const STUN_SIDE = 170;
@@ -381,10 +378,9 @@ function drawBarrier(ctx, boss) {
   const x = boss.arena.x + BARRIER_EDGE - 6;
   const glow = 0.55 + 0.25 * Math.sin(boss.time * 6);
   ctx.fillStyle = `rgba(255, 77, 94, ${glow * 0.3})`;
-  // From the top of the screen, which upright is above the map.
-  ctx.fillRect(x - 8, -view.top, 14, boss.arena.floor + view.top);
+  ctx.fillRect(x - 8, 0, 14, boss.arena.floor);
   ctx.fillStyle = `rgba(255, 77, 94, ${glow})`;
-  ctx.fillRect(x - 2, -view.top, 3, boss.arena.floor + view.top);
+  ctx.fillRect(x - 2, 0, 3, boss.arena.floor);
 }
 
 function drawBody(ctx, boss, image) {
@@ -470,10 +466,10 @@ export function drawBoss(ctx, boss, images, billy, explaining) {
 }
 
 function drawHealth(ctx, boss) {
-  const width = isPortrait() ? 320 : 360;
-  const left = (view.w - width) / 2;
+  const width = 360;
+  const left = (VIEW_W - width) / 2;
   const block = width / TOTAL_HITS;
-  outlined(ctx, NAME, view.w / 2, 24, 24, '#e7fff2');
+  outlined(ctx, NAME, VIEW_W / 2, 24, 24, '#e7fff2');
   ctx.fillStyle = 'rgba(7, 17, 26, 0.85)';
   ctx.fillRect(left - 4, 40, width + 8, 22);
   for (let i = 0; i < TOTAL_HITS; i++) {
@@ -485,59 +481,17 @@ function drawHealth(ctx, boss) {
   ctx.strokeRect(left - 4, 40, width + 8, 22);
 }
 
-// The same explanation on a narrow picture: the lines are wrapped to its width.
-function drawPortraitBriefing(ctx, time) {
-  const width = view.w - 16;
-  ctx.fillStyle = 'rgba(7, 17, 26, 0.97)';
-  ctx.fillRect(8, 66, width, 468);
-  ctx.lineWidth = 2;
-  ctx.strokeStyle = 'rgba(61, 255, 154, 0.75)';
-  ctx.strokeRect(8, 66, width, 468);
-  ctx.textBaseline = 'middle';
-  ctx.textAlign = 'center';
-  ctx.font = `700 26px ${FONT}`;
-  ctx.fillStyle = '#ff4d5e';
-  let y = 96;
-  for (const line of wrapText(ctx, BRIEFING_TITLE, width - 24)) {
-    ctx.fillText(line, view.w / 2, y);
-    y += 30;
-  }
-
-  ctx.textAlign = 'left';
-  ctx.font = `600 19px ${FONT}`;
-  ctx.fillStyle = '#e7fff2';
-  BRIEFING_STEPS.forEach((parts, i) => {
-    y += 12;
-    // The number stays at the left, and every line starts under the text.
-    const text = parts.join(' ').slice(3);
-    ctx.fillText(`${i + 1}.`, 22, y);
-    for (const line of wrapText(ctx, text, width - 66)) {
-      ctx.fillText(line, 56, y);
-      y += 24;
-    }
-  });
-
-  ctx.textAlign = 'center';
-  ctx.font = `700 24px ${FONT}`;
-  ctx.fillStyle = `rgba(255, 211, 77, ${0.75 + 0.25 * Math.sin(time * 5)})`;
-  ctx.fillText('Press Jump to start', view.w / 2, 510);
-}
-
 function drawReboot(ctx, boss) {
   const value = Math.min(1, boss.timer / REBOOT_FILL);
-  // 460 wide, or the width of an upright picture.
-  const width = Math.min(460, view.w - 20);
-  const left = (view.w - width) / 2;
   ctx.fillStyle = 'rgba(8, 40, 120, 0.9)';
-  ctx.fillRect(left, 20 + (isPortrait() ? 60 : 0), width, 140);
+  ctx.fillRect(250, 20, 460, 140);
   ctx.lineWidth = 3;
   ctx.strokeStyle = '#e7fff2';
-  const top = isPortrait() ? 80 : 20;
-  ctx.strokeRect(left, top, width, 140);
-  outlined(ctx, `REBOOTING... ${Math.floor(value * 100)}%`, view.w / 2, top + 46, isPortrait() ? 30 : 38, '#ffffff');
-  ctx.strokeRect(left + 30, top + 88, width - 60, 30);
+  ctx.strokeRect(250, 20, 460, 140);
+  outlined(ctx, `REBOOTING... ${Math.floor(value * 100)}%`, VIEW_W / 2, 66, 38, '#ffffff');
+  ctx.strokeRect(280, 108, 400, 30);
   ctx.fillStyle = '#e7fff2';
-  ctx.fillRect(left + 35, top + 93, (width - 70) * value, 20);
+  ctx.fillRect(285, 113, 390 * value, 20);
 }
 
 /** The panel that explains the fight, in screen coordinates. `time` makes the last line pulse. */
@@ -545,13 +499,7 @@ export function drawBossBriefing(ctx, time) {
   const { x, y, w, h } = BRIEFING;
   ctx.save();
   ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
-  ctx.fillRect(0, 0, view.w, view.h);
-  if (isPortrait()) {
-    ctx.translate(0, view.mid);
-    drawPortraitBriefing(ctx, time);
-    ctx.restore();
-    return;
-  }
+  ctx.fillRect(0, 0, VIEW_W, 540);
   ctx.fillStyle = 'rgba(7, 17, 26, 0.96)';
   ctx.fillRect(x, y, w, h);
   ctx.lineWidth = 2;
@@ -562,7 +510,7 @@ export function drawBossBriefing(ctx, time) {
   ctx.textBaseline = 'middle';
   ctx.font = `700 30px ${FONT}`;
   ctx.fillStyle = '#ff4d5e';
-  ctx.fillText(BRIEFING_TITLE, view.w / 2, y + 34);
+  ctx.fillText(BRIEFING_TITLE, VIEW_W / 2, y + 34);
 
   ctx.textAlign = 'left';
   ctx.font = `600 22px ${FONT}`;
@@ -577,61 +525,28 @@ export function drawBossBriefing(ctx, time) {
   ctx.textAlign = 'center';
   ctx.font = `700 24px ${FONT}`;
   ctx.fillStyle = `rgba(255, 211, 77, ${0.75 + 0.25 * Math.sin(time * 5)})`;
-  ctx.fillText('Press Jump to start', view.w / 2, y + h - 24);
+  ctx.fillText('Press Jump to start', VIEW_W / 2, y + h - 24);
   ctx.restore();
 }
 
-// Upright the arena is wider than the picture: an arrow at the edge tells where to go.
-function drawPointer(ctx, camera, x, y, label, color) {
-  const at = x - camera.x;
-  if (at >= 0 && at <= view.w) return;
-  const right = at > view.w;
-  ctx.textAlign = right ? 'right' : 'left';
-  outlined(ctx, right ? `${label} ▶` : `◀ ${label}`, right ? view.w - 8 : 8, y - camera.y, 20, color);
-  ctx.textAlign = 'center';
-}
-
-function drawPointers(ctx, boss, camera, goal) {
-  if (boss.adapter && !boss.carrying) drawPointer(ctx, camera, boss.adapter.x, boss.adapter.y, 'ADAPTER', '#ffd34d');
-  if (bossFighting(boss) && boss.state !== 'reboot' && boss.state !== 'restored') {
-    drawPointer(ctx, camera, boss.x, 200, NAME, '#ff4d5e');
-  }
-  if (goal) drawPointer(ctx, camera, goal.x, goal.y, 'GOAL', '#3dff9a');
-}
-
 /** The health bar and the messages, in screen coordinates. */
-export function drawBossHud(ctx, boss, camera, goal) {
-  if (!boss || boss.state === 'waiting') return;
-  if (isPortrait() && camera) {
-    ctx.save();
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    drawPointers(ctx, boss, camera, goal);
-    ctx.restore();
-  }
+export function drawBossHud(ctx, boss) {
   if (!bossFighting(boss)) return;
   ctx.save();
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   if (boss.state === 'reboot') drawReboot(ctx, boss);
   else if (boss.state === 'restored') {
-    outlined(ctx, 'SYSTEM RESTORED!', view.w / 2, 110, isPortrait() ? 36 : 52, '#3dff9a');
+    outlined(ctx, 'SYSTEM RESTORED!', VIEW_W / 2, 110, 52, '#3dff9a');
   } else {
-    const portrait = isPortrait();
-    // Name at y 24 and bar under it: moved down when held upright.
-    ctx.save();
-    if (portrait) ctx.translate(0, PORTRAIT_HEALTH_Y - 24);
     drawHealth(ctx, boss);
-    ctx.restore();
-    const hint = (text, y, size, color) => outlined(ctx, text, view.w / 2,
-      portrait ? PORTRAIT_HINT_Y : y, portrait ? 24 : size, color);
-    if (boss.state === 'intro') hint(`${NAME} DETECTED!`, 100, 30, '#ff4d5e');
+    if (boss.state === 'intro') outlined(ctx, `${NAME} DETECTED!`, VIEW_W / 2, 100, 30, '#ff4d5e');
     else if (boss.carrying && (boss.state === 'fall' || boss.state === 'stunned')) {
-      hint('PLUG IT INTO THE BOSS!', 92, 26, '#ffd34d');
+      outlined(ctx, 'PLUG IT INTO THE BOSS!', VIEW_W / 2, 92, 26, '#ffd34d');
     } else if (boss.state === 'stunned' && boss.timer < NOW_TIME) {
-      hint('NOW! Grab the adapter!', 96, 34, '#ffd34d');
+      outlined(ctx, 'NOW! Grab the adapter!', VIEW_W / 2, 96, 34, '#ffd34d');
     } else if (boss.state === 'charge' || boss.state === 'attack') {
-      hint('DODGE THE ERRORS!', 92, 24, '#ffffff');
+      outlined(ctx, 'DODGE THE ERRORS!', VIEW_W / 2, 92, 24, '#ffffff');
     }
   }
   ctx.restore();

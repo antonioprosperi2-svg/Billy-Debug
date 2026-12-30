@@ -4,6 +4,16 @@ All notable changes to Billy Debug are documented in this file.
 
 The format is based on Keep a Changelog, and this project follows Semantic Versioning.
 
+## [0.1.58] - 2026-12-30
+
+### Removed
+
+- The upright (portrait) mode of 0.1.55 and 0.1.56, with its narrow camera, buttons and layouts. Billy Debug is played sideways, as its levels were designed.
+
+### Changed
+
+- A phone held upright shows the "Turn your phone sideways" page again, and the installed app opens in landscape (`orientation: landscape`).
+
 ## [0.1.57] - 2026-12-30
 
 ### Changed
