@@ -4,13 +4,13 @@
 
 # Billy Debug
 
-**Version 0.1.58**. The game is playable in the browser on a PC and, in landscape, on a phone. It can be opened on GitHub Pages.
+**Version 0.1.59**. The game is playable in the browser on a PC and, in landscape, on a phone. It can be opened on GitHub Pages.
 
 Billy Debug is a 2D platform game. Billy is the child of [BeeEngine](https://www.npmjs.com/package/beeengine) and BeeLadybug: he crosses levels made of code and fixes bugs with his wrench. BeeEngine is the engine that runs the game. BeeLadybug is BeeEngine's debug companion, the console and hitbox overlay that ships inside the engine. Billy inherits both: a character who walks through code, and a world that looks like a board under repair.
 
 This repository is the game. It is not a fork of the engine.
 
-## This version (0.1.58)
+## This version (0.1.59)
 
 Level 01, Boot Sequence, is the first playable stage.
 
@@ -21,7 +21,7 @@ Level 01, Boot Sequence, is the first playable stage.
 - First game: with no completed levels, Play goes straight to Level 01. After that it opens the level map.
 - Level map: a map with five levels. Completed levels and the next one are lit and can be played, and the others show a padlock. Tap a level, or use the arrows and Enter. Completing a level unlocks the next, and the browser remembers it. Levels that are not ready yet say COMING SOON.
 - Checkpoint: each level has a terminal near the middle. It lights up in green when Billy goes past it, and after losing a life he starts again from there. Retry and Restart level go back to the start of the level. To choose the place in Tiled, add a point called `checkpoint` to any object layer. Without one, the game picks safe ground near the middle.
-- Bits and score: a collected bit stays collected, also after losing a life, Retry, or closing the game. Each bit gives 10 points once. The score adds up across levels, and the browser remembers it.
+- Bits and score: every run of a level starts with all its bits, power-ups and pickups in place, whether it starts from the level map, from the clear screen, or with Retry or Restart level. Each bit is worth 10 points. The browser keeps the best result of each level, shown under its button on the map (for example 27 / 29), and the total score is the sum of those results: playing a level again adds points only when you beat your best, and the score never goes down. Saves made before 0.1.59 keep their unlocked levels and their score.
 - Pause: tap the button next to 🔊, or press Esc. The level stops and a menu offers Continue, Restart level (with 3 lives) and Title screen. Use touch, the mouse, or the arrows with Enter. The music keeps playing, and the mute button still works.
 - Leaving the game: with the Home button, the screen off or another tab, all sounds stop and the level opens the pause menu. It goes on only from Continue. If only the window loses focus, the level pauses and the music keeps playing.
 - Faster start: images, sounds and the map load together. On a simulated 4G connection, the time to the title screen went from about 6.6 to 3.6 seconds.
@@ -50,7 +50,7 @@ Level 01, Boot Sequence, is the first playable stage.
 - Level 01 has four enemies: spider, ladybug, drone, and caterpillar. Jump on them to defeat them. Touching one from the side costs 1 life.
 - At the start of Level 01, Billy introduces himself with a short BeeDialogue.
 - A jump pressed just before landing is remembered, and Billy jumps as soon as he touches the ground.
-- Falling into the pit costs 1 life. If lives remain, Billy starts again from the start or the checkpoint, and collected bits stay collected.
+- Falling into the pit costs 1 life. If lives remain, Billy starts again from the start or the checkpoint, and the bits collected in this run stay collected.
 - Billy's helmet and head stay fully visible at the left and right edges of Level 01.
 - Billy stands on the ground and on the platforms. He does not fall through them. His collision box matches his visible boots, so he starts falling as soon as his boots leave an edge. He stands steady on a platform, without jitter.
 - He walks left and right, and he jumps. Movement is brisk: a faster walk, a snappy rise, and a heavier fall. He cannot leave the top of the level.
@@ -161,7 +161,7 @@ Billy-Debug/
 ├── .nojekyll                  # GitHub Pages keeps node_modules and the import map
 ├── index.html                 # page, import map, canvas, controls
 ├── manifest.webmanifest       # home screen: fullscreen, landscape
-├── package.json               # version 0.1.58, dependency beeengine ^2.15.0
+├── package.json               # version 0.1.59, dependency beeengine ^2.15.0
 ├── package-lock.json
 ├── CREDITS-AUDIO.md           # music and sound credits
 ├── assets/
@@ -230,7 +230,7 @@ Billy-Debug/
 │   ├── main.js                # boot, shared files, keyboard and touch controls
 │   ├── loading-screen.js      # first script of the page: title backdrop, loading bar and credit
 │   ├── level-loader.js        # loads each level when it is needed
-│   ├── progress.js            # completed levels, bits and score, saved in the browser
+│   ├── progress.js            # completed levels, best results and score, saved in the browser
 │   ├── checkpoint.js          # checkpoint terminal
 │   ├── world-map.js           # level map
 │   ├── title.js               # title screen
@@ -251,7 +251,7 @@ Billy-Debug/
 
 `assets/billy.png` frames:
 
-| Row | Frames | Use in 0.1.58 |
+| Row | Frames | Use in 0.1.59 |
 | --- | --- | --- |
 | 1 | 0–3 | Idle |
 | 2 | 4–7 | Run |

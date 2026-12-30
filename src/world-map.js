@@ -1,6 +1,6 @@
 import { drawMuteButton, fadeToScene, handleMuteInput, hitGameOverButton, jumpKeyDown, playMusic, uiReady } from './level.js';
 import { BUG_TOTAL, LEVELS } from './levels.js';
-import { clearedLevels, isUnlocked, nextLevel } from './progress.js';
+import { bestResult, clearedLevels, isUnlocked, nextLevel } from './progress.js';
 import { TITLE_MUSIC_VOLUME } from './title.js';
 
 const VIEW_W = 960;
@@ -164,6 +164,20 @@ export function createWorldMap(game, levels, images, musicTrack, transition, tou
         const pulse = i === this.selected && isUnlocked(i) ? 1 + PULSE * Math.sin(this.time * PULSE_SPEED) : 1;
         drawButton(ctx, i, BUTTON_R * pulse);
       }
+
+      // The best result of each level, under its button.
+      ctx.font = `700 18px ${FONT}`;
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = 'rgba(7, 17, 26, 0.9)';
+      ctx.fillStyle = '#ffe08a';
+      LEVELS.forEach((level, i) => {
+        const result = bestResult(level.scene);
+        if (!result) return;
+        const text = result.total > 0 ? `${result.bits} / ${result.total}` : String(result.bits);
+        ctx.strokeText(text, BUTTON_X[i], BUTTON_Y + BUTTON_R + 22);
+        ctx.fillText(text, BUTTON_X[i], BUTTON_Y + BUTTON_R + 22);
+      });
+      ctx.fillStyle = '#e7fff2';
 
       if (uiReady(images.billy)) {
         const frame = Math.floor(this.time * BILLY.fps) % BILLY.frames;

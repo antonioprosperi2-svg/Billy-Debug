@@ -4,6 +4,22 @@ All notable changes to Billy Debug are documented in this file.
 
 The format is based on Keep a Changelog, and this project follows Semantic Versioning.
 
+## [0.1.59] - 2026-12-30
+
+### Changed
+
+- Every run of a level starts with all bits, power-ups and pickups in place: from the level map, from the clear screen, and with Retry or Restart level. A lost life and the checkpoint work as before.
+- Only the best result of each level is saved, and the total score is their sum. It never goes down.
+- Old saves keep their unlocked levels and score; their saved bits become the best result of each level.
+
+### Added
+
+- The level map shows the best result under each level.
+
+### Fixed
+
+- A level played again was empty, because collected bits were saved forever ([#33](https://github.com/antonioprosperi2-svg/Billy-Debug/issues/33)).
+
 ## [0.1.58] - 2026-12-30
 
 ### Removed

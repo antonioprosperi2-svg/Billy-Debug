@@ -5,7 +5,7 @@ import { BILLY_HIT_H, BILLY_HIT_W, BILLY_JUMP_FORCE, BILLY_SIZE, createBilly } f
 import { createCheckpoint, drawCheckpoint, isCheckpoint, reachCheckpoint } from './checkpoint.js';
 import { HIT_TIME, drawEnemies, readEnemies, resetEnemies, updateEnemies } from './enemies.js';
 import { BUG_TOTAL, LEVELS } from './levels.js';
-import { isBitCollected, recordBit, recordCleared, totalScore } from './progress.js';
+import { bestResult, recordCleared, recordResult, totalScore } from './progress.js';
 import {
   createGlitch,
   drawGlitch,
@@ -157,7 +157,7 @@ function overlapsEnemy(billy, enemy) {
     && billy.worldY + billy.height > enemy.y;
 }
 
-// Billy starts again from the checkpoint when he has reached it. Collected bits stay collected.
+// Billy starts again from the checkpoint when he has reached it. A lost life keeps the collected bits.
 function respawn(scene) {
   const billy = scene.billy;
   const { checkpoint, boss } = scene;
@@ -268,9 +268,12 @@ function drawDeathFlash(ctx, scene) {
   ctx.restore();
 }
 
+// A new run of the level: everything is back as when it was first opened.
 function restartLevel(scene) {
   if (!scene) return;
   scene.lives = START_LIVES;
+  for (const reward of scene.rewards || []) reward.collected = false;
+  scene.collected = 0;
   if (scene.checkpoint) scene.checkpoint.active = false;
   resetGlitch(scene.glitch);
   scene.briefing = false;
@@ -752,7 +755,7 @@ function findSpawn(solids, worldWidth, worldHeight) {
   return { x: Math.max(0, ground.worldX), y: Math.max(0, y) };
 }
 
-function readRewards(mapJson, sceneName) {
+function readRewards(mapJson) {
   const layers = mapJson && Array.isArray(mapJson.layers) ? mapJson.layers : [];
   const layer = layers.find((entry) => entry && entry.type === 'objectgroup' && entry.name === 'rewards');
   if (!layer || !Array.isArray(layer.objects)) return [];
@@ -769,7 +772,7 @@ function readRewards(mapJson, sceneName) {
       x: point.x,
       y: point.y,
       phase: rewards.length * 0.9,
-      collected: isBitCollected(sceneName, id)
+      collected: false
     });
   }
   return rewards;
@@ -858,6 +861,8 @@ function startGoalSequence(scene, game, rewardSound) {
 
 function finishGoalFade(scene, game, transition, run) {
   if (run) {
+    // Also a level finished without bits has a result.
+    recordResult(run.scene, scene.collected || 0, (scene.rewards || []).length);
     run.collected = scene.collected || 0;
     run.total = (scene.rewards || []).length;
   }
@@ -1122,7 +1127,10 @@ export function createLevel(game, levelIndex, level, billyImage, rewardImage, ui
     },
 
     enter() {
-      if (run) run.level = levelIndex;
+      if (run) {
+        run.level = levelIndex;
+        run.scene = level.scene;
+      }
       this.paused = false;
       this.playerLeft = false;
       this.briefing = false;
@@ -1212,10 +1220,12 @@ export function createLevel(game, levelIndex, level, billyImage, rewardImage, ui
       this.worldWidth = worldWidth;
       this.worldHeight = worldHeight;
       this.tilemap = tilemap;
-      this.rewards = readRewards(mapJson, level.scene);
+      this.rewards = readRewards(mapJson);
       this.powerups = readPowerups(mapJson);
       this.power = createPower(billy, powerArt.billy);
-      this.collected = this.rewards.filter((reward) => reward.collected).length;
+      this.collected = 0;
+      // An old save knows how many bits were collected, not how many the level has.
+      if (bestResult(level.scene)) recordResult(level.scene, 0, this.rewards.length);
       this.rewardTime = 0;
       this.rewardClock = 0;
       const spawned = readEnemies(mapJson, solids);
@@ -1323,7 +1333,7 @@ export function createLevel(game, levelIndex, level, billyImage, rewardImage, ui
         if (!rewardOverlapsBilly(billy, reward)) continue;
         reward.collected = true;
         this.collected += 1;
-        recordBit(level.scene, reward.id);
+        recordResult(level.scene, this.collected, rewards.length);
         restartSfx(game, this, 'rewardVoice', rewardSound, REWARD_VOLUME);
       }
 
