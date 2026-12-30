@@ -3,13 +3,13 @@
 ![Billy-Debug](https://beeenginejs.com/wp-content/uploads/2026/12/006bdc8b4ec868b21ae2199325cd8d391628ea632df0319d739286adf53bc2ca.png)
 # Billy Debug
 
-**Versione 0.1.56**. Il gioco è giocabile nel browser su PC e su telefono, in verticale o in orizzontale. Si può aprire su GitHub Pages.
+**Versione 0.1.57**. Il gioco è giocabile nel browser su PC e su telefono, in verticale o in orizzontale. Si può aprire su GitHub Pages.
 
 Billy Debug è un platform 2D. Billy è il figlio di [BeeEngine](https://www.npmjs.com/package/beeengine) e di BeeLadybug: attraversa livelli fatti di codice e sistema i bug con la chiave inglese. BeeEngine è il motore che esegue il gioco. BeeLadybug è la compagna di debug di BeeEngine, la console e l'overlay delle hitbox inclusi nel motore. Billy eredita entrambi: un personaggio che cammina nel codice, e un mondo che sembra una scheda in riparazione.
 
 Questo repository è il gioco. Non è un fork del motore.
 
-## Questa versione (0.1.56)
+## Questa versione (0.1.57)
 
 Il livello 01, Boot Sequence, è il primo stage giocabile.
 
@@ -24,9 +24,9 @@ Il livello 01, Boot Sequence, è il primo stage giocabile.
 - Pausa: tocca il pulsante vicino a 🔊, oppure premi Esc. Il livello si ferma e un menu offre Continua, Ricomincia livello (con 3 vite) e Torna al titolo. Si usa con il touch, con il mouse o con le frecce e Invio. La musica continua, e il pulsante mute funziona ancora.
 - Uscita dal gioco: con il tasto Home, lo schermo spento o un'altra scheda, tutti i suoni si fermano e il livello apre il menu di pausa. Riparte solo da Continua. Se la finestra perde solo il focus, il livello va in pausa e la musica continua.
 - Avvio più veloce: immagini, suoni e mappa si caricano insieme. Su una connessione 4G simulata, il tempo per arrivare alla schermata iniziale è passato da circa 6,6 a 3,6 secondi.
-- Il gioco è pronto per altri livelli. `src/levels.js` elenca ogni livello con nome, mappa, sfondo, nemici, musica e frasi iniziali. Nella schermata di fine livello, Avanti o Invio aprono la mappa dei livelli. Per ora i giocatori vedono solo il livello 01. I livelli da 02 a 05 sono bozze: per provarli, aggiungi alla fine dell'indirizzo `?test=1` per giocare tutti i livelli in ordine dal primo, oppure `?level=2`, `?level=3`, `?level=4` o `?level=5` per partire da quel livello. I link di prova hanno progressi separati, che ripartono da zero quando chiudi la scheda.
-- Il livello 04, Data Volcano, è una bozza con una mappa di partenza in `maps/livell4.json`: piattaforme, fossi, un ponte di metallo, 30 bit, cinque nemici, un Core Energia e il traguardo. Apri il file con Tiled per modificarla.
-- Il livello 05, System Fortress, è una bozza ed è l'ultimo livello del mondo 1: un breve tratto a piattaforme con 20 bit, un checkpoint e cinque nemici, poi l'arena del boss; vedi [Combattimento col boss](#combattimento-col-boss).
+- Il gioco ha cinque livelli. `src/levels.js` elenca ogni livello con nome, mappa, sfondo, nemici, musica e frasi iniziali. Nella schermata di fine livello, Avanti o Invio aprono la mappa dei livelli, e finire un livello sblocca il successivo. Per provare un livello senza sbloccarlo, aggiungi alla fine dell'indirizzo `?test=1` per giocare tutti i livelli in ordine dal primo, oppure `?level=2`, `?level=3`, `?level=4` o `?level=5` per partire da quel livello. I link di prova hanno progressi separati, che ripartono da zero quando chiudi la scheda.
+- Il livello 04, Data Volcano, ha la sua mappa in `maps/livell4.json`: piattaforme, fossi, un ponte di metallo, 30 bit, nemici, un Core Energia e il traguardo. Apri il file con Tiled per modificarla.
+- Il livello 05, System Fortress, è l'ultimo livello del mondo 1: un breve tratto a piattaforme con 20 bit, un checkpoint e nemici, poi l'arena del boss; vedi [Combattimento col boss](#combattimento-col-boss).
 - Piattaforme glitch: piattaforme che si spengono e si riaccendono finché Billy raggiunge il loro terminale; vedi [Piattaforme glitch e terminali](#piattaforme-glitch-e-terminali).
 - Power-up: toccando un Core Energia, Billy diventa Billy Robotico per 9 secondi. È un po' più veloce e sconfigge i nemici che tocca. Negli ultimi 2 secondi lampeggia, poi torna normale. I burroni costano comunque una vita. Perdere una vita o ricominciare toglie il potere e rimette i core al loro posto. Per piazzarne uno in Tiled, aggiungi un oggetto chiamato `powerup` in un qualsiasi livello di oggetti. I livelli che non ne hanno funzionano come prima.
 - Il livello 02 ora finisce come il livello 01, con la chiave accanto al computer.
@@ -164,7 +164,7 @@ Billy-Debug/
 ├── .nojekyll                  # GitHub Pages tiene node_modules e la import map
 ├── index.html                 # pagina, import map, canvas, controlli
 ├── manifest.webmanifest       # schermata Home: schermo intero, verticale o orizzontale
-├── package.json               # versione 0.1.56, dipendenza beeengine ^2.15.0
+├── package.json               # versione 0.1.57, dipendenza beeengine ^2.15.0
 ├── package-lock.json
 ├── CREDITS-AUDIO.md           # crediti di musica e suoni
 ├── assets/
@@ -256,7 +256,7 @@ Billy-Debug/
 
 Frame di `assets/billy.png`:
 
-| Riga | Frame | Uso in 0.1.56 |
+| Riga | Frame | Uso in 0.1.57 |
 | --- | --- | --- |
 | 1 | 0–3 | Idle |
 | 2 | 4–7 | Corsa |

@@ -4,6 +4,16 @@ All notable changes to Billy Debug are documented in this file.
 
 The format is based on Keep a Changelog, and this project follows Semantic Versioning.
 
+## [0.1.57] - 2026-12-30
+
+### Changed
+
+- Levels 02 to 05 are no longer drafts: players can reach them by finishing the level before.
+
+### Fixed
+
+- System Fortress is level 5 again: with only its draft flag removed, it showed up as level 2.
+
 ## [0.1.56] - 2026-12-30
 
 ### Changed

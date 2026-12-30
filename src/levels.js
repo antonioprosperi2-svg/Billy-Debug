@@ -41,8 +41,7 @@ const ALL_LEVELS = [
     intro: [
       'Welcome to Crystal Peaks!',
       'Use your double jump to reach the high platforms.'
-    ],
-    draft: true
+    ]
   },
   {
     scene: 'level-three',
@@ -55,8 +54,7 @@ const ALL_LEVELS = [
     intro: [
       'Connected to the cloud!',
       'Careful, there is nothing under the servers.'
-    ],
-    draft: true
+    ]
   },
   {
     scene: 'level-four',
@@ -69,8 +67,7 @@ const ALL_LEVELS = [
     intro: [
       'Warning: the Data Volcano is overheating!',
       'Mind the gaps and keep moving.'
-    ],
-    draft: true
+    ]
   },
   {
     scene: 'level-five',
@@ -84,8 +81,7 @@ const ALL_LEVELS = [
     intro: [
       'The System Fortress: the last bug hides here.',
       'When it overheats, plug an adapter into it!'
-    ],
-
+    ]
   }
 ];
 
