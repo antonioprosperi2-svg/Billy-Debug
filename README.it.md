@@ -3,13 +3,13 @@
 ![Billy-Debug](https://beeenginejs.com/wp-content/uploads/2026/12/006bdc8b4ec868b21ae2199325cd8d391628ea632df0319d739286adf53bc2ca.png)
 # Billy Debug
 
-**Versione 0.1.54**. Il gioco è giocabile nel browser su PC e, in orizzontale, su telefono. Si può aprire su GitHub Pages.
+**Versione 0.1.55**. Il gioco è giocabile nel browser su PC e su telefono, in verticale o in orizzontale. Si può aprire su GitHub Pages.
 
 Billy Debug è un platform 2D. Billy è il figlio di [BeeEngine](https://www.npmjs.com/package/beeengine) e di BeeLadybug: attraversa livelli fatti di codice e sistema i bug con la chiave inglese. BeeEngine è il motore che esegue il gioco. BeeLadybug è la compagna di debug di BeeEngine, la console e l'overlay delle hitbox inclusi nel motore. Billy eredita entrambi: un personaggio che cammina nel codice, e un mondo che sembra una scheda in riparazione.
 
 Questo repository è il gioco. Non è un fork del motore.
 
-## Questa versione (0.1.54)
+## Questa versione (0.1.55)
 
 Il livello 01, Boot Sequence, è il primo stage giocabile.
 
@@ -57,7 +57,7 @@ Il livello 01, Boot Sequence, è il primo stage giocabile.
 - Il livello 01 si carica dalla mappa Tiled JSON `maps/livell1.json`. `BeeTilemapLoader` disegna `assets/tileset.png` sopra lo sfondo `assets/bg-level1.webp`. L'immagine riempie l'altezza della vista e scorre piano dietro le piattaforme. Una copia sì e una no è specchiata, così i bordi si incontrano senza una cucitura verticale. I tile solidi del layer `platforms` diventano piattaforme invisibili, così Billy può starci sopra.
 - La scheda del browser e la scorciatoia della schermata Home usano l'icona di Billy Debug `assets/favicon.png`.
 - Il livello 01 ha premi collezionabili da `assets/reward-bit.png`, messi sui punti `rewards` di `maps/livell1.json`. Fluttuano piano e spariscono quando Billy li tocca, senza bloccarlo. Un contatore in alto a destra mostra quanti ne ha raccolti.
-- I controlli sono sulla pagina. Sul telefono il gioco si gioca in orizzontale e riempie lo schermo visibile. Il primo tocco entra a schermo intero, così le barre del browser non coprono i pulsanti. BeeTouchControls disegna le immagini `assets/touch-left.png`, `assets/touch-right.png` e `assets/touch-jump.png`: in basso a sinistra sinistra e destra camminano, e in basso a destra il salto. L'area di tocco è più grande del disegno. Due dita possono tenere una direzione e saltare insieme. In verticale la pagina chiede di girare il telefono. Aggiungere Billy Debug alla schermata Home lo apre senza le barre del browser.
+- I controlli sono sulla pagina. Sul telefono si gioca in verticale o in orizzontale. In orizzontale il gioco riempie lo schermo visibile, e il primo tocco entra a schermo intero, così le barre del browser non coprono i pulsanti. BeeTouchControls disegna le immagini `assets/touch-left.png`, `assets/touch-right.png` e `assets/touch-jump.png`: in basso a sinistra sinistra e destra camminano, e in basso a destra il salto. L'area di tocco è più grande del disegno. Due dita possono tenere una direzione e saltare insieme. In verticale il gioco sta in alto, a tutta larghezza, con pulsanti più grandi sotto. Aggiungere Billy Debug alla schermata Home lo apre senza le barre del browser.
 
 Non in questa versione: il suono di atterraggio. `assets/tiles.jpeg` è un riferimento di stile. È un JPEG senza trasparenza, non viene ritagliato e il gioco non lo disegna.
 
@@ -106,7 +106,11 @@ Prima fai clic sul gioco, così la pagina ha il focus della tastiera.
 | Tocca il pulsante pausa, oppure premi Esc | Mette in pausa o riprende |
 | Tocca 🔊, oppure premi M | Silenzia o riattiva la musica |
 
-Sul telefono, giralo in orizzontale. Il primo tocco sul gioco entra a schermo intero e nasconde le barre del browser. Il gioco riempie lo schermo visibile e mantiene le proporzioni 960×540, anche dopo essere usciti dallo schermo intero e dopo aver girato il telefono. Tieni premuti insieme una direzione e il pulsante azione per saltare mentre cammini. In verticale, la pagina chiede di girare il telefono. Aggiungi Billy Debug alla schermata Home per aprirlo in orizzontale senza le barre del browser. I pulsanti sullo schermo sono `BeeTouchControls` di BeeEngine, attivati con `enableTouchControls()` e disposti in `src/touch-controls.js`. Usano le immagini 3D dei pulsanti, e una pressione disegna il pulsante più piccolo e più scuro. Se un'immagine non si carica, restano i vecchi pulsanti a cerchio. I controlli da tastiera e il layout della pagina restano gli stessi su PC.
+Sul telefono, gioca in verticale o in orizzontale. In orizzontale il primo tocco sul gioco entra a schermo intero e nasconde le barre del browser. Il gioco riempie lo schermo visibile e mantiene le proporzioni 960×540, anche dopo essere usciti dallo schermo intero e dopo aver girato il telefono. Tieni premuti insieme una direzione e il pulsante azione per saltare mentre cammini. Aggiungi Billy Debug alla schermata Home per aprirlo senza le barre del browser, in entrambi i versi. I pulsanti sullo schermo sono `BeeTouchControls` di BeeEngine, attivati con `enableTouchControls()` e disposti in `src/touch-controls.js`. Usano le immagini 3D dei pulsanti, e una pressione disegna il pulsante più piccolo e più scuro. Se un'immagine non si carica, restano i vecchi pulsanti a cerchio. I controlli da tastiera e il layout della pagina restano gli stessi su PC.
+
+### In verticale
+
+La telecamera mostra una vista più stretta invece dell'intera immagine 960×540: tutta l'altezza della mappa (544 px) e circa 400 px di larghezza sui telefoni comuni, così il gioco occupa circa il 60% dello schermo. Guarda un po' più avanti nella direzione in cui Billy corre e, nel combattimento col boss, una freccia sul bordo indica il boss, l'adattatore o il traguardo quando sono fuori vista. Pausa (o home) e mute sono piccoli pulsanti negli angoli in alto del gioco. Subito sotto ci sono i pulsanti grandi per sinistra, destra e salto: sono pulsanti della pagina (`src/portrait-controls.js`) che premono gli stessi tasti della tastiera. Menu, mappa dei livelli, HUD, barra del boss e messaggi hanno una disposizione apposta per la vista stretta. Lo spazio libero resta sopra il gioco, lontano dalle tacche e dai pulsanti che i portali di giochi mettono lì. Il telefono in orizzontale e il PC mantengono la vista 960×540. Poki richiede che ogni gioco funzioni così.
 
 ## Installazione
 
@@ -159,8 +163,8 @@ Usa un Chrome, Edge o Firefox aggiornato. La pagina si appoggia alle import map.
 Billy-Debug/
 ├── .nojekyll                  # GitHub Pages tiene node_modules e la import map
 ├── index.html                 # pagina, import map, canvas, controlli
-├── manifest.webmanifest       # schermata Home: schermo intero, orizzontale
-├── package.json               # versione 0.1.54, dipendenza beeengine ^2.15.0
+├── manifest.webmanifest       # schermata Home: schermo intero, verticale o orizzontale
+├── package.json               # versione 0.1.55, dipendenza beeengine ^2.15.0
 ├── package-lock.json
 ├── CREDITS-AUDIO.md           # crediti di musica e suoni
 ├── assets/
@@ -238,6 +242,8 @@ Billy-Debug/
 │   ├── powerup.js             # power-up e Billy Robotico
 │   ├── pause.js               # pulsante e menu di pausa
 │   ├── touch-controls.js      # pulsanti del telefono disegnati dalle immagini
+│   ├── portrait-controls.js   # pulsanti sotto il gioco sul telefono in verticale
+│   ├── view.js                # misura dell'immagine: stretta sul telefono in verticale
 │   ├── levels.js              # elenco dei livelli e dei loro file
 │   ├── level.js               # un livello dalla sua mappa Tiled, sfondo, collisioni, schermata finale
 │   ├── billy.js               # sheet, clip, animator
@@ -250,7 +256,7 @@ Billy-Debug/
 
 Frame di `assets/billy.png`:
 
-| Riga | Frame | Uso in 0.1.54 |
+| Riga | Frame | Uso in 0.1.55 |
 | --- | --- | --- |
 | 1 | 0–3 | Idle |
 | 2 | 4–7 | Corsa |

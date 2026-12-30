@@ -17,6 +17,7 @@ import {
 } from './glitch.js';
 import { collectPowerups, createPower, drawPowerups, isPowerup, readPowerups, resetPowerups } from './powerup.js';
 import { createMenu, createPauseMenu, drawPauseButton, pausePressed } from './pause.js';
+import { isPortrait, view } from './view.js';
 
 const VIEW_W = 960;
 const VIEW_H = 540;
@@ -67,6 +68,10 @@ const GAME_OVER_BUTTON_R = 36;
 const GAME_OVER_BUTTON_Y = 318;
 const GAME_OVER_BUTTON_GAP = 56;
 const GAME_OVER_ROWS_Y = 272;
+const GAME_OVER_PORTRAIT_ROWS_Y = 250;
+// Held upright, the camera looks this far ahead of Billy, the way he is going.
+const LOOK_AHEAD = 110;
+const LOOK_AHEAD_SPEED = 260;
 const GAME_OVER_ITEMS = [
   { action: 'retry', label: 'RETRY', image: 'retry' },
   { action: 'map', label: 'LEVEL MAP', image: 'round', drawIcon: drawMapIcon }
@@ -97,12 +102,12 @@ export function jumpKeyDown(input) {
 // camera on the lower ground, then drop it again when Billy jumps.
 function lockLevelCameraY(camera, worldHeight) {
   if (!camera) return 0;
-  const lockY = Math.max(0, worldHeight - VIEW_H);
+  const lockY = Math.max(0, worldHeight - view.h);
   // The left edge moves only in a boss fight.
   const { x, width } = camera.bounds && Number.isFinite(camera.bounds.width)
     ? camera.bounds
-    : { x: 0, width: VIEW_W };
-  camera.setBounds(x, lockY, width, VIEW_H);
+    : { x: 0, width: view.w };
+  camera.setBounds(x, lockY, width, view.h);
   camera.y = lockY;
   return lockY;
 }
@@ -111,7 +116,29 @@ function lockLevelCameraY(camera, worldHeight) {
 function setCameraLeft(scene, minX) {
   const { camera } = scene;
   if (!camera) return;
-  camera.setBounds(minX, Math.max(0, scene.worldHeight - VIEW_H), scene.worldWidth - minX, VIEW_H);
+  camera.setBounds(minX, Math.max(0, scene.worldHeight - view.h), scene.worldWidth - minX, view.h);
+}
+
+// Sideways and on a PC the camera follows Billy. Upright it follows a point ahead of him.
+function followBilly(scene) {
+  const { camera, billy } = scene;
+  if (!camera || typeof camera.follow !== 'function') return;
+  camera.follow(isPortrait() ? scene.aim : billy, 0.14);
+}
+
+// `snap` jumps there at once: the camera of the engine does not move while the game is still.
+function updateAim(scene, dt, snap) {
+  const { billy, aim, camera } = scene;
+  if (!billy || !aim) return;
+  if (Math.abs(billy.vx) > 1) scene.facing = Math.sign(billy.vx);
+  const goal = scene.facing * LOOK_AHEAD;
+  const step = LOOK_AHEAD_SPEED * dt;
+  scene.lead = snap ? goal : scene.lead + Math.max(-step, Math.min(step, goal - scene.lead));
+  aim.worldX = billy.worldX + scene.lead;
+  aim.worldY = billy.worldY;
+  aim.width = billy.width;
+  aim.height = billy.height;
+  if (snap && camera && isPortrait()) camera.x = aim.worldX + aim.width / 2 - view.w / 2;
 }
 
 function updateArenaCamera(scene, dt) {
@@ -131,6 +158,8 @@ function openBriefing(scene, game) {
   // The camera cannot move while the game is still, so it goes to the arena at once.
   setCameraLeft(scene, arena.x);
   if (scene.camera) scene.camera.x = arena.x;
+  updateAim(scene, 0, true);
+  lockLevelCameraY(scene.camera, scene.worldHeight);
   scene.billy.vx = 0;
   scene.billy.hurtBlink = false;
 }
@@ -185,14 +214,14 @@ function respawn(scene) {
   scene.gameOver = false;
   scene.gameOverHold = true;
   if (scene.billy) scene.billy.hurtBlink = false;
-  if (scene.camera && typeof scene.camera.follow === 'function') {
-    scene.camera.follow(billy, 0.14);
-  }
+  followBilly(scene);
+  scene.facing = 1;
   if (inArena) {
     restartFight(boss);
     setCameraLeft(scene, boss.arena.x);
     if (scene.camera) scene.camera.x = boss.arena.x;
   }
+  updateAim(scene, 0, true);
   lockLevelCameraY(scene.camera, scene.worldHeight);
 }
 
@@ -264,7 +293,7 @@ function drawDeathFlash(ctx, scene) {
   const alpha = DEATH_FLASH * Math.max(0, 1 - scene.deathTimer / DEATH_TIME);
   ctx.save();
   ctx.fillStyle = `rgba(255, 64, 64, ${alpha})`;
-  ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+  ctx.fillRect(0, 0, view.w, view.h);
   ctx.restore();
 }
 
@@ -355,6 +384,8 @@ export function uiReady(image) {
 }
 
 function muteButton() {
+  // Held upright it sits in the top-right corner of the game.
+  if (isPortrait()) return { x: view.w - 30, y: 30, radius: MUTE_BUTTON_R };
   return { x: MUTE_BUTTON_X, y: MUTE_BUTTON_Y, radius: MUTE_BUTTON_R };
 }
 
@@ -593,17 +624,17 @@ export function drawMuteButton(ctx, game) {
 function drawGameOver(ctx, menu, uiImages) {
   ctx.save();
   ctx.fillStyle = GAME_OVER_OVERLAY;
-  ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+  ctx.fillRect(0, 0, view.w, view.h);
   ctx.imageSmoothingEnabled = true;
 
   if (uiReady(uiImages.gameOver)) {
-    ctx.drawImage(uiImages.gameOver, (VIEW_W - 320) / 2, 180, 320, 60);
+    ctx.drawImage(uiImages.gameOver, (view.w - 320) / 2, 180, 320, 60);
   } else {
     ctx.fillStyle = GAME_OVER_TITLE;
     ctx.font = '700 42px ui-monospace, Consolas, monospace';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('GAME OVER', VIEW_W / 2, 210);
+    ctx.fillText('GAME OVER', view.w / 2, 210);
   }
   ctx.restore();
   menu.draw(ctx, uiImages);
@@ -929,19 +960,19 @@ function drawWrench(ctx, scene, wrenchSprite) {
 const PARALLAX = 0.25;
 
 function drawBackdrop(ctx, camera, background) {
-  const view = camera ? camera.getViewBounds() : { x: 0, y: 0, width: VIEW_W, height: VIEW_H };
+  const seen = camera ? camera.getViewBounds() : { x: 0, y: 0, width: view.w, height: view.h };
 
   ctx.fillStyle = '#07111a';
-  ctx.fillRect(view.x, view.y, view.width, view.height);
+  ctx.fillRect(seen.x, seen.y, seen.width, seen.height);
 
   if (!background || !(background.width > 0) || !(background.height > 0)) return;
 
-  // Fill the 540px view height and keep the image's own aspect ratio.
-  const drawH = VIEW_H;
+  // Fill the view height and keep the image's own aspect ratio.
+  const drawH = view.h;
   const drawW = drawH * (background.width / background.height);
   if (!(drawW > 0)) return;
 
-  const cameraX = camera && Number.isFinite(camera.x) ? camera.x : view.x;
+  const cameraX = camera && Number.isFinite(camera.x) ? camera.x : seen.x;
   const scroll = cameraX * PARALLAX;
   // The tile index follows the parallax scroll, so a tile keeps the same mirror
   // while the camera moves. Alternate tiles are flipped, and matching edges meet.
@@ -949,17 +980,17 @@ function drawBackdrop(ctx, camera, background) {
   let shift = scroll - tileIndex * drawW;
 
   // Overlap each tile by a pixel so a fractional camera position cannot open a seam.
-  let x = view.x - shift;
-  const right = view.x + view.width;
+  let x = seen.x - shift;
+  const right = seen.x + seen.width;
   while (x < right) {
     if (Math.abs(tileIndex) % 2 === 1) {
       ctx.save();
-      ctx.translate(x + drawW, view.y);
+      ctx.translate(x + drawW, seen.y);
       ctx.scale(-1, 1);
       ctx.drawImage(background, 0, 0, drawW + 1, drawH);
       ctx.restore();
     } else {
-      ctx.drawImage(background, x, view.y, drawW + 1, drawH);
+      ctx.drawImage(background, x, seen.y, drawW + 1, drawH);
     }
     x += drawW;
     tileIndex += 1;
@@ -1021,6 +1052,22 @@ function drawLivesHud(ctx, scene, livesImages) {
   ctx.restore();
 }
 
+// Two short lines between the lives panel and the mute button.
+function drawPortraitScore(ctx, collected, total, rewardImage) {
+  const right = view.w - 60;
+  const label = `${collected} / ${total}`;
+  ctx.font = '600 17px ui-monospace, Consolas, monospace';
+  ctx.fillStyle = '#e7fff2';
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillText(`SCORE ${totalScore()}`, right, 24);
+  ctx.fillText(label, right, 48);
+  if (uiReady(rewardImage)) {
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(rewardImage, right - ctx.measureText(label).width - 26, 32, 20, 20);
+  }
+}
+
 function drawHud(ctx, collected, total, rewardImage, hideTitle, levelLabel) {
   ctx.save();
   if (!hideTitle) {
@@ -1032,18 +1079,20 @@ function drawHud(ctx, collected, total, rewardImage, hideTitle, levelLabel) {
     ctx.fillText(levelLabel, 20, 48);
   }
 
-  const gradient = ctx.createLinearGradient(0, 0, 0, VIEW_H);
+  const gradient = ctx.createLinearGradient(0, 0, 0, view.h);
   gradient.addColorStop(0, 'rgba(0, 0, 0, 0.38)');
   gradient.addColorStop(0.18, 'rgba(0, 0, 0, 0)');
   gradient.addColorStop(0.78, 'rgba(0, 0, 0, 0)');
   gradient.addColorStop(1, 'rgba(0, 0, 0, 0.4)');
   ctx.fillStyle = gradient;
-  ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+  ctx.fillRect(0, 0, view.w, view.h);
 
-  if (total > 0) {
+  if (total > 0 && isPortrait()) {
+    drawPortraitScore(ctx, collected, total, rewardImage);
+  } else if (total > 0) {
     const label = `${collected} / ${total}`;
     const icon = 18;
-    const right = VIEW_W - 20;
+    const right = view.w - 20;
     ctx.font = '600 15px ui-monospace, Consolas, monospace';
     ctx.fillStyle = '#e7fff2';
     ctx.textAlign = 'right';
@@ -1088,7 +1137,7 @@ export function createLevel(game, levelIndex, level, billyImage, rewardImage, ui
   const worldWidth = Math.max(VIEW_W, mapWidth);
   const worldHeight = Math.max(VIEW_H, mapHeight);
   const pauseMenu = createPauseMenu();
-  const gameOverMenu = createMenu(GAME_OVER_ITEMS, GAME_OVER_ROWS_Y, 'map');
+  const gameOverMenu = createMenu(GAME_OVER_ITEMS, GAME_OVER_ROWS_Y, 'map', GAME_OVER_PORTRAIT_ROWS_Y);
 
   function updateFight(scene, dt) {
     for (const event of updateBoss(scene.boss, dt, scene.billy)) {
@@ -1110,6 +1159,18 @@ export function createLevel(game, levelIndex, level, billyImage, rewardImage, ui
 
   return {
     entities: [],
+    usesMoves: true,
+
+    /** The phone was turned: the camera takes its new place, also if the game is still. */
+    onViewChange() {
+      if (this.gameOver) return;
+      followBilly(this);
+      lockLevelCameraY(this.camera, this.worldHeight);
+      updateAim(this, 0, true);
+      // The explanation holds the game still, and the camera with it.
+      if (this.briefing && !isPortrait() && this.camera) this.camera.x = this.boss.arena.x;
+      lockLevelCameraY(this.camera, this.worldHeight);
+    },
 
     exit() {
       if (this.power) this.power.stop();
@@ -1206,11 +1267,16 @@ export function createLevel(game, levelIndex, level, billyImage, rewardImage, ui
       game.camera.x = 0;
       lockLevelCameraY(game.camera, worldHeight);
       this.camera = game.camera;
+      this.aim = { worldX: 0, worldY: 0, width: 0, height: 0 };
+      this.facing = 1;
+      this.lead = 0;
       this.solids = solids;
       this.billy = billy;
       this.spawn = spawn;
       this.worldWidth = worldWidth;
       this.worldHeight = worldHeight;
+      updateAim(this, 0, true);
+      followBilly(this);
       this.tilemap = tilemap;
       this.rewards = readRewards(mapJson, level.scene);
       this.powerups = readPowerups(mapJson);
@@ -1391,6 +1457,7 @@ export function createLevel(game, levelIndex, level, billyImage, rewardImage, ui
       this.billyPrevY = billy.worldY;
       this.billyPrevVy = billy.vy;
       updateArenaCamera(this, step > 0 ? step : 0);
+      updateAim(this, step > 0 ? step : 0, false);
       lockLevelCameraY(this.camera, this.worldHeight);
       updateSteps(this, game, stepSound, step);
 
@@ -1540,9 +1607,18 @@ export function createLevel(game, levelIndex, level, billyImage, rewardImage, ui
       const rewards = this.rewards || [];
       const showLivesHud = !this.gameOver && !this.goalPhase;
       drawDeathFlash(ctx, this);
-      drawHud(ctx, this.collected || 0, rewards.length, rewardImage, showLivesHud, levelLabel);
+      // Held upright the corner of the level title has the pause button.
+      drawHud(ctx, this.collected || 0, rewards.length, rewardImage, showLivesHud || isPortrait(), levelLabel);
       if (showLivesHud) {
+        ctx.save();
+        if (isPortrait()) {
+          // Smaller, between the pause button and the score.
+          ctx.translate(60, 6);
+          ctx.scale(0.66, 0.66);
+          ctx.translate(-LIVES_PANEL_X, -LIVES_PANEL_Y);
+        }
         drawLivesHud(ctx, this, livesImages);
+        ctx.restore();
       }
       if (this.gameOver) {
         drawGameOver(ctx, gameOverMenu, uiImages);
@@ -1550,16 +1626,20 @@ export function createLevel(game, levelIndex, level, billyImage, rewardImage, ui
         if (transition && typeof transition.draw === 'function') transition.draw(ctx);
         return;
       }
-      drawGlitchMessage(ctx, this.glitch, VIEW_W / 2);
-      if (!this.goalPhase && !this.briefing) drawBossHud(ctx, this.boss);
+      drawGlitchMessage(ctx, this.glitch, view.w / 2);
+      if (!this.goalPhase && !this.briefing) drawBossHud(ctx, this.boss, this.camera, this.goal);
       if (this.dialogue && this.dialogue.isOpen()) {
-        const width = 720;
+        // Held upright there are no buttons on the canvas: the box can use the bottom.
+        const portrait = isPortrait();
+        const width = portrait ? view.w - 20 : 720;
+        const height = portrait ? 156 : 96;
         this.dialogue.draw(ctx, {
-          x: (VIEW_W - width) / 2,
-          y: DIALOGUE_BOTTOM - 96,
+          x: (view.w - width) / 2,
+          y: portrait ? view.h - height - 10 : DIALOGUE_BOTTOM - height,
           width,
-          height: 96,
-          font: '16px ui-monospace, Consolas, monospace',
+          height,
+          padding: 14,
+          font: `${portrait ? 20 : 16}px ui-monospace, Consolas, monospace`,
           textColor: '#e7fff2',
           speakerColor: '#ffe08a'
         });
@@ -1583,6 +1663,12 @@ export function fadeToScene(game, transition, sceneName) {
     game.scenes.change(sceneName);
   }
 }
+
+const CLEAR_LANDSCAPE = {
+  titleY: 190, titleSize: 42, scoreY: 246, scoreSize: 22,
+  buttonY: GAME_OVER_BUTTON_Y, radius: GAME_OVER_BUTTON_R, gap: GAME_OVER_BUTTON_GAP
+};
+const CLEAR_PORTRAIT = { titleY: 180, titleSize: 36, scoreY: 240, scoreSize: 22, buttonY: 350, radius: 44, gap: 60 };
 
 export function createLevelClear(game, uiImages, transition, run) {
   const clearedIndex = () => (run && Number.isFinite(run.level) ? run.level : 0);
@@ -1629,17 +1715,18 @@ export function createLevelClear(game, uiImages, transition, run) {
     drawWorld(ctx) {
       if (!ctx) return;
       ctx.fillStyle = '#07111a';
-      ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+      ctx.fillRect(0, 0, view.w, view.h);
     },
 
     draw(ctx) {
       if (!ctx) return;
       // Next opens the world map, where the level just unlocked is waiting.
       const count = 3;
+      const layout = isPortrait() ? CLEAR_PORTRAIT : CLEAR_LANDSCAPE;
       const buttons = [];
       for (let i = 0; i < count; i++) {
-        const x = VIEW_W / 2 + (2 * i - (count - 1)) * GAME_OVER_BUTTON_GAP;
-        buttons.push({ x, y: GAME_OVER_BUTTON_Y, radius: GAME_OVER_BUTTON_R });
+        const x = view.w / 2 + (2 * i - (count - 1)) * layout.gap;
+        buttons.push({ x, y: layout.buttonY, radius: layout.radius });
       }
       this.clearButtons = { retry: buttons[0], home: buttons[1], next: buttons[2] };
 
@@ -1648,15 +1735,15 @@ export function createLevelClear(game, uiImages, transition, run) {
 
       ctx.save();
       ctx.fillStyle = '#07111a';
-      ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+      ctx.fillRect(0, 0, view.w, view.h);
       ctx.fillStyle = GAME_OVER_TITLE;
-      ctx.font = '700 42px ui-monospace, Consolas, monospace';
+      ctx.font = `700 ${layout.titleSize}px ui-monospace, Consolas, monospace`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(`BUG ${clearedIndex() + 1}/${BUG_TOTAL} FIXED!`, VIEW_W / 2, 190);
-      ctx.font = '600 22px ui-monospace, Consolas, monospace';
+      ctx.fillText(`BUG ${clearedIndex() + 1}/${BUG_TOTAL} FIXED!`, view.w / 2, layout.titleY);
+      ctx.font = `600 ${layout.scoreSize}px ui-monospace, Consolas, monospace`;
       ctx.fillStyle = 'rgba(176, 236, 202, 0.92)';
-      ctx.fillText(`${collected} / ${total}  ·  SCORE ${totalScore()}`, VIEW_W / 2, 246);
+      ctx.fillText(`${collected} / ${total}  ·  SCORE ${totalScore()}`, view.w / 2, layout.scoreY);
 
       const images = uiImages && typeof uiImages === 'object' ? uiImages : {};
       ctx.imageSmoothingEnabled = true;

@@ -1,5 +1,7 @@
-// The first script of the page. It imports nothing, so the title screen shows while the engine
+// The first script of the page. It imports only the few lines of view.js, so the title screen shows while the engine
 // and the game files are still downloading. title.js then draws the same screen until PLAY.
+import { applyView, isPortrait, view } from './view.js';
+
 const VIEW_W = 960;
 const VIEW_H = 540;
 const FONT = 'ui-monospace, Consolas, monospace';
@@ -63,24 +65,29 @@ export const progress = {
 /** Dark backdrop and logo. Until the logo is here, its place shows the name of the game. */
 export function drawTitleBackdrop(ctx, images) {
   ctx.fillStyle = '#07111a';
-  ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+  ctx.fillRect(0, 0, view.w, view.h);
   ctx.imageSmoothingEnabled = true;
-  if (ready(images.background)) ctx.drawImage(images.background, 0, 0, VIEW_W, VIEW_H);
+  // Held upright only the middle of the picture fits, and the logo takes the width.
+  const wide = Math.max(view.w, (view.h * VIEW_W) / VIEW_H);
+  if (ready(images.background)) ctx.drawImage(images.background, (view.w - wide) / 2, 0, wide, view.h);
+  const logo = isPortrait() ? { x: 10, y: 30, w: view.w - 20, h: ((view.w - 20) * LOGO.h) / LOGO.w } : LOGO;
   if (ready(images.logo)) {
-    ctx.drawImage(images.logo, LOGO.x, LOGO.y, LOGO.w, LOGO.h);
+    ctx.drawImage(images.logo, logo.x, logo.y, logo.w, logo.h);
     return;
   }
   ctx.save();
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.font = `700 64px ${FONT}`;
+  ctx.font = `700 ${isPortrait() ? 44 : 64}px ${FONT}`;
   ctx.fillStyle = '#3dff9a';
-  ctx.fillText('BILLY DEBUG', VIEW_W / 2, LOGO.y + LOGO.h / 2);
+  ctx.fillText('BILLY DEBUG', view.w / 2, logo.y + logo.h / 2);
   ctx.restore();
 }
 
 export function drawLoadingBar(ctx, value, alpha = 1) {
-  const { x, y, w, h } = BAR;
+  const { w, h } = BAR;
+  const x = isPortrait() ? (view.w - w) / 2 : BAR.x;
+  const y = isPortrait() ? 281 : BAR.y;
   ctx.save();
   ctx.globalAlpha = alpha;
   ctx.fillStyle = 'rgba(7, 17, 26, 0.85)';
@@ -105,8 +112,8 @@ export function drawLoadingBar(ctx, value, alpha = 1) {
   ctx.strokeStyle = 'rgba(7, 17, 26, 0.85)';
   ctx.fillStyle = '#e7fff2';
   const label = `LOADING... ${Math.floor(value * 100 + 0.001)}%`;
-  ctx.strokeText(label, VIEW_W / 2, y + h + 28);
-  ctx.fillText(label, VIEW_W / 2, y + h + 28);
+  ctx.strokeText(label, view.w / 2, y + h + 28);
+  ctx.fillText(label, view.w / 2, y + h + 28);
   ctx.restore();
 }
 
@@ -118,8 +125,8 @@ export function drawCredit(ctx) {
   ctx.lineWidth = 3;
   ctx.strokeStyle = 'rgba(7, 17, 26, 0.7)';
   ctx.fillStyle = 'rgba(190, 235, 212, 0.8)';
-  ctx.strokeText('Powered by BeeEngine', VIEW_W / 2, CREDIT_Y);
-  ctx.fillText('Powered by BeeEngine', VIEW_W / 2, CREDIT_Y);
+  ctx.strokeText('Powered by BeeEngine', view.w / 2, CREDIT_Y);
+  ctx.fillText('Powered by BeeEngine', view.w / 2, CREDIT_Y);
   ctx.restore();
 }
 
@@ -158,6 +165,7 @@ function showUntilEngine() {
     if (!waitingForEngine) return;
     progress.update(Math.max(0, now - last) / 1000);
     last = now;
+    applyView(canvas);
     drawTitleBackdrop(ctx, titleImages);
     drawLoadingBar(ctx, progress.shown);
     drawCredit(ctx);

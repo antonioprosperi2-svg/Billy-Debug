@@ -4,6 +4,18 @@ All notable changes to Billy Debug are documented in this file.
 
 The format is based on Keep a Changelog, and this project follows Semantic Versioning.
 
+## [0.1.55] - 2026-12-30
+
+### Added
+
+- The game is fully playable on a phone held upright. The camera shows a narrower view (the full map height and about 400 px of its width), so the game takes about 60% of the screen, and it looks further ahead in the running direction. Large left, right and jump buttons are right under it, and small pause/home and mute buttons are in its top corners.
+- Upright, the title screen, level map, pause menu, Game Over, level clear screen, dialogues, HUD, boss bar, boss explanation and messages have their own narrow layout. In the boss fight an arrow at the edge points to the boss, the adapter or the goal when they are out of view.
+
+### Changed
+
+- The "Turn your phone sideways" page is gone, and the installed app no longer forces landscape (`orientation: any`).
+- Upright, a touch on the game does not ask for fullscreen. Sideways phones and PCs are unchanged.
+
 ## [0.1.54] - 2026-12-29
 
 ### Added
