@@ -14,7 +14,7 @@ const PANEL = { x: 300, y: 104, w: 360, h: 332 };
 const ROW = { x: 320, w: 320, h: 68, gap: 10 };
 const PAUSE_ROWS_Y = 184;
 // Held upright the picture is narrow: the panel and the rows follow its width.
-const portraitPanel = () => ({ x: 12, y: 104, w: view.w - 24, h: 336 });
+const portraitPanel = () => ({ x: 12, y: 104 + view.mid, w: view.w - 24, h: 336 });
 const portraitRow = () => ({ x: 28, w: view.w - 56, h: 72, gap: 12 });
 const PORTRAIT_PAUSE_ROWS_Y = 184;
 const PAUSE_ITEMS = [
@@ -44,7 +44,7 @@ export function pausePressed(input) {
  */
 export function createMenu(items, top, escapeAction, portraitTop = top) {
   const row = () => (isPortrait() ? portraitRow() : ROW);
-  const rowY = (index) => (isPortrait() ? portraitTop : top) + index * (row().h + row().gap);
+  const rowY = (index) => (isPortrait() ? portraitTop + view.mid : top) + index * (row().h + row().gap);
   const rowAt = (x, y) => (x < row().x || x > row().x + row().w
     ? -1
     : items.findIndex((item, i) => y >= rowY(i) && y <= rowY(i) + row().h));
@@ -132,7 +132,7 @@ export function createPauseMenu() {
       ctx.font = '700 34px ui-monospace, Consolas, monospace';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText('PAUSED', view.w / 2, 146);
+      ctx.fillText('PAUSED', view.w / 2, 146 + view.mid);
       ctx.restore();
       menu.draw(ctx, images);
     }

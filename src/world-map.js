@@ -26,7 +26,7 @@ const PORTRAIT_HOME = { x: 30, y: 30, radius: 24 };
 function spot(index) {
   if (!isPortrait()) return { x: BUTTON_X[index], y: BUTTON_Y };
   const [dx, y] = PORTRAIT_SPOTS[index];
-  return { x: view.w / 2 + dx, y };
+  return { x: view.w / 2 + dx, y: y + view.mid };
 }
 const FONT = 'ui-monospace, Consolas, monospace';
 
@@ -176,7 +176,7 @@ export function createWorldMap(game, levels, images, musicTrack, transition, tou
       const portrait = isPortrait();
       const radius = portrait ? PORTRAIT.radius : BUTTON_R;
       ctx.font = `700 ${portrait ? 28 : 32}px ${FONT}`;
-      ctx.fillText('SELECT LEVEL', view.w / 2, portrait ? 76 : 54);
+      ctx.fillText('SELECT LEVEL', view.w / 2, portrait ? 76 + view.mid : 54);
 
       for (let i = 0; i < BUG_TOTAL; i++) {
         const pulse = i === this.selected && isUnlocked(i) ? 1 + PULSE * Math.sin(this.time * PULSE_SPEED) : 1;
@@ -190,7 +190,7 @@ export function createWorldMap(game, levels, images, musicTrack, transition, tou
           at.x - BILLY.w / 2, at.y - (portrait ? radius - 6 : BUTTON_R) - BILLY.h, BILLY.w, BILLY.h);
       }
 
-      const box = portrait ? { w: view.w - 20, y: 474 } : { w: 520, y: 430 };
+      const box = portrait ? { w: view.w - 20, y: 474 + view.mid } : { w: 520, y: 430 };
       ctx.fillStyle = 'rgba(7, 17, 26, 0.82)';
       ctx.fillRect(view.w / 2 - box.w / 2, box.y, box.w, 52);
       ctx.lineWidth = 2;

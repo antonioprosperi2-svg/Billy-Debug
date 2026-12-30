@@ -70,7 +70,7 @@ export function drawTitleBackdrop(ctx, images) {
   // Held upright only the middle of the picture fits, and the logo takes the width.
   const wide = Math.max(view.w, (view.h * VIEW_W) / VIEW_H);
   if (ready(images.background)) ctx.drawImage(images.background, (view.w - wide) / 2, 0, wide, view.h);
-  const logo = isPortrait() ? { x: 10, y: 30, w: view.w - 20, h: ((view.w - 20) * LOGO.h) / LOGO.w } : LOGO;
+  const logo = isPortrait() ? { x: 10, y: 30 + view.mid, w: view.w - 20, h: ((view.w - 20) * LOGO.h) / LOGO.w } : LOGO;
   if (ready(images.logo)) {
     ctx.drawImage(images.logo, logo.x, logo.y, logo.w, logo.h);
     return;
@@ -87,7 +87,7 @@ export function drawTitleBackdrop(ctx, images) {
 export function drawLoadingBar(ctx, value, alpha = 1) {
   const { w, h } = BAR;
   const x = isPortrait() ? (view.w - w) / 2 : BAR.x;
-  const y = isPortrait() ? 281 : BAR.y;
+  const y = isPortrait() ? 281 + view.mid : BAR.y;
   ctx.save();
   ctx.globalAlpha = alpha;
   ctx.fillStyle = 'rgba(7, 17, 26, 0.85)';
@@ -125,8 +125,8 @@ export function drawCredit(ctx) {
   ctx.lineWidth = 3;
   ctx.strokeStyle = 'rgba(7, 17, 26, 0.7)';
   ctx.fillStyle = 'rgba(190, 235, 212, 0.8)';
-  ctx.strokeText('Powered by BeeEngine', view.w / 2, CREDIT_Y);
-  ctx.fillText('Powered by BeeEngine', view.w / 2, CREDIT_Y);
+  ctx.strokeText('Powered by BeeEngine', view.w / 2, CREDIT_Y + view.mid);
+  ctx.fillText('Powered by BeeEngine', view.w / 2, CREDIT_Y + view.mid);
   ctx.restore();
 }
 

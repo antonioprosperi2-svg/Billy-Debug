@@ -170,7 +170,8 @@ kbd {
   display: none;
 }
 
-/* Phone held upright: the game, and large buttons right under it. view.js sizes the canvas. */
+/* Phone held upright: the game fills the screen, inside the safe areas, and the buttons
+   lie on top of it. view.js sizes the canvas. */
 @media (pointer: coarse) and (orientation: portrait) {
   html,
   body {
@@ -203,26 +204,27 @@ kbd {
     display: flex;
     flex: 1;
     flex-direction: column;
-    /* The free room goes above the game, where notches and portal buttons are. */
-    justify-content: flex-end;
     min-height: 0;
     padding:
       env(safe-area-inset-top)
       env(safe-area-inset-right)
-      max(calc(env(safe-area-inset-bottom) + 12px), 5vh)
+      env(safe-area-inset-bottom)
       env(safe-area-inset-left);
   }
 
   .stage {
-    flex: 0 1 auto;
+    position: relative;
+    flex: 1;
     width: 100%;
     min-height: 0;
     margin: 0;
   }
 
   canvas {
+    position: absolute;
+    inset: 0;
     width: 100%;
-    height: auto;
+    height: 100%;
     margin: 0;
     aspect-ratio: auto;
     border: 0;
@@ -234,12 +236,16 @@ kbd {
     outline: none;
   }
 
+  /* Only the buttons take touches: the rest of this strip belongs to the game. */
   #portrait-controls {
+    position: absolute;
+    right: calc(env(safe-area-inset-right) + 14px);
+    bottom: calc(env(safe-area-inset-bottom) + 16px);
+    left: calc(env(safe-area-inset-left) + 14px);
     display: flex;
-    flex: none;
-    align-items: center;
-    gap: 3vw;
-    padding: 14px 4vw 0;
+    align-items: flex-end;
+    gap: 12px;
+    pointer-events: none;
     touch-action: none;
   }
 
@@ -248,14 +254,15 @@ kbd {
   }
 
   #portrait-controls button {
-    width: 27vw;
-    max-width: 130px;
-    aspect-ratio: 1;
+    width: 68px;
+    height: 68px;
     margin: 0;
     padding: 0;
     border: 0;
     background: center / contain no-repeat;
     image-rendering: pixelated;
+    opacity: 0.55;
+    pointer-events: auto;
     -webkit-tap-highlight-color: transparent;
   }
 
@@ -268,15 +275,15 @@ kbd {
   }
 
   #portrait-controls .move-jump {
-    width: 30vw;
-    max-width: 144px;
+    width: 80px;
+    height: 80px;
     margin-left: auto;
     background-image: url("../assets/touch-jump.png");
   }
 
   #portrait-controls button.pressed,
   #portrait-controls button:active {
-    filter: brightness(0.72);
+    opacity: 0.9;
     transform: scale(0.92);
   }
 }

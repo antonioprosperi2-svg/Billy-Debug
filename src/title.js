@@ -54,7 +54,8 @@ function hitPlay(x, y) {
 function startPressed(input) {
   if (!input) return false;
   if (input.wasPressed('Enter') || input.wasPressed('NumpadEnter') || input.wasPressed('Space')) return true;
-  return !!(input.mouse && input.mouse.wasPressed && hitPlay(input.mouse.x, input.mouse.y));
+  // The picture is moved down by `view.mid`, and so is the finger.
+  return !!(input.mouse && input.mouse.wasPressed && hitPlay(input.mouse.x, input.mouse.y - view.mid));
 }
 
 // New players go straight to the first level. The map opens once there is progress to show.
@@ -118,10 +119,15 @@ export function createTitle(game, images, musicTrack, transition, touchControls,
       ctx.save();
       drawTitleBackdrop(ctx, images);
 
+      ctx.save();
+      ctx.translate(0, view.mid);
       drawBilly(ctx, images.billy, billyLeft(), Math.floor(this.time * IDLE_FPS) % IDLE_FRAMES);
       drawBilly(ctx, images.billy, billyRight(), BILLY_RIGHT.col);
 
+      ctx.restore();
       if (this.playAlpha < 1) drawLoadingBar(ctx, progress.shown, 1 - this.playAlpha);
+      ctx.save();
+      ctx.translate(0, view.mid);
       const wave = Math.sin(this.time * PULSE_SPEED);
       const radius = playButton().radius * (1 + PLAY_PULSE * wave);
       ctx.globalAlpha = this.playAlpha;
@@ -132,6 +138,7 @@ export function createTitle(game, images, musicTrack, transition, touchControls,
         const text = pressPlayText();
         ctx.drawImage(images.pressPlay, text.x, text.y, text.w, text.h);
       }
+      ctx.restore();
       ctx.restore();
       drawCredit(ctx);
       drawMuteButton(ctx, game);

@@ -7,10 +7,10 @@ import { drawCheckpoint, reachCheckpoint } from './checkpoint.js';
 import { isPortrait, view, wrapText } from './view.js';
 
 const BOSS_LAYER = 'boss';
-// Held upright, the health bar and the messages use the bottom of the picture,
-// which is ground and has no buttons on it then.
-const PORTRAIT_HEALTH_Y = 448;
-const PORTRAIT_HINT_Y = 518;
+// Held upright the buttons cover the bottom: the health bar and the messages go
+// under the HUD.
+const PORTRAIT_HEALTH_Y = 96;
+const PORTRAIT_HINT_Y = 178;
 const FONT = 'ui-monospace, Consolas, monospace';
 const NAME = 'B.S.O.D.';
 
@@ -381,9 +381,10 @@ function drawBarrier(ctx, boss) {
   const x = boss.arena.x + BARRIER_EDGE - 6;
   const glow = 0.55 + 0.25 * Math.sin(boss.time * 6);
   ctx.fillStyle = `rgba(255, 77, 94, ${glow * 0.3})`;
-  ctx.fillRect(x - 8, 0, 14, boss.arena.floor);
+  // From the top of the screen, which upright is above the map.
+  ctx.fillRect(x - 8, -view.top, 14, boss.arena.floor + view.top);
   ctx.fillStyle = `rgba(255, 77, 94, ${glow})`;
-  ctx.fillRect(x - 2, 0, 3, boss.arena.floor);
+  ctx.fillRect(x - 2, -view.top, 3, boss.arena.floor + view.top);
 }
 
 function drawBody(ctx, boss, image) {
@@ -546,6 +547,7 @@ export function drawBossBriefing(ctx, time) {
   ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
   ctx.fillRect(0, 0, view.w, view.h);
   if (isPortrait()) {
+    ctx.translate(0, view.mid);
     drawPortraitBriefing(ctx, time);
     ctx.restore();
     return;
@@ -585,7 +587,7 @@ function drawPointer(ctx, camera, x, y, label, color) {
   if (at >= 0 && at <= view.w) return;
   const right = at > view.w;
   ctx.textAlign = right ? 'right' : 'left';
-  outlined(ctx, right ? `${label} ▶` : `◀ ${label}`, right ? view.w - 8 : 8, y, 20, color);
+  outlined(ctx, right ? `${label} ▶` : `◀ ${label}`, right ? view.w - 8 : 8, y - camera.y, 20, color);
   ctx.textAlign = 'center';
 }
 

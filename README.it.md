@@ -3,13 +3,13 @@
 ![Billy-Debug](https://beeenginejs.com/wp-content/uploads/2026/12/006bdc8b4ec868b21ae2199325cd8d391628ea632df0319d739286adf53bc2ca.png)
 # Billy Debug
 
-**Versione 0.1.55**. Il gioco è giocabile nel browser su PC e su telefono, in verticale o in orizzontale. Si può aprire su GitHub Pages.
+**Versione 0.1.56**. Il gioco è giocabile nel browser su PC e su telefono, in verticale o in orizzontale. Si può aprire su GitHub Pages.
 
 Billy Debug è un platform 2D. Billy è il figlio di [BeeEngine](https://www.npmjs.com/package/beeengine) e di BeeLadybug: attraversa livelli fatti di codice e sistema i bug con la chiave inglese. BeeEngine è il motore che esegue il gioco. BeeLadybug è la compagna di debug di BeeEngine, la console e l'overlay delle hitbox inclusi nel motore. Billy eredita entrambi: un personaggio che cammina nel codice, e un mondo che sembra una scheda in riparazione.
 
 Questo repository è il gioco. Non è un fork del motore.
 
-## Questa versione (0.1.55)
+## Questa versione (0.1.56)
 
 Il livello 01, Boot Sequence, è il primo stage giocabile.
 
@@ -110,7 +110,7 @@ Sul telefono, gioca in verticale o in orizzontale. In orizzontale il primo tocco
 
 ### In verticale
 
-La telecamera mostra una vista più stretta invece dell'intera immagine 960×540: tutta l'altezza della mappa (544 px) e circa 400 px di larghezza sui telefoni comuni, così il gioco occupa circa il 60% dello schermo. Guarda un po' più avanti nella direzione in cui Billy corre e, nel combattimento col boss, una freccia sul bordo indica il boss, l'adattatore o il traguardo quando sono fuori vista. Pausa (o home) e mute sono piccoli pulsanti negli angoli in alto del gioco. Subito sotto ci sono i pulsanti grandi per sinistra, destra e salto: sono pulsanti della pagina (`src/portrait-controls.js`) che premono gli stessi tasti della tastiera. Menu, mappa dei livelli, HUD, barra del boss e messaggi hanno una disposizione apposta per la vista stretta. Lo spazio libero resta sopra il gioco, lontano dalle tacche e dai pulsanti che i portali di giochi mettono lì. Il telefono in orizzontale e il PC mantengono la vista 960×540. Poki richiede che ogni gioco funzioni così.
+Il gioco riempie tutto lo schermo, dentro le aree sicure. La telecamera mostra circa 400 px di larghezza del livello; la mappa sta in basso e il cielo continua sopra. Guarda un po' più avanti nella direzione in cui Billy corre e, nel combattimento col boss, una freccia sul bordo indica il boss, l'adattatore o il traguardo quando sono fuori vista. Pausa (o home) e mute sono piccoli pulsanti negli angoli in alto. Le frecce sinistra e destra stanno sopra l'angolo in basso a sinistra del gioco e il salto sopra quello in basso a destra: sono pulsanti della pagina semitrasparenti (`src/portrait-controls.js`), della stessa misura su ogni telefono, che premono gli stessi tasti della tastiera. Barra del boss, messaggi e dialoghi sono in alto, sotto l'HUD, così i pulsanti non li coprono. Il telefono in orizzontale e il PC mantengono la vista 960×540. Poki richiede che ogni gioco funzioni così.
 
 ## Installazione
 
@@ -164,7 +164,7 @@ Billy-Debug/
 ├── .nojekyll                  # GitHub Pages tiene node_modules e la import map
 ├── index.html                 # pagina, import map, canvas, controlli
 ├── manifest.webmanifest       # schermata Home: schermo intero, verticale o orizzontale
-├── package.json               # versione 0.1.55, dipendenza beeengine ^2.15.0
+├── package.json               # versione 0.1.56, dipendenza beeengine ^2.15.0
 ├── package-lock.json
 ├── CREDITS-AUDIO.md           # crediti di musica e suoni
 ├── assets/
@@ -242,7 +242,7 @@ Billy-Debug/
 │   ├── powerup.js             # power-up e Billy Robotico
 │   ├── pause.js               # pulsante e menu di pausa
 │   ├── touch-controls.js      # pulsanti del telefono disegnati dalle immagini
-│   ├── portrait-controls.js   # pulsanti sotto il gioco sul telefono in verticale
+│   ├── portrait-controls.js   # pulsanti sopra il gioco sul telefono in verticale
 │   ├── view.js                # misura dell'immagine: stretta sul telefono in verticale
 │   ├── levels.js              # elenco dei livelli e dei loro file
 │   ├── level.js               # un livello dalla sua mappa Tiled, sfondo, collisioni, schermata finale
@@ -256,7 +256,7 @@ Billy-Debug/
 
 Frame di `assets/billy.png`:
 
-| Riga | Frame | Uso in 0.1.55 |
+| Riga | Frame | Uso in 0.1.56 |
 | --- | --- | --- |
 | 1 | 0–3 | Idle |
 | 2 | 4–7 | Corsa |

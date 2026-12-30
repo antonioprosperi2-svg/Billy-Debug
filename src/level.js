@@ -98,11 +98,16 @@ export function jumpKeyDown(input) {
   ));
 }
 
+// Upright the view is taller than the map: the camera goes above it, into the sky.
+function lowestCameraY(worldHeight) {
+  return isPortrait() ? worldHeight - view.h : Math.max(0, worldHeight - view.h);
+}
+
 // Level 01 is only a few pixels taller than the view. Follow would lift the
 // camera on the lower ground, then drop it again when Billy jumps.
 function lockLevelCameraY(camera, worldHeight) {
   if (!camera) return 0;
-  const lockY = Math.max(0, worldHeight - view.h);
+  const lockY = lowestCameraY(worldHeight);
   // The left edge moves only in a boss fight.
   const { x, width } = camera.bounds && Number.isFinite(camera.bounds.width)
     ? camera.bounds
@@ -116,7 +121,7 @@ function lockLevelCameraY(camera, worldHeight) {
 function setCameraLeft(scene, minX) {
   const { camera } = scene;
   if (!camera) return;
-  camera.setBounds(minX, Math.max(0, scene.worldHeight - view.h), scene.worldWidth - minX, view.h);
+  camera.setBounds(minX, lowestCameraY(scene.worldHeight), scene.worldWidth - minX, view.h);
 }
 
 // Sideways and on a PC the camera follows Billy. Upright it follows a point ahead of him.
@@ -628,13 +633,13 @@ function drawGameOver(ctx, menu, uiImages) {
   ctx.imageSmoothingEnabled = true;
 
   if (uiReady(uiImages.gameOver)) {
-    ctx.drawImage(uiImages.gameOver, (view.w - 320) / 2, 180, 320, 60);
+    ctx.drawImage(uiImages.gameOver, (view.w - 320) / 2, 180 + view.mid, 320, 60);
   } else {
     ctx.fillStyle = GAME_OVER_TITLE;
     ctx.font = '700 42px ui-monospace, Consolas, monospace';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('GAME OVER', view.w / 2, 210);
+    ctx.fillText('GAME OVER', view.w / 2, 210 + view.mid);
   }
   ctx.restore();
   menu.draw(ctx, uiImages);
@@ -1629,13 +1634,13 @@ export function createLevel(game, levelIndex, level, billyImage, rewardImage, ui
       drawGlitchMessage(ctx, this.glitch, view.w / 2);
       if (!this.goalPhase && !this.briefing) drawBossHud(ctx, this.boss, this.camera, this.goal);
       if (this.dialogue && this.dialogue.isOpen()) {
-        // Held upright there are no buttons on the canvas: the box can use the bottom.
+        // Held upright the buttons cover the bottom: the box goes under the HUD.
         const portrait = isPortrait();
         const width = portrait ? view.w - 20 : 720;
         const height = portrait ? 156 : 96;
         this.dialogue.draw(ctx, {
           x: (view.w - width) / 2,
-          y: portrait ? view.h - height - 10 : DIALOGUE_BOTTOM - height,
+          y: portrait ? 96 : DIALOGUE_BOTTOM - height,
           width,
           height,
           padding: 14,
@@ -1726,7 +1731,7 @@ export function createLevelClear(game, uiImages, transition, run) {
       const buttons = [];
       for (let i = 0; i < count; i++) {
         const x = view.w / 2 + (2 * i - (count - 1)) * layout.gap;
-        buttons.push({ x, y: layout.buttonY, radius: layout.radius });
+        buttons.push({ x, y: layout.buttonY + view.mid, radius: layout.radius });
       }
       this.clearButtons = { retry: buttons[0], home: buttons[1], next: buttons[2] };
 
@@ -1740,10 +1745,10 @@ export function createLevelClear(game, uiImages, transition, run) {
       ctx.font = `700 ${layout.titleSize}px ui-monospace, Consolas, monospace`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(`BUG ${clearedIndex() + 1}/${BUG_TOTAL} FIXED!`, view.w / 2, layout.titleY);
+      ctx.fillText(`BUG ${clearedIndex() + 1}/${BUG_TOTAL} FIXED!`, view.w / 2, layout.titleY + view.mid);
       ctx.font = `600 ${layout.scoreSize}px ui-monospace, Consolas, monospace`;
       ctx.fillStyle = 'rgba(176, 236, 202, 0.92)';
-      ctx.fillText(`${collected} / ${total}  ·  SCORE ${totalScore()}`, view.w / 2, layout.scoreY);
+      ctx.fillText(`${collected} / ${total}  ·  SCORE ${totalScore()}`, view.w / 2, layout.scoreY + view.mid);
 
       const images = uiImages && typeof uiImages === 'object' ? uiImages : {};
       ctx.imageSmoothingEnabled = true;

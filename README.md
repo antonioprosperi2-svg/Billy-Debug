@@ -4,13 +4,13 @@
 
 # Billy Debug
 
-**Version 0.1.55**. The game is playable in the browser on a PC and on a phone, upright or sideways. It can be opened on GitHub Pages.
+**Version 0.1.56**. The game is playable in the browser on a PC and on a phone, upright or sideways. It can be opened on GitHub Pages.
 
 Billy Debug is a 2D platform game. Billy is the child of [BeeEngine](https://www.npmjs.com/package/beeengine) and BeeLadybug: he crosses levels made of code and fixes bugs with his wrench. BeeEngine is the engine that runs the game. BeeLadybug is BeeEngine's debug companion, the console and hitbox overlay that ships inside the engine. Billy inherits both: a character who walks through code, and a world that looks like a board under repair.
 
 This repository is the game. It is not a fork of the engine.
 
-## This version (0.1.55)
+## This version (0.1.56)
 
 Level 01, Boot Sequence, is the first playable stage.
 
@@ -111,7 +111,7 @@ On a phone, play upright or sideways. Sideways, the first touch on the game ente
 
 ### Upright (portrait)
 
-The camera shows a narrower view instead of the whole 960×540 picture: the full height of the map (544 px) and about 400 px of its width on common phones, so the game takes about 60% of the screen. It looks a little further ahead in the direction Billy is running, and in the boss fight an arrow at the edge points to the boss, the adapter or the goal when they are out of view. Pause (or home) and mute are small buttons in the top corners of the game. Large left, right and jump buttons are right under it: they are page buttons (`src/portrait-controls.js`) that press the same keys as the keyboard. Menus, the level map, the HUD, the boss bar and the messages have their own narrow layout. The free room is left above the game, clear of notches and of the buttons that game portals put there. Sideways phones and PCs keep the 960×540 view. Poki requires every game to work this way.
+The game fills the whole screen, inside the safe areas. The camera shows about 400 px of the level's width; the map sits at the bottom and the sky continues above it. It looks a little further ahead in the direction Billy is running, and in the boss fight an arrow at the edge points to the boss, the adapter or the goal when they are out of view. Pause (or home) and mute are small buttons in the top corners. Left and right arrows lie over the bottom-left corner of the game and jump over the bottom-right one: they are semi-transparent page buttons (`src/portrait-controls.js`) with the same size on every phone, and they press the same keys as the keyboard. The boss bar, messages and dialogues are at the top, under the HUD, so the buttons do not cover them. Sideways phones and PCs keep the 960×540 view. Poki requires every game to work this way.
 
 ## Install
 
@@ -165,7 +165,7 @@ Billy-Debug/
 ├── .nojekyll                  # GitHub Pages keeps node_modules and the import map
 ├── index.html                 # page, import map, canvas, controls
 ├── manifest.webmanifest       # home screen: fullscreen, upright or sideways
-├── package.json               # version 0.1.55, dependency beeengine ^2.15.0
+├── package.json               # version 0.1.56, dependency beeengine ^2.15.0
 ├── package-lock.json
 ├── CREDITS-AUDIO.md           # music and sound credits
 ├── assets/
@@ -243,7 +243,7 @@ Billy-Debug/
 │   ├── powerup.js             # power-ups and Robot Billy
 │   ├── pause.js               # pause button and menu
 │   ├── touch-controls.js      # phone buttons drawn from images
-│   ├── portrait-controls.js   # buttons under the game on an upright phone
+│   ├── portrait-controls.js   # buttons over the game on an upright phone
 │   ├── view.js                # picture size: narrow on an upright phone
 │   ├── levels.js              # list of levels and their files
 │   ├── level.js               # one level from its Tiled map, backdrop, collision, clear screen
@@ -257,7 +257,7 @@ Billy-Debug/
 
 `assets/billy.png` frames:
 
-| Row | Frames | Use in 0.1.55 |
+| Row | Frames | Use in 0.1.56 |
 | --- | --- | --- |
 | 1 | 0–3 | Idle |
 | 2 | 4–7 | Run |

@@ -4,6 +4,15 @@ All notable changes to Billy Debug are documented in this file.
 
 The format is based on Keep a Changelog, and this project follows Semantic Versioning.
 
+## [0.1.56] - 2026-12-30
+
+### Changed
+
+- Held upright, the game fills the whole screen inside the safe areas, with no empty band. The map sits at the bottom and the sky continues above it.
+- The upright left, right and jump buttons are smaller, semi-transparent and lie over the bottom corners of the game, with the same size on every phone.
+- Upright, the boss bar, boss messages and dialogues are under the HUD, and menus are centred on the screen.
+- Sideways phones and PCs are unchanged.
+
 ## [0.1.55] - 2026-12-30
 
 ### Added

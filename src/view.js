@@ -1,18 +1,18 @@
 // The size of the picture. It is 960×540, except on a phone held upright: there the
-// canvas is narrow and tall, so the camera shows less of the level but much larger.
+// canvas fills the screen. It shows a narrow part of the level, with the map at the
+// bottom and more sky above it.
 // The query is the same as the one in style.css.
 const query = typeof window !== 'undefined' && window.matchMedia
   ? window.matchMedia('(pointer: coarse) and (orientation: portrait)')
   : null;
 
-// The whole map height (17 tiles), and between these widths of it.
-const PORTRAIT_H = 544;
-const PORTRAIT_MIN_W = 400;
-const PORTRAIT_MAX_W = 720;
-// The part of the screen height the game takes. The buttons go under it.
-const PORTRAIT_SHARE = 0.63;
+// The height of a map (17 tiles), and the width of it seen on a phone.
+const MAP_H = 544;
+const PORTRAIT_W = 400;
 
-export const view = { w: 960, h: 540 };
+// `top` is the sky above a map that sits at the bottom. `mid` centres a screen
+// designed MAP_H tall, such as a menu. Both are 0 outside an upright phone.
+export const view = { w: 960, h: 540, top: 0, mid: 0 };
 
 export function isPortrait() {
   return !!(query && query.matches);
@@ -22,15 +22,25 @@ export function isPortrait() {
 export function applyView(canvas) {
   let w = 960;
   let h = 540;
-  if (isPortrait()) {
-    const screen = window.visualViewport || { width: window.innerWidth, height: window.innerHeight };
-    const fit = (PORTRAIT_H * screen.width) / (screen.height * PORTRAIT_SHARE);
-    w = Math.max(PORTRAIT_MIN_W, Math.min(PORTRAIT_MAX_W, 2 * Math.round(fit / 2)));
-    h = PORTRAIT_H;
+  const portrait = isPortrait();
+  if (portrait) {
+    // The stage is the screen without its safe areas.
+    const stage = canvas.parentElement;
+    const width = (stage && stage.clientWidth) || window.innerWidth;
+    const height = (stage && stage.clientHeight) || window.innerHeight;
+    w = PORTRAIT_W;
+    h = Math.round((w * height) / width);
+    // A screen nearly as wide as it is tall shows more of the level instead.
+    if (h < MAP_H) {
+      h = MAP_H;
+      w = Math.round((h * width) / height);
+    }
   }
   const changed = canvas.width !== w || canvas.height !== h;
   view.w = w;
   view.h = h;
+  view.top = portrait ? h - MAP_H : 0;
+  view.mid = Math.round(view.top / 2);
   if (changed) {
     canvas.width = w;
     canvas.height = h;

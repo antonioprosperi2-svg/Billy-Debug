@@ -1,6 +1,6 @@
-// The walk and jump buttons under the game on a phone held upright. They are page
-// elements, so they can use the free space and stay clear of the home bar. They press
-// the same keys as the keyboard. This also keeps the picture sized to the screen.
+// The walk and jump buttons over the game on a phone held upright. They are page
+// elements, so they keep one size on every phone and stay clear of the home bar. They
+// press the same keys as the keyboard. This also keeps the picture sized to the screen.
 import { applyView, isPortrait } from './view.js';
 
 export function createPortraitControls(game, touchControls) {
