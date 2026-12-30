@@ -3,13 +3,13 @@
 ![Billy-Debug](https://beeenginejs.com/wp-content/uploads/2026/12/006bdc8b4ec868b21ae2199325cd8d391628ea632df0319d739286adf53bc2ca.png)
 # Billy Debug
 
-**Versione 0.1.62**. Il gioco è giocabile nel browser su PC e, in orizzontale, su telefono. Si può aprire su GitHub Pages.
+**Versione 0.1.63**. Il gioco è giocabile nel browser su PC e, in orizzontale, su telefono. Si può aprire su GitHub Pages.
 
 Billy Debug è un platform 2D. Billy è il figlio di [BeeEngine](https://www.npmjs.com/package/beeengine) e di BeeLadybug: attraversa livelli fatti di codice e sistema i bug con la chiave inglese. BeeEngine è il motore che esegue il gioco. BeeLadybug è la compagna di debug di BeeEngine, la console e l'overlay delle hitbox inclusi nel motore. Billy eredita entrambi: un personaggio che cammina nel codice, e un mondo che sembra una scheda in riparazione.
 
 Questo repository è il gioco. Non è un fork del motore.
 
-## Questa versione (0.1.62)
+## Questa versione (0.1.63)
 
 Il livello 01, Boot Sequence, è il primo stage giocabile.
 
@@ -20,7 +20,7 @@ Il livello 01, Boot Sequence, è il primo stage giocabile.
 - Prima partita: senza livelli superati, Play porta subito al livello 01. Dopo apre la mappa dei livelli.
 - Mappa dei livelli: una mappa con cinque livelli. Quelli superati e il prossimo sono accesi e si possono giocare, gli altri mostrano un lucchetto. Tocca un livello, oppure usa le frecce e Invio. Superare un livello sblocca il successivo, e il browser se lo ricorda. I livelli non ancora pronti mostrano COMING SOON.
 - Checkpoint: ogni livello ha un terminale verso la metà. Si accende di verde quando Billy lo supera, e dopo aver perso una vita Billy riparte da lì. Retry e Restart level riportano all'inizio del livello. Per scegliere il punto in Tiled, aggiungi un punto chiamato `checkpoint` in un qualsiasi livello di oggetti. Se manca, il gioco sceglie un terreno sicuro verso la metà.
-- Bit e punteggio: ogni partita di un livello comincia con tutti i bit, i potenziamenti e gli oggetti al loro posto, sia che parta dalla mappa, dalla schermata di fine livello, o con Riprova o Ricomincia livello. Ogni bit vale 10 punti. Il browser conserva il risultato migliore di ogni livello, mostrato sotto il suo pulsante sulla mappa (per esempio 27 / 29), e il punteggio totale è la somma di questi risultati: rigiocare un livello dà punti solo se superi il tuo record, e il punteggio non scende mai. I salvataggi fatti prima della 0.1.62 mantengono i livelli sbloccati e il punteggio.
+- Bit e punteggio: ogni partita di un livello comincia con tutti i bit, i potenziamenti e gli oggetti al loro posto, sia che parta dalla mappa, dalla schermata di fine livello, o con Riprova o Ricomincia livello. Ogni bit vale 10 punti. Il browser conserva il risultato migliore di ogni livello, mostrato sotto il suo pulsante sulla mappa (per esempio 27 / 29), e il punteggio totale è la somma di questi risultati: rigiocare un livello dà punti solo se superi il tuo record, e il punteggio non scende mai. I salvataggi fatti prima della 0.1.59 mantengono i livelli sbloccati e il punteggio.
 - Pausa: tocca il pulsante vicino a 🔊, oppure premi Esc. Il livello si ferma e un menu offre Continua, Ricomincia livello (con 3 vite) e Torna al titolo. Si usa con il touch, con il mouse o con le frecce e Invio. La musica continua, e il pulsante mute funziona ancora.
 - Uscita dal gioco: con il tasto Home, lo schermo spento o un'altra scheda, tutti i suoni si fermano e il livello apre il menu di pausa. Riparte solo da Continua. Se la finestra perde solo il focus, il livello va in pausa e la musica continua.
 - Avvio più veloce: immagini, suoni e mappa si caricano insieme. Su una connessione 4G simulata, il tempo per arrivare alla schermata iniziale è passato da circa 6,6 a 3,6 secondi.
@@ -155,13 +155,13 @@ Usa un Chrome, Edge o Firefox aggiornato. La pagina si appoggia alle import map.
 
 ## Build per i portali
 
-Per Yandex Games c'è una seconda pagina, `portal.html`: solo il gioco, grande quanto la finestra permette in 16:9, centrato sul nero, senza intestazione, testi, piè di pagina né scorrimento. Il telefono in verticale mostra ancora "Turn your phone sideways". La pagina `index.html` del sito non la carica.
+Per Yandex Games c'è una seconda pagina, `portal.html`: solo il gioco, grande quanto la finestra permette in 16:9, centrato sul nero, senza intestazione, testi, piè di pagina né scorrimento. Il telefono in verticale mostra ancora "Turn your phone sideways". La pagina `index.html` del sito non la carica. `gamemonetize.html` è la stessa pagina per [GameMonetize](#gamemonetize), e `gamepix.html` quella per [GamePix](#gamepix).
 
 ```bash
 npm run build:portal
 ```
 
-Il comando crea `dist/billy-debug-yandex.zip`, pronto da caricare, con `index.html` in cima e solo i file che servono per giocare. Gli stessi file sono in `dist/portal/`. Per provarli, avvia `npm start` e apri `http://127.0.0.1:8080/dist/portal/`.
+Il comando crea `dist/billy-debug-yandex.zip`, `dist/billy-debug-gamemonetize.zip` e `dist/billy-debug-gamepix.zip`. Quello per Yandex è pronto da caricare, con `index.html` in cima e solo i file che servono per giocare. Gli stessi file sono in `dist/portal/`. Per provarli, avvia `npm start` e apri `http://127.0.0.1:8080/dist/portal/`.
 
 La pagina per il portale usa l'[SDK di Yandex Games](https://yandex.com/dev/games/doc/en/sdk/sdk-about) (`src/yandex.js`):
 
@@ -173,15 +173,43 @@ La pagina per il portale usa l'[SDK di Yandex Games](https://yandex.com/dev/game
 
 Senza SDK, per esempio su un server locale, il gioco funziona come al solito e la console segnala che `/sdk.js` non c'è. Il gioco non mostra pubblicità proprie. Il sito è in inglese: non carica l'SDK.
 
+### GameMonetize
+
+`dist/billy-debug-gamemonetize.zip` ha `index.html` in cima, e gli stessi file sono in `dist/gamemonetize/`. Nel modulo di GameMonetize il gioco è largo **960** e alto **540**.
+
+La pagina usa l'[SDK HTML5 di GameMonetize](https://gamemonetize.com/sdk) (`src/gamemonetize.js`), che solo questa build carica:
+
+- Chiede una pubblicità (`sdk.showBanner()`) quando si preme Play nella schermata iniziale, quando si finisce un livello e al Game Over. Non la chiede mai mentre si gioca. L'SDK tiene un suo tempo minimo tra due annunci, quindi non ogni richiesta ne mostra uno.
+- Con `SDK_GAME_PAUSE` il gioco e l'audio si fermano, e ripartono con `SDK_GAME_START`. Un annuncio arrivato in ritardo, durante il gioco, lascerebbe il livello nel menu di pausa.
+- Se l'SDK non si carica, il gioco funziona come al solito.
+
+Questa build è solo in inglese e non carica l'SDK di Yandex.
+
+### GamePix
+
+`dist/billy-debug-gamepix.zip` ha `index.html` in cima, e gli stessi file sono in `dist/gamepix/`. Il codice non richiede un game ID.
+
+La pagina usa l'[SDK v3 di GamePix](https://partners.gamepix.com/sdk/doc/javascript) in modalità manuale (`src/gamepix.js`), che solo questa build carica:
+
+- Comunica la percentuale di caricamento, poi `loaded()` quando la schermata iniziale è pronta e `gameStart()` quando comincia il primo livello.
+- Chiede una pubblicità quando si finisce un livello e al Game Over, mai mentre si gioca. Non ha pubblicità con premio.
+- Con il `pause` dell'SDK il gioco e l'audio si fermano, e ripartono con `resume`.
+- L'SDK si carica prima del gioco, così GamePix può conservare i salvataggi in `localStorage`. Se non si carica, il gioco funziona come al solito.
+- Come richiede GamePix, non c'è la schermata "Turn your phone sideways": in verticale l'immagine orizzontale si adatta alla larghezza. Un clic fuori dal gioco non lo mette in pausa.
+
+Questa build è solo in inglese.
+
 ## Struttura del progetto
 
 ```text
 Billy-Debug/
 ├── .nojekyll                  # GitHub Pages tiene node_modules e la import map
 ├── index.html                 # pagina, import map, canvas, controlli
-├── portal.html                # pagina con il solo gioco per i portali
+├── portal.html                # pagina con il solo gioco per Yandex Games
+├── gamemonetize.html          # pagina con il solo gioco per GameMonetize
+├── gamepix.html               # pagina con il solo gioco per GamePix
 ├── manifest.webmanifest       # schermata Home: schermo intero, orizzontale
-├── package.json               # versione 0.1.62, dipendenza beeengine ^2.15.0
+├── package.json               # versione 0.1.63, dipendenza beeengine ^2.15.0
 ├── package-lock.json
 ├── CREDITS-AUDIO.md           # crediti di musica e suoni
 ├── assets/
@@ -268,13 +296,13 @@ Billy-Debug/
 │   └── style.css
 └── scripts/
     ├── serve.js               # server statico locale (npm start)
-    ├── build-portal.js        # crea dist/portal/ e lo zip (npm run build:portal)
-    └── zip.js                 # scrive lo zip
+    ├── build-portal.js        # crea le tre build per i portali e i loro zip (npm run build:portal)
+    └── zip.js                 # scrive gli zip
 ```
 
 Frame di `assets/billy.png`:
 
-| Riga | Frame | Uso in 0.1.62 |
+| Riga | Frame | Uso in 0.1.63 |
 | --- | --- | --- |
 | 1 | 0–3 | Idle |
 | 2 | 4–7 | Corsa |

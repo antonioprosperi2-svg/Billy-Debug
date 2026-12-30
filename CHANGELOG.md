@@ -4,6 +4,17 @@ All notable changes to Billy Debug are documented in this file.
 
 The format is based on Keep a Changelog, and this project follows Semantic Versioning.
 
+## [0.1.63] - 2026-12-30
+
+### Added
+
+- A GameMonetize build: `npm run build:portal` also makes `dist/billy-debug-gamemonetize.zip`, with `index.html` at its root. It loads the GameMonetize HTML5 SDK and asks for an ad when Play is pressed on the title screen, when a level is finished and on Game Over. Game and sound stop while the ad is shown, and the game still works if the SDK cannot load. English only. The website and the Yandex build do not load it.
+- A GamePix build: `npm run build:portal` also makes `dist/billy-debug-gamepix.zip`. It loads the GamePix SDK v3, reports loading and game start, and asks for an ad when a level is finished and on Game Over. As GamePix requires, a phone held upright shows the game instead of "Turn your phone sideways", and a click outside the game does not pause it. English only. The website and the other builds are not changed.
+
+### Changed
+
+- The zips of the portal builds hold only web files: the engine is in `lib/`, with no `node_modules` folder and no LICENSE file.
+
 ## [0.1.62] - 2026-12-30
 
 ### Added

@@ -4,13 +4,13 @@
 
 # Billy Debug
 
-**Version 0.1.62**. The game is playable in the browser on a PC and, in landscape, on a phone. It can be opened on GitHub Pages.
+**Version 0.1.63**. The game is playable in the browser on a PC and, in landscape, on a phone. It can be opened on GitHub Pages.
 
 Billy Debug is a 2D platform game. Billy is the child of [BeeEngine](https://www.npmjs.com/package/beeengine) and BeeLadybug: he crosses levels made of code and fixes bugs with his wrench. BeeEngine is the engine that runs the game. BeeLadybug is BeeEngine's debug companion, the console and hitbox overlay that ships inside the engine. Billy inherits both: a character who walks through code, and a world that looks like a board under repair.
 
 This repository is the game. It is not a fork of the engine.
 
-## This version (0.1.62)
+## This version (0.1.63)
 
 Level 01, Boot Sequence, is the first playable stage.
 
@@ -21,7 +21,7 @@ Level 01, Boot Sequence, is the first playable stage.
 - First game: with no completed levels, Play goes straight to Level 01. After that it opens the level map.
 - Level map: a map with five levels. Completed levels and the next one are lit and can be played, and the others show a padlock. Tap a level, or use the arrows and Enter. Completing a level unlocks the next, and the browser remembers it. Levels that are not ready yet say COMING SOON.
 - Checkpoint: each level has a terminal near the middle. It lights up in green when Billy goes past it, and after losing a life he starts again from there. Retry and Restart level go back to the start of the level. To choose the place in Tiled, add a point called `checkpoint` to any object layer. Without one, the game picks safe ground near the middle.
-- Bits and score: every run of a level starts with all its bits, power-ups and pickups in place, whether it starts from the level map, from the clear screen, or with Retry or Restart level. Each bit is worth 10 points. The browser keeps the best result of each level, shown under its button on the map (for example 27 / 29), and the total score is the sum of those results: playing a level again adds points only when you beat your best, and the score never goes down. Saves made before 0.1.62 keep their unlocked levels and their score.
+- Bits and score: every run of a level starts with all its bits, power-ups and pickups in place, whether it starts from the level map, from the clear screen, or with Retry or Restart level. Each bit is worth 10 points. The browser keeps the best result of each level, shown under its button on the map (for example 27 / 29), and the total score is the sum of those results: playing a level again adds points only when you beat your best, and the score never goes down. Saves made before 0.1.59 keep their unlocked levels and their score.
 - Pause: tap the button next to 🔊, or press Esc. The level stops and a menu offers Continue, Restart level (with 3 lives) and Title screen. Use touch, the mouse, or the arrows with Enter. The music keeps playing, and the mute button still works.
 - Leaving the game: with the Home button, the screen off or another tab, all sounds stop and the level opens the pause menu. It goes on only from Continue. If only the window loses focus, the level pauses and the music keeps playing.
 - Faster start: images, sounds and the map load together. On a simulated 4G connection, the time to the title screen went from about 6.6 to 3.6 seconds.
@@ -154,15 +154,15 @@ Use a current Chrome, Edge, or Firefox. The page relies on import maps.
 
 `.nojekyll` is in the project root, so GitHub Pages publishes the files as they are, including `node_modules/beeengine`. Open the site's GitHub Pages address in a browser on a PC or a phone. That page is the game.
 
-## Portal build
+## Portal builds
 
-For Yandex Games there is a second page, `portal.html`: only the game, as large as the window allows in 16:9, centred on black, with no header, texts, footer or scrolling. A phone held upright still shows "Turn your phone sideways". The website's `index.html` does not load it.
+For Yandex Games there is a second page, `portal.html`: only the game, as large as the window allows in 16:9, centred on black, with no header, texts, footer or scrolling. A phone held upright still shows "Turn your phone sideways". The website's `index.html` does not load it. `gamemonetize.html` is the same page for [GameMonetize](#gamemonetize), and `gamepix.html` the one for [GamePix](#gamepix).
 
 ```bash
 npm run build:portal
 ```
 
-The command makes `dist/billy-debug-yandex.zip`, ready to upload, with `index.html` at its root and only the files needed to play. The same files are in `dist/portal/`. To try them, run `npm start` and open `http://127.0.0.1:8080/dist/portal/`.
+The command makes `dist/billy-debug-yandex.zip`, `dist/billy-debug-gamemonetize.zip` and `dist/billy-debug-gamepix.zip`. The Yandex one is ready to upload, with `index.html` at its root and only the files needed to play. The same files are in `dist/portal/`. To try them, run `npm start` and open `http://127.0.0.1:8080/dist/portal/`.
 
 The portal page uses the [Yandex Games SDK](https://yandex.com/dev/games/doc/en/sdk/sdk-about) (`src/yandex.js`):
 
@@ -174,15 +174,43 @@ The portal page uses the [Yandex Games SDK](https://yandex.com/dev/games/doc/en/
 
 Without the SDK, as on a local server, the game plays as usual and the console shows that `/sdk.js` was not found. The game shows no ads of its own. The website is in English: it does not load the SDK.
 
+### GameMonetize
+
+`dist/billy-debug-gamemonetize.zip` has `index.html` at its root, and the same files are in `dist/gamemonetize/`. In the GameMonetize form the game is **960** wide and **540** high.
+
+The page uses the [GameMonetize HTML5 SDK](https://gamemonetize.com/sdk) (`src/gamemonetize.js`), which only this build loads:
+
+- It asks for an ad (`sdk.showBanner()`) when Play is pressed on the title screen, when a level is finished and on Game Over. It never asks during play. The SDK keeps its own minimum time between ads, so not every request shows one.
+- On `SDK_GAME_PAUSE` the game and its sound stop, and go on with `SDK_GAME_START`. An ad that arrived late, during play, would leave the level in its pause menu.
+- If the SDK cannot load, the game plays as usual.
+
+This build is in English only and does not load the Yandex SDK.
+
+### GamePix
+
+`dist/billy-debug-gamepix.zip` has `index.html` at its root, and the same files are in `dist/gamepix/`. The code needs no game ID.
+
+The page uses the [GamePix SDK v3](https://partners.gamepix.com/sdk/doc/javascript) in manual lifecycle mode (`src/gamepix.js`), which only this build loads:
+
+- It reports the loading percentage, then `loaded()` when the title screen is ready and `gameStart()` when the first level begins.
+- It asks for an interstitial when a level is finished and on Game Over, never during play. It has no rewarded ads.
+- On the SDK's `pause` the game and its sound stop, and go on with `resume`.
+- The SDK loads before the game, so GamePix can keep the saves in `localStorage`. If it cannot load, the game plays as usual.
+- As GamePix requires, there is no "Turn your phone sideways" screen: upright, the landscape picture fits the width. A click outside the game does not pause it.
+
+This build is in English only.
+
 ## Project structure
 
 ```text
 Billy-Debug/
 ├── .nojekyll                  # GitHub Pages keeps node_modules and the import map
 ├── index.html                 # page, import map, canvas, controls
-├── portal.html                # game-only page for portals
+├── portal.html                # game-only page for Yandex Games
+├── gamemonetize.html          # game-only page for GameMonetize
+├── gamepix.html               # game-only page for GamePix
 ├── manifest.webmanifest       # home screen: fullscreen, landscape
-├── package.json               # version 0.1.62, dependency beeengine ^2.15.0
+├── package.json               # version 0.1.63, dependency beeengine ^2.15.0
 ├── package-lock.json
 ├── CREDITS-AUDIO.md           # music and sound credits
 ├── assets/
@@ -269,13 +297,13 @@ Billy-Debug/
 │   └── style.css
 └── scripts/
     ├── serve.js               # local static server (npm start)
-    ├── build-portal.js        # makes dist/portal/ and the zip (npm run build:portal)
-    └── zip.js                 # writes the zip
+    ├── build-portal.js        # makes the three portal builds and their zips (npm run build:portal)
+    └── zip.js                 # writes the zips
 ```
 
 `assets/billy.png` frames:
 
-| Row | Frames | Use in 0.1.62 |
+| Row | Frames | Use in 0.1.63 |
 | --- | --- | --- |
 | 1 | 0–3 | Idle |
 | 2 | 4–7 | Run |

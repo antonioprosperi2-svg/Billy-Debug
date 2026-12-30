@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Billy Debug</title>
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="stylesheet" href="src/style.css">
+  <link rel="stylesheet" href="src/portal.css">
+  <style>
+    /* GamePix allows no "turn your phone" screen: upright, the same picture fits the width. */
+    body.portal { touch-action: none; }
+    @media (pointer: coarse) and (orientation: portrait) {
+      body.portal main { display: flex; }
+    }
+  </style>
+  <!-- The GamePix SDK must load before the code of the game. -->
+  <script>window.GamePixConfig = { lifecycle: 'manual' };</script>
+  <script src="https://integration.gamepix.com/sdk/v3/gamepix.sdk.js"></script>
+  <script type="importmap">
+  {
+    "imports": {
+      "beeengine": "./node_modules/beeengine/BeeEngine.js",
+      "beeengine/plugins": "./node_modules/beeengine/src/plugins/index.js"
+    }
+  }
+  </script>
+</head>
+
+<!-- The page for GamePix: only the game. `npm run build:portal` makes it the index.html of dist/gamepix/. -->
+<body class="portal">
+  <main>
+    <div class="stage">
+      <canvas id="game" width="960" height="540" tabindex="0"
+        aria-label="Billy Debug. Press Play, Enter, or Space on the title screen. On a PC use the arrows or A and D to walk and Space to jump. On a phone use the buttons on the game."></canvas>
+      <p id="status" role="status" hidden></p>
+    </div>
+  </main>
+
+  <script src="src/portal.js"></script>
+  <script type="module" src="src/loading-screen.js"></script>
+  <!-- Speaks to the GamePix SDK. It must come before main.js. -->
+  <script type="module" src="src/gamepix.js"></script>
+  <script type="module" src="src/main.js"></script>
+</body>
+
+</html>
