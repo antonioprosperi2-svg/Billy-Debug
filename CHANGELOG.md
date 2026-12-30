@@ -4,6 +4,12 @@ All notable changes to Billy Debug are documented in this file.
 
 The format is based on Keep a Changelog, and this project follows Semantic Versioning.
 
+## [0.1.60] - 2026-12-30
+
+### Added
+
+- A portal build for game portals: `npm run build:portal` makes `dist/portal/`, ready to zip, with only the files needed to play. Its page shows only the game, as large as the window allows in 16:9, centred on black, without scrolling; a phone held upright still shows "Turn your phone sideways". The website page is unchanged.
+
 ## [0.1.59] - 2026-12-30
 
 ### Changed

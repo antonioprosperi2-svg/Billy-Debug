@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Billy Debug</title>
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="stylesheet" href="src/style.css">
+  <link rel="stylesheet" href="src/portal.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "beeengine": "./node_modules/beeengine/BeeEngine.js",
+      "beeengine/plugins": "./node_modules/beeengine/src/plugins/index.js"
+    }
+  }
+  </script>
+</head>
+
+<!-- The page for game portals: only the game. `npm run build:portal` makes it the index.html of dist/portal/. -->
+<body class="portal">
+  <div class="rotate-hint" role="status">
+    <p class="rotate-mark" aria-hidden="true">↻</p>
+    <p class="rotate-title">Turn your phone sideways</p>
+    <p>Billy Debug is played in landscape.</p>
+  </div>
+
+  <main>
+    <div class="stage">
+      <canvas id="game" width="960" height="540" tabindex="0"
+        aria-label="Billy Debug. Press Play, Enter, or Space on the title screen. On a PC use the arrows or A and D to walk and Space to jump. On a phone, turn to landscape and use the buttons on the game."></canvas>
+      <p id="status" role="status" hidden></p>
+    </div>
+  </main>
+
+  <script src="src/portal.js"></script>
+  <script type="module" src="src/loading-screen.js"></script>
+  <script type="module" src="src/main.js"></script>
+</body>
+
+</html>
