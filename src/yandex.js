@@ -1,5 +1,6 @@
 // Portal page only: the Yandex Games SDK, as in https://yandex.com/dev/games/doc/en/sdk/sdk-about
 // Nothing here is waited for. If the SDK is missing or fails, the game plays as usual.
+import { setLanguage, t } from './i18n.js';
 import { silenceGame, wakeGame } from './level.js';
 import { progress } from './loading-screen.js';
 
@@ -15,6 +16,16 @@ let playing = false;
 let stopped = false;
 let wasMuted = false;
 let readySent = false;
+
+// The page has a few words of its own, outside the game picture.
+function translatePage(code) {
+  setLanguage(code);
+  document.documentElement.lang = ['ru', 'it'].includes(code) ? code : 'en';
+  const title = document.querySelector('.rotate-title');
+  if (title) title.textContent = t('Turn your phone sideways');
+  const note = document.querySelector('.rotate-hint p:last-child');
+  if (note) note.textContent = t('Billy Debug is played in landscape.');
+}
 
 // Billy can be moved: a level that is not paused, over, finished or showing the boss explanation.
 function inGameplay() {
@@ -78,6 +89,8 @@ function watch() {
 async function start() {
   try {
     ysdk = await window.YaGames.init();
+    // The language of the Yandex Games site the player is on.
+    translatePage(ysdk.environment?.i18n?.lang);
     ysdk.on('game_api_pause', platformPause);
     ysdk.on('game_api_resume', platformResume);
   } catch (error) {

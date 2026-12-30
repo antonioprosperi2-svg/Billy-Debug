@@ -1,3 +1,4 @@
+import { getLanguage, t } from './i18n.js';
 import { BeeEngine } from 'beeengine';
 import { BeeTransition } from '../node_modules/beeengine/src/plugins/BeeTransition.js';
 import { createLevel, createLevelClear, silenceGame, wakeGame } from './level.js';
@@ -207,7 +208,7 @@ async function boot() {
 
   const canvas = document.getElementById('game');
   if (!canvas) {
-    showStatus('The game canvas is missing from the page.');
+    showStatus(t('The game canvas is missing from the page.'));
     return;
   }
 
@@ -317,7 +318,10 @@ async function boot() {
     progress.finish();
   } catch (error) {
     const detail = error && error.message ? error.message : 'Unknown error';
-    showStatus(`Billy could not start. Open this folder through a local server, then reload. ${detail}`);
+    // In English it also says how to run the folder, for who has the code.
+    showStatus(getLanguage() === 'en'
+      ? `Billy could not start. Open this folder through a local server, then reload. ${detail}`
+      : t('Billy could not start. Reload the page. {detail}', { detail }));
   }
 }
 

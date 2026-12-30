@@ -1,3 +1,4 @@
+import { getLanguage, t } from './i18n.js';
 import { drawMuteButton, handleMuteInput, hitGameOverButton, jumpKeyDown, playMusic, uiReady } from './level.js';
 import { LEVELS, START_SCENE } from './levels.js';
 import { drawCredit, drawLoadingBar, drawTitleBackdrop } from './loading-screen.js';
@@ -21,6 +22,21 @@ export const TITLE_MUSIC_VOLUME = 0.5;
 function drawBilly(ctx, image, pose, col) {
   if (!uiReady(image)) return;
   ctx.drawImage(image, col * FRAME, pose.row * FRAME, FRAME, FRAME, pose.x, pose.y, pose.size, pose.size);
+}
+
+// The "PRESS PLAY" picture is in English: other languages are written in its place.
+function drawPressPlay(ctx) {
+  const x = PRESS_PLAY.x + PRESS_PLAY.w / 2;
+  const y = PRESS_PLAY.y + PRESS_PLAY.h / 2;
+  ctx.font = '900 30px ui-monospace, Consolas, monospace';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = 6;
+  ctx.strokeStyle = '#07111a';
+  ctx.strokeText(t('PRESS PLAY'), x, y, PRESS_PLAY.w);
+  ctx.fillStyle = '#e7fff2';
+  ctx.fillText(t('PRESS PLAY'), x, y, PRESS_PLAY.w);
 }
 
 function drawPlay(ctx, image, radius) {
@@ -119,8 +135,9 @@ export function createTitle(game, images, musicTrack, transition, touchControls,
       ctx.globalAlpha = this.playAlpha;
       drawPlay(ctx, images.play, radius);
 
-      if (uiReady(images.pressPlay)) {
-        ctx.globalAlpha = this.playAlpha * (0.7 + 0.3 * wave);
+      ctx.globalAlpha = this.playAlpha * (0.7 + 0.3 * wave);
+      if (getLanguage() !== 'en') drawPressPlay(ctx);
+      else if (uiReady(images.pressPlay)) {
         ctx.drawImage(images.pressPlay, PRESS_PLAY.x, PRESS_PLAY.y, PRESS_PLAY.w, PRESS_PLAY.h);
       }
       ctx.restore();

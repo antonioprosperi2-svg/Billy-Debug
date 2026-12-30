@@ -1,3 +1,4 @@
+import { getLanguage, t } from './i18n.js';
 import { BeeAnimatedSprite, BeePlatform, BeeSpriteSheet } from 'beeengine';
 import { BeeDialogue } from 'beeengine/plugins';
 import { bossDefeated, bossFighting, bossRespawnPoint, createBoss, drawBoss, drawBossBriefing, drawBossHud, resetBoss, restartFight, updateBoss } from './boss.js';
@@ -81,7 +82,7 @@ function introTree(lines) {
   const nodes = {};
   for (let i = 0; i < lines.length; i++) {
     const id = `line${i}`;
-    nodes[id] = { id, speaker: 'Billy', text: lines[i] };
+    nodes[id] = { id, speaker: t('Billy'), text: t(lines[i]) };
     if (i + 1 < lines.length) nodes[id].next = `line${i + 1}`;
   }
   return { start: 'line0', nodes };
@@ -599,14 +600,15 @@ function drawGameOver(ctx, menu, uiImages) {
   ctx.fillRect(0, 0, VIEW_W, VIEW_H);
   ctx.imageSmoothingEnabled = true;
 
-  if (uiReady(uiImages.gameOver)) {
+  // The picture says it in English.
+  if (uiReady(uiImages.gameOver) && getLanguage() === 'en') {
     ctx.drawImage(uiImages.gameOver, (VIEW_W - 320) / 2, 180, 320, 60);
   } else {
     ctx.fillStyle = GAME_OVER_TITLE;
     ctx.font = '700 42px ui-monospace, Consolas, monospace';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('GAME OVER', VIEW_W / 2, 210);
+    ctx.fillText(t('GAME OVER'), VIEW_W / 2, 210);
   }
   ctx.restore();
   menu.draw(ctx, uiImages);
@@ -1034,7 +1036,7 @@ function drawHud(ctx, collected, total, rewardImage, hideTitle, levelLabel) {
     ctx.fillText('BILLY DEBUG', 20, 28);
     ctx.font = '12px ui-monospace, Consolas, monospace';
     ctx.fillStyle = 'rgba(176, 236, 202, 0.88)';
-    ctx.fillText(levelLabel, 20, 48);
+    ctx.fillText(levelLabel(), 20, 48);
   }
 
   const gradient = ctx.createLinearGradient(0, 0, 0, VIEW_H);
@@ -1055,7 +1057,7 @@ function drawHud(ctx, collected, total, rewardImage, hideTitle, levelLabel) {
     ctx.textBaseline = 'alphabetic';
     ctx.fillText(label, right, 28);
     const textWidth = ctx.measureText(label).width;
-    ctx.fillText(`SCORE ${totalScore()}`, right - textWidth - 8 - icon - 22, 28);
+    ctx.fillText(t('SCORE {score}', { score: totalScore() }), right - textWidth - 8 - icon - 22, 28);
     if (rewardImage && rewardImage.width > 0 && rewardImage.height > 0) {
       ctx.imageSmoothingEnabled = true;
       ctx.drawImage(rewardImage, right - textWidth - 8 - icon, 28 - 14, icon, icon);
@@ -1074,7 +1076,8 @@ export function createLevel(game, levelIndex, level, billyImage, rewardImage, ui
   const { tilemap, mapJson, enemiesImage } = level;
   const background = level.backgroundImage;
   const introLines = Array.isArray(level.intro) ? level.intro : [];
-  const levelLabel = `LEVEL ${String(levelIndex + 1).padStart(2, '0')}  ·  ${level.name}`;
+  // A function, because the language can arrive after the level is made.
+  const levelLabel = () => t('LEVEL {n}  ·  {name}', { n: String(levelIndex + 1).padStart(2, '0'), name: t(level.name) });
   const sfx = soundEffects && typeof soundEffects === 'object' ? soundEffects : {};
   const jumpSound = sfx.jump || null;
   const doubleJumpSound = sfx.doubleJump || null;
@@ -1663,10 +1666,10 @@ export function createLevelClear(game, uiImages, transition, run) {
       ctx.font = '700 42px ui-monospace, Consolas, monospace';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(`BUG ${clearedIndex() + 1}/${BUG_TOTAL} FIXED!`, VIEW_W / 2, 190);
+      ctx.fillText(t('BUG {n}/{total} FIXED!', { n: clearedIndex() + 1, total: BUG_TOTAL }), VIEW_W / 2, 190);
       ctx.font = '600 22px ui-monospace, Consolas, monospace';
       ctx.fillStyle = 'rgba(176, 236, 202, 0.92)';
-      ctx.fillText(`${collected} / ${total}  ·  SCORE ${totalScore()}`, VIEW_W / 2, 246);
+      ctx.fillText(`${collected} / ${total}  ·  ${t('SCORE {score}', { score: totalScore() })}`, VIEW_W / 2, 246);
 
       const images = uiImages && typeof uiImages === 'object' ? uiImages : {};
       ctx.imageSmoothingEnabled = true;

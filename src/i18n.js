@@ -1,0 +1,141 @@
+// The texts of the game. The English text is the key, and English is the default.
+// The portal page sets the language from the Yandex Games SDK. The website stays in English.
+// A text that is missing here is shown in English.
+export const TEXTS = {
+  ru: {
+    'Billy': 'Билли',
+    'PRESS PLAY': 'НАЖМИ ИГРАТЬ',
+    'LOADING... {percent}%': 'ЗАГРУЗКА... {percent}%',
+    'BOOT SEQUENCE': 'ЗАПУСК СИСТЕМЫ',
+    'CRYSTAL PEAKS': 'КРИСТАЛЬНЫЕ ПИКИ',
+    'CLOUD SERVER': 'ОБЛАЧНЫЙ СЕРВЕР',
+    'DATA VOLCANO': 'ВУЛКАН ДАННЫХ',
+    'SYSTEM FORTRESS': 'СИСТЕМНАЯ КРЕПОСТЬ',
+    "Boot sequence started. I'm Billy Debug!": 'Система запущена. Я Билли Дебаг!',
+    'Press jump again in the air to double jump!': 'Нажми прыжок в воздухе для двойного прыжка!',
+    'Collect every code bit on the way.': 'Собирай все биты кода по пути.',
+    "Watch out for the pits. Let's fix some bugs!": 'Осторожно, ямы. Пора чинить баги!',
+    'Welcome to Crystal Peaks!': 'Добро пожаловать на Кристальные пики!',
+    'Use your double jump to reach the high platforms.': 'Двойным прыжком доберись до высоких платформ.',
+    'Connected to the cloud!': 'Подключение к облаку есть!',
+    'Careful, there is nothing under the servers.': 'Осторожно, под серверами пустота.',
+    'Warning: the Data Volcano is overheating!': 'Внимание: вулкан данных перегревается!',
+    'Mind the gaps and keep moving.': 'Следи за пропастями и не останавливайся.',
+    'The System Fortress: the last bug hides here.': 'Системная крепость: здесь прячется последний баг.',
+    'When it overheats, plug an adapter into it!': 'Когда он перегреется, подключи к нему адаптер!',
+    'SELECT LEVEL': 'ВЫБОР УРОВНЯ',
+    'LOADING LEVEL {n}…': 'ЗАГРУЗКА УРОВНЯ {n}…',
+    'LEVEL {n} COULD NOT LOAD  ·  TRY AGAIN': 'УРОВЕНЬ {n} НЕ ЗАГРУЗИЛСЯ  ·  ЕЩЁ РАЗ',
+    'LEVEL {n}  ·  {name}': 'УРОВЕНЬ {n}  ·  {name}',
+    'LEVEL {n}  ·  COMING SOON': 'УРОВЕНЬ {n}  ·  СКОРО',
+    'LEVEL {n}  ·  COMPLETE LEVEL {previous} FIRST': 'УРОВЕНЬ {n}  ·  СНАЧАЛА ПРОЙДИ УРОВЕНЬ {previous}',
+    'SCORE {score}': 'СЧЁТ {score}',
+    'CHECKPOINT': 'КОНТРОЛЬНАЯ ТОЧКА',
+    'BUG FIXED!': 'БАГ ИСПРАВЛЕН!',
+    'BUG {n}/{total} FIXED!': 'БАГ {n}/{total} ИСПРАВЛЕН!',
+    'GAME OVER': 'ИГРА ОКОНЧЕНА',
+    'RETRY': 'ЗАНОВО',
+    'LEVEL MAP': 'КАРТА УРОВНЕЙ',
+    'PAUSED': 'ПАУЗА',
+    'CONTINUE': 'ПРОДОЛЖИТЬ',
+    'RESTART LEVEL': 'НАЧАТЬ СНАЧАЛА',
+    'TITLE SCREEN': 'ГЛАВНОЕ МЕНЮ',
+    'ERROR 404': 'ОШИБКА 404',
+    'FATAL': 'СБОЙ',
+    'B.S.O.D. IS BLOCKING THE SYSTEM!': 'B.S.O.D. БЛОКИРУЕТ СИСТЕМУ!',
+    '1. Watch the warning signs and dodge the ERROR 404': '1. Следи за знаками и уклоняйся от окон',
+    'and FATAL pop-ups.': 'ОШИБКА 404 и СБОЙ.',
+    '2. When the boss overheats, it falls down stunned.': '2. Перегревшись, босс падает оглушённым.',
+    'Grab the golden adapter!': 'Хватай золотой адаптер!',
+    '3. Touch the boss with the adapter.': '3. Коснись босса адаптером.',
+    '3 hits to reboot the system!': '3 удара, и система перезагрузится!',
+    'Press Jump to start': 'Нажми прыжок, чтобы начать',
+    'REBOOTING... {percent}%': 'ПЕРЕЗАГРУЗКА... {percent}%',
+    'SYSTEM RESTORED!': 'СИСТЕМА ВОССТАНОВЛЕНА!',
+    'B.S.O.D. DETECTED!': 'ОБНАРУЖЕН B.S.O.D.!',
+    'PLUG IT INTO THE BOSS!': 'ПОДКЛЮЧИ ЕГО К БОССУ!',
+    'NOW! Grab the adapter!': 'СЕЙЧАС! Хватай адаптер!',
+    'DODGE THE ERRORS!': 'УКЛОНЯЙСЯ ОТ ОШИБОК!',
+    'Turn your phone sideways': 'Поверни телефон боком',
+    'Billy Debug is played in landscape.': 'Billy Debug играется в горизонтальном режиме.',
+    'Billy could not load. Check the connection, then reload the page.': 'Билли не загрузился. Проверь подключение и обнови страницу.',
+    'The game canvas is missing from the page.': 'На странице нет игрового поля.',
+    'Billy could not start. Reload the page. {detail}': 'Билли не запустился. Обнови страницу. {detail}'
+  },
+  it: {
+    'PRESS PLAY': 'PREMI PLAY',
+    'LOADING... {percent}%': 'CARICAMENTO... {percent}%',
+    'BOOT SEQUENCE': 'SEQUENZA DI AVVIO',
+    'CRYSTAL PEAKS': 'VETTE DI CRISTALLO',
+    'CLOUD SERVER': 'SERVER CLOUD',
+    'DATA VOLCANO': 'VULCANO DI DATI',
+    'SYSTEM FORTRESS': 'FORTEZZA DI SISTEMA',
+    "Boot sequence started. I'm Billy Debug!": 'Avvio iniziato. Sono Billy Debug!',
+    'Press jump again in the air to double jump!': 'Premi di nuovo salto in aria per il doppio salto!',
+    'Collect every code bit on the way.': 'Raccogli tutti i bit di codice.',
+    "Watch out for the pits. Let's fix some bugs!": 'Attento ai fossi. Sistemiamo un po’ di bug!',
+    'Welcome to Crystal Peaks!': 'Benvenuto sulle Vette di Cristallo!',
+    'Use your double jump to reach the high platforms.': 'Usa il doppio salto per le piattaforme alte.',
+    'Connected to the cloud!': 'Connesso al cloud!',
+    'Careful, there is nothing under the servers.': 'Attento, sotto i server non c’è niente.',
+    'Warning: the Data Volcano is overheating!': 'Allarme: il Vulcano di Dati si surriscalda!',
+    'Mind the gaps and keep moving.': 'Occhio ai vuoti e non fermarti.',
+    'The System Fortress: the last bug hides here.': 'La Fortezza di Sistema: qui si nasconde l’ultimo bug.',
+    'When it overheats, plug an adapter into it!': 'Quando si surriscalda, collegagli un adattatore!',
+    'SELECT LEVEL': 'SCEGLI IL LIVELLO',
+    'LOADING LEVEL {n}…': 'CARICO IL LIVELLO {n}…',
+    'LEVEL {n} COULD NOT LOAD  ·  TRY AGAIN': 'LIVELLO {n} NON CARICATO  ·  RIPROVA',
+    'LEVEL {n}  ·  {name}': 'LIVELLO {n}  ·  {name}',
+    'LEVEL {n}  ·  COMING SOON': 'LIVELLO {n}  ·  IN ARRIVO',
+    'LEVEL {n}  ·  COMPLETE LEVEL {previous} FIRST': 'LIVELLO {n}  ·  COMPLETA PRIMA IL LIVELLO {previous}',
+    'SCORE {score}': 'PUNTI {score}',
+    'CHECKPOINT': 'CHECKPOINT',
+    'BUG FIXED!': 'BUG RISOLTO!',
+    'BUG {n}/{total} FIXED!': 'BUG {n}/{total} RISOLTO!',
+    'GAME OVER': 'GAME OVER',
+    'RETRY': 'RIPROVA',
+    'LEVEL MAP': 'MAPPA LIVELLI',
+    'PAUSED': 'PAUSA',
+    'CONTINUE': 'CONTINUA',
+    'RESTART LEVEL': 'RICOMINCIA',
+    'TITLE SCREEN': 'MENU PRINCIPALE',
+    'ERROR 404': 'ERRORE 404',
+    'FATAL': 'FATALE',
+    'B.S.O.D. IS BLOCKING THE SYSTEM!': 'B.S.O.D. BLOCCA IL SISTEMA!',
+    '1. Watch the warning signs and dodge the ERROR 404': '1. Guarda gli avvisi e schiva le finestre',
+    'and FATAL pop-ups.': 'ERRORE 404 e FATALE.',
+    '2. When the boss overheats, it falls down stunned.': '2. Se il boss si surriscalda, cade stordito.',
+    'Grab the golden adapter!': 'Prendi l’adattatore d’oro!',
+    '3. Touch the boss with the adapter.': '3. Tocca il boss con l’adattatore.',
+    '3 hits to reboot the system!': '3 colpi per riavviare il sistema!',
+    'Press Jump to start': 'Premi salto per iniziare',
+    'REBOOTING... {percent}%': 'RIAVVIO... {percent}%',
+    'SYSTEM RESTORED!': 'SISTEMA RIPRISTINATO!',
+    'B.S.O.D. DETECTED!': 'B.S.O.D. RILEVATO!',
+    'PLUG IT INTO THE BOSS!': 'COLLEGALO AL BOSS!',
+    'NOW! Grab the adapter!': 'ORA! Prendi l’adattatore!',
+    'DODGE THE ERRORS!': 'SCHIVA GLI ERRORI!',
+    'Turn your phone sideways': 'Gira il telefono in orizzontale',
+    'Billy Debug is played in landscape.': 'Billy Debug si gioca in orizzontale.',
+    'Billy could not load. Check the connection, then reload the page.': 'Billy non si è caricato. Controlla la connessione e ricarica la pagina.',
+    'The game canvas is missing from the page.': 'Nella pagina manca lo schermo di gioco.',
+    'Billy could not start. Reload the page. {detail}': 'Billy non è partito. Ricarica la pagina. {detail}'
+  }
+};
+
+let language = 'en';
+
+export function getLanguage() {
+  return language;
+}
+
+/** Takes a code such as 'ru' or 'it'. Any other language gives English. */
+export function setLanguage(code) {
+  language = Object.hasOwn(TEXTS, code) ? code : 'en';
+}
+
+/** The text in the current language. `{name}` in it is replaced by `values.name`. */
+export function t(text, values) {
+  const found = TEXTS[language]?.[text] ?? text;
+  return values ? found.replace(/\{(\w+)\}/g, (match, key) => values[key] ?? match) : found;
+}

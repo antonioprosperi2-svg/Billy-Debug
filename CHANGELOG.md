@@ -4,6 +4,12 @@ All notable changes to Billy Debug are documented in this file.
 
 The format is based on Keep a Changelog, and this project follows Semantic Versioning.
 
+## [0.1.62] - 2026-12-30
+
+### Added
+
+- On Yandex Games the game is in Russian or Italian when the SDK reports that language, and in English otherwise. The website stays in English.
+
 ## [0.1.61] - 2026-12-30
 
 ### Added

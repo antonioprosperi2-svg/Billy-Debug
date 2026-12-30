@@ -1,3 +1,4 @@
+import { t } from './i18n.js';
 import { drawMuteButton, fadeToScene, handleMuteInput, hitGameOverButton, jumpKeyDown, playMusic, uiReady } from './level.js';
 import { BUG_TOTAL, LEVELS } from './levels.js';
 import { bestResult, clearedLevels, isUnlocked, nextLevel } from './progress.js';
@@ -27,11 +28,11 @@ function pressed(input, codes) {
 }
 
 function caption(index, status) {
-  if (isUnlocked(index) && status === 'loading') return `LOADING LEVEL ${index + 1}…`;
-  if (isUnlocked(index) && status === 'failed') return `LEVEL ${index + 1} COULD NOT LOAD  ·  TRY AGAIN`;
-  if (isUnlocked(index)) return `LEVEL ${index + 1}  ·  ${LEVELS[index].name}`;
-  if (index >= LEVELS.length) return `LEVEL ${index + 1}  ·  COMING SOON`;
-  return `LEVEL ${index + 1}  ·  COMPLETE LEVEL ${index} FIRST`;
+  if (isUnlocked(index) && status === 'loading') return t('LOADING LEVEL {n}…', { n: index + 1 });
+  if (isUnlocked(index) && status === 'failed') return t('LEVEL {n} COULD NOT LOAD  ·  TRY AGAIN', { n: index + 1 });
+  if (isUnlocked(index)) return t('LEVEL {n}  ·  {name}', { n: index + 1, name: t(LEVELS[index].name) });
+  if (index >= LEVELS.length) return t('LEVEL {n}  ·  COMING SOON', { n: index + 1 });
+  return t('LEVEL {n}  ·  COMPLETE LEVEL {previous} FIRST', { n: index + 1, previous: index });
 }
 
 /**
@@ -158,7 +159,7 @@ export function createWorldMap(game, levels, images, musicTrack, transition, tou
       ctx.textBaseline = 'middle';
       ctx.fillStyle = '#e7fff2';
       ctx.font = `700 32px ${FONT}`;
-      ctx.fillText('SELECT LEVEL', VIEW_W / 2, 54);
+      ctx.fillText(t('SELECT LEVEL'), VIEW_W / 2, 54);
 
       for (let i = 0; i < BUG_TOTAL; i++) {
         const pulse = i === this.selected && isUnlocked(i) ? 1 + PULSE * Math.sin(this.time * PULSE_SPEED) : 1;
@@ -192,7 +193,7 @@ export function createWorldMap(game, levels, images, musicTrack, transition, tou
       ctx.strokeRect(VIEW_W / 2 - 260, 430, 520, 52);
       ctx.fillStyle = isUnlocked(this.selected) ? '#e7fff2' : 'rgba(231, 255, 242, 0.6)';
       ctx.font = `600 20px ${FONT}`;
-      ctx.fillText(caption(this.selected, levels.status(this.selected)), VIEW_W / 2, 457);
+      ctx.fillText(caption(this.selected, levels.status(this.selected)), VIEW_W / 2, 457, 500);
 
       if (uiReady(images.home)) ctx.drawImage(images.home, HOME.x - HOME.radius, HOME.y - HOME.radius, HOME.radius * 2, HOME.radius * 2);
       ctx.restore();

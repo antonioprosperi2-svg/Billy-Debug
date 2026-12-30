@@ -1,3 +1,4 @@
+import { t } from './i18n.js';
 import { BILLY_HIT_H, BILLY_HIT_W } from './billy.js';
 import { solidUnder } from './enemies.js';
 
@@ -124,8 +125,8 @@ export function drawCheckpoint(ctx, checkpoint) {
     ctx.lineWidth = 4;
     ctx.strokeStyle = DARK;
     const textY = y - 112 - 24 * (1 - flash);
-    ctx.strokeText('CHECKPOINT', x, textY);
-    ctx.fillText('CHECKPOINT', x, textY);
+    ctx.strokeText(t('CHECKPOINT'), x, textY);
+    ctx.fillText(t('CHECKPOINT'), x, textY);
   }
   ctx.restore();
 }

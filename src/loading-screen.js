@@ -1,3 +1,5 @@
+import { t } from './i18n.js';
+
 // The first script of the page. It imports nothing, so the title screen shows while the engine
 // and the game files are still downloading. title.js then draws the same screen until PLAY.
 const VIEW_W = 960;
@@ -104,7 +106,7 @@ export function drawLoadingBar(ctx, value, alpha = 1) {
   ctx.lineWidth = 4;
   ctx.strokeStyle = 'rgba(7, 17, 26, 0.85)';
   ctx.fillStyle = '#e7fff2';
-  const label = `LOADING... ${Math.floor(value * 100 + 0.001)}%`;
+  const label = t('LOADING... {percent}%', { percent: Math.floor(value * 100 + 0.001) });
   ctx.strokeText(label, VIEW_W / 2, y + h + 28);
   ctx.fillText(label, VIEW_W / 2, y + h + 28);
   ctx.restore();
@@ -174,7 +176,7 @@ if (gameScript) {
   gameScript.addEventListener('error', () => {
     const status = document.getElementById('status');
     if (!status) return;
-    status.textContent = 'Billy could not load. Check the connection, then reload the page.';
+    status.textContent = t('Billy could not load. Check the connection, then reload the page.');
     status.hidden = false;
   });
 }

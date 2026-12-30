@@ -2,6 +2,7 @@
 // In Tiled: an object layer called "boss" with a rectangle "arena" (one screen wide,
 // its bottom edge on the arena floor), a point "respawn" on that floor, and points
 // "adapter" where the golden adapter can appear.
+import { getLanguage, t } from './i18n.js';
 import { BILLY_HIT_H, BILLY_HIT_W } from './billy.js';
 import { drawCheckpoint, reachCheckpoint } from './checkpoint.js';
 
@@ -425,11 +426,11 @@ function drawPopups(ctx, boss, image) {
     }
     drawShot(ctx, image, SHOT_POPUP, popup.x, popup.y, POPUP_DRAW);
     ctx.font = `700 15px ${FONT}`;
-    const width = ctx.measureText(popup.label).width + 12;
+    const width = ctx.measureText(t(popup.label)).width + 12;
     ctx.fillStyle = '#ff4d5e';
     ctx.fillRect(popup.x - width / 2, popup.y + 20, width, 20);
     ctx.fillStyle = '#ffffff';
-    ctx.fillText(popup.label, popup.x, popup.y + 31);
+    ctx.fillText(t(popup.label), popup.x, popup.y + 31);
   }
 }
 
@@ -488,7 +489,7 @@ function drawReboot(ctx, boss) {
   ctx.lineWidth = 3;
   ctx.strokeStyle = '#e7fff2';
   ctx.strokeRect(250, 20, 460, 140);
-  outlined(ctx, `REBOOTING... ${Math.floor(value * 100)}%`, VIEW_W / 2, 66, 38, '#ffffff');
+  outlined(ctx, t('REBOOTING... {percent}%', { percent: Math.floor(value * 100) }), VIEW_W / 2, 66, getLanguage() === 'en' ? 38 : 28, '#ffffff');
   ctx.strokeRect(280, 108, 400, 30);
   ctx.fillStyle = '#e7fff2';
   ctx.fillRect(285, 113, 390 * value, 20);
@@ -510,22 +511,22 @@ export function drawBossBriefing(ctx, time) {
   ctx.textBaseline = 'middle';
   ctx.font = `700 30px ${FONT}`;
   ctx.fillStyle = '#ff4d5e';
-  ctx.fillText(BRIEFING_TITLE, VIEW_W / 2, y + 34);
+  ctx.fillText(t(BRIEFING_TITLE), VIEW_W / 2, y + 34, w - 40);
 
   ctx.textAlign = 'left';
   ctx.font = `600 22px ${FONT}`;
   ctx.fillStyle = '#e7fff2';
   BRIEFING_STEPS.forEach(([first, second], i) => {
     const top = y + 76 + i * 56;
-    ctx.fillText(first, x + 44, top);
+    ctx.fillText(t(first), x + 44, top, w - 70);
     // The second line starts under the text, not under the number.
-    ctx.fillText(second, x + 44 + ctx.measureText('1. ').width, top + 25);
+    ctx.fillText(t(second), x + 44 + ctx.measureText('1. ').width, top + 25, w - 100);
   });
 
   ctx.textAlign = 'center';
   ctx.font = `700 24px ${FONT}`;
   ctx.fillStyle = `rgba(255, 211, 77, ${0.75 + 0.25 * Math.sin(time * 5)})`;
-  ctx.fillText('Press Jump to start', VIEW_W / 2, y + h - 24);
+  ctx.fillText(t('Press Jump to start'), VIEW_W / 2, y + h - 24);
   ctx.restore();
 }
 
@@ -537,16 +538,16 @@ export function drawBossHud(ctx, boss) {
   ctx.textBaseline = 'middle';
   if (boss.state === 'reboot') drawReboot(ctx, boss);
   else if (boss.state === 'restored') {
-    outlined(ctx, 'SYSTEM RESTORED!', VIEW_W / 2, 110, 52, '#3dff9a');
+    outlined(ctx, t('SYSTEM RESTORED!'), VIEW_W / 2, 110, 52, '#3dff9a');
   } else {
     drawHealth(ctx, boss);
-    if (boss.state === 'intro') outlined(ctx, `${NAME} DETECTED!`, VIEW_W / 2, 100, 30, '#ff4d5e');
+    if (boss.state === 'intro') outlined(ctx, t('B.S.O.D. DETECTED!'), VIEW_W / 2, 100, 30, '#ff4d5e');
     else if (boss.carrying && (boss.state === 'fall' || boss.state === 'stunned')) {
-      outlined(ctx, 'PLUG IT INTO THE BOSS!', VIEW_W / 2, 92, 26, '#ffd34d');
+      outlined(ctx, t('PLUG IT INTO THE BOSS!'), VIEW_W / 2, 92, 26, '#ffd34d');
     } else if (boss.state === 'stunned' && boss.timer < NOW_TIME) {
-      outlined(ctx, 'NOW! Grab the adapter!', VIEW_W / 2, 96, 34, '#ffd34d');
+      outlined(ctx, t('NOW! Grab the adapter!'), VIEW_W / 2, 96, 34, '#ffd34d');
     } else if (boss.state === 'charge' || boss.state === 'attack') {
-      outlined(ctx, 'DODGE THE ERRORS!', VIEW_W / 2, 92, 24, '#ffffff');
+      outlined(ctx, t('DODGE THE ERRORS!'), VIEW_W / 2, 92, 24, '#ffffff');
     }
   }
   ctx.restore();

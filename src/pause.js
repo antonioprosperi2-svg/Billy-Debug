@@ -1,3 +1,5 @@
+import { t } from './i18n.js';
+
 const VIEW_W = 960;
 const VIEW_H = 540;
 
@@ -84,7 +86,7 @@ export function createMenu(items, top, escapeAction) {
         if (icon) ctx.drawImage(icon, ROW.x + 12, y + 10, 48, 48);
         if (item.drawIcon) item.drawIcon(ctx, ROW.x + 36, y + 34);
         ctx.fillStyle = '#e7fff2';
-        ctx.fillText(item.label, ROW.x + 78, y + ROW.h / 2 + 1);
+        ctx.fillText(t(item.label), ROW.x + 78, y + ROW.h / 2 + 1, ROW.w - 90);
       });
       ctx.restore();
     }
@@ -112,7 +114,7 @@ export function createPauseMenu() {
       ctx.font = '700 34px ui-monospace, Consolas, monospace';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText('PAUSED', VIEW_W / 2, 146);
+      ctx.fillText(t('PAUSED'), VIEW_W / 2, 146);
       ctx.restore();
       menu.draw(ctx, images);
     }

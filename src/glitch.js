@@ -3,6 +3,7 @@
 // layer called "terminal". The objects need no name and no property. A rectangle over
 // ground tiles turns those tiles into a glitch platform; over empty space it adds one.
 // A terminal fixes only the glitch platform nearest to it.
+import { t } from './i18n.js';
 import { solidUnder } from './enemies.js';
 
 const PLATFORM_LAYER = 'glitch';
@@ -426,8 +427,8 @@ export function drawGlitchMessage(ctx, glitch, centerX) {
   ctx.lineJoin = 'round';
   ctx.lineWidth = 10;
   ctx.strokeStyle = DARK;
-  ctx.strokeText('BUG FIXED!', 0, 0);
+  ctx.strokeText(t('BUG FIXED!'), 0, 0);
   ctx.fillStyle = GREEN;
-  ctx.fillText('BUG FIXED!', 0, 0);
+  ctx.fillText(t('BUG FIXED!'), 0, 0);
   ctx.restore();
 }
