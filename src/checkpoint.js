@@ -17,7 +17,9 @@ export function isCheckpoint(object, layer) {
     .some((name) => String(name || '').trim().toLowerCase() === CHECKPOINT_NAME);
 }
 
+// Every checkpoint of the map that stands on ground, from left to right.
 function fromMap(mapJson, solids) {
+  const places = [];
   for (const layer of (mapJson && mapJson.layers) || []) {
     if (!layer || layer.type !== 'objectgroup') continue;
     for (const object of layer.objects || []) {
@@ -25,10 +27,10 @@ function fromMap(mapJson, solids) {
       const x = object.x + (object.width || 0) / 2;
       const ground = solidUnder(solids, x, object.y);
       // Ground this close to the top is the wall at the edge of the level.
-      if (ground && ground.worldY >= BILLY_HIT_H) return { x, y: ground.worldY };
+      if (ground && ground.worldY >= BILLY_HIT_H) places.push({ x, y: ground.worldY });
     }
   }
-  return null;
+  return places.sort((a, b) => a.x - b.x);
 }
 
 // True when an enemy can walk or fly into Billy while he stands there.
@@ -65,12 +67,18 @@ function nearMiddle(solids, enemies, worldWidth, margin) {
   return best;
 }
 
-/** The level's checkpoint, or null when no ground fits. `x` is its middle and `y` is the ground. */
-export function createCheckpoint(mapJson, solids, enemies, worldWidth) {
-  const place = fromMap(mapJson, solids)
-    || nearMiddle(solids, enemies, worldWidth, EDGE_MARGIN)
-    || nearMiddle(solids, enemies, worldWidth, SMALL_EDGE_MARGIN);
-  return place && { ...place, active: false, time: 0 };
+/**
+ * The level's checkpoints, from left to right. `x` is the middle of one and `y` is the ground.
+ * A map without any gets one near its middle, or none when no ground fits.
+ */
+export function createCheckpoints(mapJson, solids, enemies, worldWidth) {
+  let places = fromMap(mapJson, solids);
+  if (places.length === 0) {
+    const middle = nearMiddle(solids, enemies, worldWidth, EDGE_MARGIN)
+      || nearMiddle(solids, enemies, worldWidth, SMALL_EDGE_MARGIN);
+    places = middle ? [middle] : [];
+  }
+  return places.map((place) => ({ ...place, active: false, time: 0 }));
 }
 
 /** Lights up when Billy goes past it, also on a higher path. Returns true only in that moment. */

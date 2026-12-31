@@ -4,6 +4,12 @@ All notable changes to Billy Debug are documented in this file.
 
 The format is based on Keep a Changelog, and this project follows Semantic Versioning.
 
+## [0.1.66] - 2026-12-31
+
+### Added
+
+- A level can have more than one checkpoint: each point called `checkpoint` in the Tiled map is a terminal, and after losing a life Billy starts again from the last one he reached. A map without any still gets one near the middle.
+
 ## [0.1.65] - 2026-12-31
 
 ### Changed

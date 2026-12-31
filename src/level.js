@@ -3,7 +3,7 @@ import { BeeAnimatedSprite, BeePlatform, BeeSpriteSheet } from 'beeengine';
 import { BeeDialogue } from 'beeengine/plugins';
 import { bossDefeated, bossFighting, bossRespawnPoint, createBoss, drawBoss, drawBossBriefing, drawBossHud, resetBoss, restartFight, updateBoss } from './boss.js';
 import { BILLY_HIT_H, BILLY_HIT_W, BILLY_JUMP_FORCE, BILLY_SIZE, createBilly } from './billy.js';
-import { createCheckpoint, drawCheckpoint, isCheckpoint, reachCheckpoint } from './checkpoint.js';
+import { createCheckpoints, drawCheckpoint, isCheckpoint, reachCheckpoint } from './checkpoint.js';
 import { HIT_TIME, drawEnemies, readEnemies, resetEnemies, updateEnemies } from './enemies.js';
 import { BUG_TOTAL, LEVELS } from './levels.js';
 import { bestResult, recordCleared, recordResult, totalScore } from './progress.js';
@@ -158,12 +158,12 @@ function overlapsEnemy(billy, enemy) {
     && billy.worldY + billy.height > enemy.y;
 }
 
-// Billy starts again from the checkpoint when he has reached it. A lost life keeps the collected bits.
+// Billy starts again from the last checkpoint he reached. A lost life keeps the collected bits.
 function respawn(scene) {
   const billy = scene.billy;
   const { checkpoint, boss } = scene;
   const inArena = bossFighting(boss);
-  let spawn = checkpoint && checkpoint.active
+  let spawn = checkpoint
     ? { x: checkpoint.x - BILLY_HIT_W / 2, y: checkpoint.y - BILLY_HIT_H }
     : scene.spawn;
   if (inArena) spawn = bossRespawnPoint(boss);
@@ -272,7 +272,8 @@ function restartLevel(scene) {
   scene.lives = START_LIVES;
   for (const reward of scene.rewards || []) reward.collected = false;
   scene.collected = 0;
-  if (scene.checkpoint) scene.checkpoint.active = false;
+  for (const checkpoint of scene.checkpoints || []) checkpoint.active = false;
+  scene.checkpoint = null;
   resetGlitch(scene.glitch);
   scene.briefing = false;
   if (scene.boss) {
@@ -1177,7 +1178,9 @@ export function createLevel(game, levelIndex, level, billyImage, rewardImage, ui
       this.rewardClock = 0;
       const spawned = readEnemies(mapJson, solids);
       this.enemies = spawned.filter((enemy) => !patrolNearSpawn(enemy, spawn.x));
-      this.checkpoint = createCheckpoint(mapJson, solids, this.enemies, worldWidth);
+      this.checkpoints = createCheckpoints(mapJson, solids, this.enemies, worldWidth);
+      // The last one reached.
+      this.checkpoint = null;
       // Added last: the start, the enemies, and the checkpoint see the ground as the map has it.
       this.glitch = createGlitch(mapJson, ground, (x, y, width, height) => addSolid(game, solids, x, y, width, height));
       // The engine must not draw the tiles that glitch. It draws the layers it is given.
@@ -1275,8 +1278,13 @@ export function createLevel(game, levelIndex, level, billyImage, rewardImage, ui
         restartSfx(game, this, 'rewardVoice', rewardSound, REWARD_VOLUME);
       }
 
-      if (this.checkpoint && step > 0) this.checkpoint.time += step;
-      if (reachCheckpoint(this.checkpoint, billy)) playCheckpointSound(game);
+      for (const checkpoint of this.checkpoints || []) {
+        if (step > 0) checkpoint.time += step;
+        if (reachCheckpoint(checkpoint, billy)) {
+          this.checkpoint = checkpoint;
+          playCheckpointSound(game);
+        }
+      }
 
       if (updateGlitch(this.glitch, billy, this.paused ? 0 : step)) {
         restartSfx(game, this, 'rewardVoice', rewardSound, REWARD_VOLUME);
@@ -1446,7 +1454,7 @@ export function createLevel(game, levelIndex, level, billyImage, rewardImage, ui
       }
 
       drawGlitch(ctx, game, this.tilemap, this.glitch);
-      drawCheckpoint(ctx, this.checkpoint);
+      for (const checkpoint of this.checkpoints || []) drawCheckpoint(ctx, checkpoint);
       drawEnemies(ctx, this.enemies, enemiesImage);
 
       if (rewardImage && rewardImage.width > 0 && rewardImage.height > 0) {
