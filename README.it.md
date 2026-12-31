@@ -3,13 +3,13 @@
 ![Billy-Debug](https://beeenginejs.com/wp-content/uploads/2026/12/006bdc8b4ec868b21ae2199325cd8d391628ea632df0319d739286adf53bc2ca.png)
 # Billy Debug
 
-**Versione 0.1.66**. Il gioco è giocabile nel browser su PC e, in orizzontale, su telefono. Si può aprire su GitHub Pages.
+**Versione 0.1.67**. Il gioco è giocabile nel browser su PC e, in orizzontale, su telefono. Si può aprire su GitHub Pages.
 
 Billy Debug è un platform 2D. Billy è il figlio di [BeeEngine](https://www.npmjs.com/package/beeengine) e di BeeLadybug: attraversa livelli fatti di codice e sistema i bug con la chiave inglese. BeeEngine è il motore che esegue il gioco. BeeLadybug è la compagna di debug di BeeEngine, la console e l'overlay delle hitbox inclusi nel motore. Billy eredita entrambi: un personaggio che cammina nel codice, e un mondo che sembra una scheda in riparazione.
 
 Questo repository è il gioco. Non è un fork del motore.
 
-## Questa versione (0.1.66)
+## Questa versione (0.1.67)
 
 Il livello 01, Boot Sequence, è il primo stage giocabile.
 
@@ -20,6 +20,7 @@ Il livello 01, Boot Sequence, è il primo stage giocabile.
 - Prima partita: senza livelli superati, Play porta subito al livello 01. Dopo apre la mappa dei livelli.
 - Mappa dei livelli: una mappa con cinque livelli. Quelli superati e il prossimo sono accesi e si possono giocare, gli altri mostrano un lucchetto. Tocca un livello, oppure usa le frecce e Invio. Superare un livello sblocca il successivo, e il browser se lo ricorda. I livelli non ancora pronti mostrano COMING SOON.
 - Checkpoint: un livello può avere più terminali. Ognuno si accende di verde quando Billy lo supera, e dopo aver perso una vita Billy riparte dall'ultimo raggiunto. Retry e Restart level riportano all'inizio del livello e li spengono tutti. Per metterli in Tiled, aggiungi un punto chiamato `checkpoint` per ciascuno in un qualsiasi livello di oggetti (in un livello lungo ne bastano 2 o 3). Se non ce n'è nessuno, il gioco ne mette uno su un terreno sicuro verso la metà.
+- Animazioni: bit e checkpoint sono animati, ci sono effetti per salti, atterraggi e colpi, e i nemici del livello 01 hanno nuove pose di camminata, colpito e sconfitto.
 - Bit e punteggio: ogni partita di un livello comincia con tutti i bit, i potenziamenti e gli oggetti al loro posto, sia che parta dalla mappa, dalla schermata di fine livello, o con Riprova o Ricomincia livello. Ogni bit vale 10 punti. Il browser conserva il risultato migliore di ogni livello, mostrato sotto il suo pulsante sulla mappa (per esempio 27 / 29), e il punteggio totale è la somma di questi risultati: rigiocare un livello dà punti solo se superi il tuo record, e il punteggio non scende mai. I salvataggi fatti prima della 0.1.59 mantengono i livelli sbloccati e il punteggio.
 - Pausa: tocca il pulsante vicino a 🔊, oppure premi Esc. Il livello si ferma e un menu offre Continua, Ricomincia livello (con 3 vite) e Torna al titolo. Si usa con il touch, con il mouse o con le frecce e Invio. La musica continua, e il pulsante mute funziona ancora.
 - Uscita dal gioco: con il tasto Home, lo schermo spento o un'altra scheda, tutti i suoni si fermano e il livello apre il menu di pausa. Riparte solo da Continua. Se la finestra perde solo il focus, il livello va in pausa e la musica continua.
@@ -210,7 +211,7 @@ Billy-Debug/
 ├── gamemonetize.html          # pagina con il solo gioco per GameMonetize
 ├── gamepix.html               # pagina con il solo gioco per GamePix
 ├── manifest.webmanifest       # schermata Home: schermo intero, orizzontale
-├── package.json               # versione 0.1.66, dipendenza beeengine ^2.16.0
+├── package.json               # versione 0.1.67, dipendenza beeengine ^2.16.0
 ├── package-lock.json
 ├── CREDITS-AUDIO.md           # crediti di musica e suoni
 ├── assets/
@@ -303,7 +304,7 @@ Billy-Debug/
 
 Frame di `assets/billy.png`:
 
-| Riga | Frame | Uso in 0.1.66 |
+| Riga | Frame | Uso in 0.1.67 |
 | --- | --- | --- |
 | 1 | 0–3 | Idle |
 | 2 | 4–7 | Corsa |
@@ -314,6 +315,7 @@ Frame di `assets/billy.png`:
 
 - **Billy Debug** — Copyright (c) 2026 Antonio Prosperi. Tutti i diritti riservati. Vedi [LICENSE](LICENSE). Le versioni fino alla 0.1.32 compresa sono state pubblicate con licenza MIT.
 - **Collaboratori** — [Controller+](https://github.com/controller-plus) ha nascosto i pulsanti per camminare e saltare sui PC senza schermo tattile (#28).
+- **CraftPix.net** — la grafica degli ambienti dei livelli (`tileset-green.png`, `objects-green.png`) è composta da asset gratuiti di [CraftPix.net](https://craftpix.net/file-licenses/), usati solo all'interno di questo gioco, non coperti dalla licenza del repository e non riutilizzabili. Personaggi, nemici, bit e checkpoint sono originali di Antonio Prosperi.
 - **BeeEngine 2.16.0** — Copyright (c) 2026 Antonio Prosperi. Licenza MIT. Il gioco importa il pacchetto `beeengine` e non lo modifica.
   - npm: https://www.npmjs.com/package/beeengine
   - sorgente: https://github.com/antonioprosperi2-svg/BeeEngine-V2.0

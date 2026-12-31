@@ -4,13 +4,13 @@
 
 # Billy Debug
 
-**Version 0.1.66**. The game is playable in the browser on a PC and, in landscape, on a phone. It can be opened on GitHub Pages.
+**Version 0.1.67**. The game is playable in the browser on a PC and, in landscape, on a phone. It can be opened on GitHub Pages.
 
 Billy Debug is a 2D platform game. Billy is the child of [BeeEngine](https://www.npmjs.com/package/beeengine) and BeeLadybug: he crosses levels made of code and fixes bugs with his wrench. BeeEngine is the engine that runs the game. BeeLadybug is BeeEngine's debug companion, the console and hitbox overlay that ships inside the engine. Billy inherits both: a character who walks through code, and a world that looks like a board under repair.
 
 This repository is the game. It is not a fork of the engine.
 
-## This version (0.1.66)
+## This version (0.1.67)
 
 Level 01, Boot Sequence, is the first playable stage.
 
@@ -21,6 +21,7 @@ Level 01, Boot Sequence, is the first playable stage.
 - First game: with no completed levels, Play goes straight to Level 01. After that it opens the level map.
 - Level map: a map with five levels. Completed levels and the next one are lit and can be played, and the others show a padlock. Tap a level, or use the arrows and Enter. Completing a level unlocks the next, and the browser remembers it. Levels that are not ready yet say COMING SOON.
 - Checkpoints: a level can have more than one terminal. Each lights up in green when Billy goes past it, and after losing a life he starts again from the last one he reached. Retry and Restart level go back to the start of the level and switch them all off. To place them in Tiled, add a point called `checkpoint` for each one to any object layer (2 or 3 work well in a long level). Without any, the game puts one on safe ground near the middle.
+- Animation: bits and checkpoint terminals are animated, there are effects for jumps, landings and hits, and Level 01 enemies have new walking, hit and defeated poses.
 - Bits and score: every run of a level starts with all its bits, power-ups and pickups in place, whether it starts from the level map, from the clear screen, or with Retry or Restart level. Each bit is worth 10 points. The browser keeps the best result of each level, shown under its button on the map (for example 27 / 29), and the total score is the sum of those results: playing a level again adds points only when you beat your best, and the score never goes down. Saves made before 0.1.59 keep their unlocked levels and their score.
 - Pause: tap the button next to 🔊, or press Esc. The level stops and a menu offers Continue, Restart level (with 3 lives) and Title screen. Use touch, the mouse, or the arrows with Enter. The music keeps playing, and the mute button still works.
 - Leaving the game: with the Home button, the screen off or another tab, all sounds stop and the level opens the pause menu. It goes on only from Continue. If only the window loses focus, the level pauses and the music keeps playing.
@@ -211,7 +212,7 @@ Billy-Debug/
 ├── gamemonetize.html          # game-only page for GameMonetize
 ├── gamepix.html               # game-only page for GamePix
 ├── manifest.webmanifest       # home screen: fullscreen, landscape
-├── package.json               # version 0.1.66, dependency beeengine ^2.16.0
+├── package.json               # version 0.1.67, dependency beeengine ^2.16.0
 ├── package-lock.json
 ├── CREDITS-AUDIO.md           # music and sound credits
 ├── assets/
@@ -304,7 +305,7 @@ Billy-Debug/
 
 `assets/billy.png` frames:
 
-| Row | Frames | Use in 0.1.66 |
+| Row | Frames | Use in 0.1.67 |
 | --- | --- | --- |
 | 1 | 0–3 | Idle |
 | 2 | 4–7 | Run |
@@ -315,6 +316,7 @@ Billy-Debug/
 
 - **Billy Debug** — Copyright (c) 2026 Antonio Prosperi. All rights reserved. See [LICENSE](LICENSE). Versions up to and including 0.1.32 were published under the MIT License.
 - **Contributors** — [Controller+](https://github.com/controller-plus) hid the walk and jump buttons on PCs without a touchscreen (#28).
+- **CraftPix.net** — the level environment graphics (`tileset-green.png`, `objects-green.png`) are free assets from [CraftPix.net](https://craftpix.net/file-licenses/), used only inside this game, not covered by the repository license and not reusable. Characters, enemies, bits and checkpoints are original by Antonio Prosperi.
 - **BeeEngine 2.16.0** — Copyright (c) 2026 Antonio Prosperi. MIT License. The game imports the package `beeengine` and does not modify it.
   - npm: https://www.npmjs.com/package/beeengine
   - source: https://github.com/antonioprosperi2-svg/BeeEngine-V2.0

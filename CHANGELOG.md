@@ -4,12 +4,13 @@ All notable changes to Billy Debug are documented in this file.
 
 The format is based on Keep a Changelog, and this project follows Semantic Versioning.
 
-## [Unreleased]
+## [0.1.67] - 2026-12-31
 
 ### Added
 
 - Level 01 enemies have 6 walking frames and "hit" and "defeated" poses.
 - Animated bits and checkpoint terminals, and effects for jumps, landings and hits.
+- Green Zone environment art for Level 01 (`tileset-green.png`, `objects-green.png`), free CraftPix.net assets adapted for Billy Debug. The level does not use them yet. See `assets/LEGGIMI.txt`.
 
 ## [0.1.66] - 2026-12-31
 

@@ -1,6 +1,9 @@
 node_modules/
 # Original CraftPix packs: only the files the game uses go in assets/.
 craftpix-net-*
+*.zip
+*.psd
+*[Cc]oupon*
 dist/
 .DS_Store
 Thumbs.db
