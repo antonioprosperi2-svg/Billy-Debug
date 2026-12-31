@@ -3,13 +3,13 @@
 ![Billy-Debug](https://beeenginejs.com/wp-content/uploads/2026/12/006bdc8b4ec868b21ae2199325cd8d391628ea632df0319d739286adf53bc2ca.png)
 # Billy Debug
 
-**Versione 0.1.64**. Il gioco è giocabile nel browser su PC e, in orizzontale, su telefono. Si può aprire su GitHub Pages.
+**Versione 0.1.65**. Il gioco è giocabile nel browser su PC e, in orizzontale, su telefono. Si può aprire su GitHub Pages.
 
 Billy Debug è un platform 2D. Billy è il figlio di [BeeEngine](https://www.npmjs.com/package/beeengine) e di BeeLadybug: attraversa livelli fatti di codice e sistema i bug con la chiave inglese. BeeEngine è il motore che esegue il gioco. BeeLadybug è la compagna di debug di BeeEngine, la console e l'overlay delle hitbox inclusi nel motore. Billy eredita entrambi: un personaggio che cammina nel codice, e un mondo che sembra una scheda in riparazione.
 
 Questo repository è il gioco. Non è un fork del motore.
 
-## Questa versione (0.1.64)
+## Questa versione (0.1.65)
 
 Il livello 01, Boot Sequence, è il primo stage giocabile.
 
@@ -117,7 +117,7 @@ Requisiti: Node.js 18 o successivo.
 npm install
 ```
 
-Il comando installa BeeEngine 2.15.0 da npm in `node_modules/beeengine`. Non serve un bundler. La pagina carica il motore con una import map in `index.html`.
+Il comando installa BeeEngine 2.16.0 da npm in `node_modules/beeengine`. Non serve un bundler. La pagina carica il motore con una import map in `index.html`.
 
 ## Avvio
 
@@ -210,7 +210,7 @@ Billy-Debug/
 ├── gamemonetize.html          # pagina con il solo gioco per GameMonetize
 ├── gamepix.html               # pagina con il solo gioco per GamePix
 ├── manifest.webmanifest       # schermata Home: schermo intero, orizzontale
-├── package.json               # versione 0.1.64, dipendenza beeengine ^2.15.0
+├── package.json               # versione 0.1.65, dipendenza beeengine ^2.16.0
 ├── package-lock.json
 ├── CREDITS-AUDIO.md           # crediti di musica e suoni
 ├── assets/
@@ -303,7 +303,7 @@ Billy-Debug/
 
 Frame di `assets/billy.png`:
 
-| Riga | Frame | Uso in 0.1.64 |
+| Riga | Frame | Uso in 0.1.65 |
 | --- | --- | --- |
 | 1 | 0–3 | Idle |
 | 2 | 4–7 | Corsa |
@@ -314,7 +314,7 @@ Frame di `assets/billy.png`:
 
 - **Billy Debug** — Copyright (c) 2026 Antonio Prosperi. Tutti i diritti riservati. Vedi [LICENSE](LICENSE). Le versioni fino alla 0.1.32 compresa sono state pubblicate con licenza MIT.
 - **Collaboratori** — [Controller+](https://github.com/controller-plus) ha nascosto i pulsanti per camminare e saltare sui PC senza schermo tattile (#28).
-- **BeeEngine 2.15.0** — Copyright (c) 2026 Antonio Prosperi. Licenza MIT. Il gioco importa il pacchetto `beeengine` e non lo modifica.
+- **BeeEngine 2.16.0** — Copyright (c) 2026 Antonio Prosperi. Licenza MIT. Il gioco importa il pacchetto `beeengine` e non lo modifica.
   - npm: https://www.npmjs.com/package/beeengine
   - sorgente: https://github.com/antonioprosperi2-svg/BeeEngine-V2.0
 - **BeeLadybug** fa parte di BeeEngine (console di debug e overlay delle hitbox). Nella fiction del gioco Billy ne è il figlio. Questa versione non accende l'overlay. In BeeEngine si apre con F2 dopo `enableLadybug()`.

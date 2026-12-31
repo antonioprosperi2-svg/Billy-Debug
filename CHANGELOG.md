@@ -4,6 +4,12 @@ All notable changes to Billy Debug are documented in this file.
 
 The format is based on Keep a Changelog, and this project follows Semantic Versioning.
 
+## [0.1.65] - 2026-12-31
+
+### Changed
+
+- BeeEngine 2.16.0. The engine now handles ledge corners and flush landings itself, and the game's own workarounds in `src/level.js` are gone.
+
 ## [0.1.64] - 2026-12-31
 
 ### Added

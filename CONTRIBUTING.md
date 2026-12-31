@@ -7,7 +7,7 @@ Billy Debug is a development version of a 2D platform game. Thanks for taking th
 - Be respectful. The expectations in [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) apply to issues, reviews, and chat.
 - Do not commit secrets, tokens, or local editor settings.
 - Do not add a bundler or a new dependency unless the game cannot run without it. Say why in the pull request.
-- Do not edit anything inside `node_modules/beeengine`. BeeEngine 2.15.0 is a dependency. A change, fix, or feature that belongs in the engine is done in the BeeEngine project (BeeEngine-V2.5.0), then consumed here by a version bump.
+- Do not edit anything inside `node_modules/beeengine`. BeeEngine 2.16.0 is a dependency. A change, fix, or feature that belongs in the engine is done in the BeeEngine project (BeeEngine-V2.5.0), then consumed here by a version bump.
 - Do not delete or rename `assets/billy.png` or `assets/tiles.jpeg`. Do not slice `assets/tiles.jpeg` into game graphics. It is a style reference, and it is a JPEG without transparency.
 
 ## License of your contribution

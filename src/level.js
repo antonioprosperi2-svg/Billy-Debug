@@ -180,9 +180,6 @@ function respawn(scene) {
   restartGlitchCycle(scene.glitch);
   scene.safeTimer = 1.0;
   scene.billyPrevBottom = spawn.y + billy.height;
-  scene.billyPrevX = spawn.x;
-  scene.billyPrevY = spawn.y;
-  scene.billyPrevVy = 0;
   scene.gameOver = false;
   scene.gameOverHold = true;
   if (scene.billy) scene.billy.hurtBlink = false;
@@ -653,59 +650,6 @@ function supportingPlatform(actor, platforms) {
 
 export function isStandingOn(actor, platforms) {
   return supportingPlatform(actor, platforms) !== null;
-}
-
-function settleOnGround(actor, platforms) {
-  if (!actor || actor.destroyed || actor.vy < 0) return;
-  const platform = supportingPlatform(actor, platforms);
-  if (!platform) return;
-  actor.worldY = platform.worldY - actor.height;
-  actor.vy = 0;
-}
-
-function overlapsSolid(actor, solid) {
-  return actor.worldX < solid.worldX + solid.width
-    && actor.worldX + actor.width > solid.worldX
-    && actor.worldY < solid.worldY + solid.height
-    && actor.worldY + actor.height > solid.worldY;
-}
-
-// A rising jump into the top corner of a tall step can be resolved as a hit
-// from below. The engine then places Billy under that step, which drops him
-// out of the level. Put him back on the lip he was climbing.
-function rescueLedgeCorner(actor, platforms, prev) {
-  if (!actor || actor.destroyed || !prev || !(prev.vy < 0)) return;
-
-  const list = platforms || [];
-  const prevFeet = prev.y + actor.height;
-  const lip = Number.isFinite(actor.landingTolerance) ? actor.landingTolerance : 36;
-
-  for (let i = 0; i < list.length; i++) {
-    const solid = list[i];
-    if (!solid || solid.destroyed || solid.active === false) continue;
-
-    const top = solid.worldY;
-    const bottom = top + solid.height;
-    const left = solid.worldX;
-    const right = left + solid.width;
-    const beside = prev.x + actor.width >= left && prev.x <= right;
-    const nearLip = prevFeet >= top - 2 && prevFeet <= top + lip;
-    if (!beside || !nearLip) continue;
-
-    const droppedUnder = actor.worldY >= bottom - 1 && prev.y + actor.height < bottom - 8;
-    const stuckInLip = overlapsSolid(actor, solid) && actor.worldY + actor.height > top && actor.worldY < top;
-    if (!droppedUnder && !stuckInLip) continue;
-
-    actor.worldY = top - actor.height;
-    if (prev.x + actor.width / 2 >= (left + right) / 2) {
-      actor.worldX = right - actor.width;
-    } else {
-      actor.worldX = left;
-    }
-    actor.vy = 0;
-    actor.isGrounded = true;
-    return;
-  }
 }
 
 class InvisiblePlatform extends BeePlatform {
@@ -1244,9 +1188,6 @@ export function createLevel(game, levelIndex, level, billyImage, rewardImage, ui
       this.hudTime = 0;
       billy.hurtBlink = false;
       this.billyPrevBottom = billy.worldY + billy.height;
-      this.billyPrevX = billy.worldX;
-      this.billyPrevY = billy.worldY;
-      this.billyPrevVy = 0;
       this.gameOver = false;
       this.gameOverHold = false;
       this.dying = false;
@@ -1309,12 +1250,6 @@ export function createLevel(game, levelIndex, level, billyImage, rewardImage, ui
         : billy.worldY + billy.height;
 
       game.collisions.run();
-      settleOnGround(billy, this.solids || []);
-      rescueLedgeCorner(billy, this.solids || [], {
-        x: Number.isFinite(this.billyPrevX) ? this.billyPrevX : billy.worldX,
-        y: Number.isFinite(this.billyPrevY) ? this.billyPrevY : billy.worldY,
-        vy: Number.isFinite(this.billyPrevVy) ? this.billyPrevVy : billy.vy
-      });
       if (isStandingOn(billy, this.solids || [])) billy.isGrounded = true;
 
       let step = dt;
@@ -1400,9 +1335,6 @@ export function createLevel(game, levelIndex, level, billyImage, rewardImage, ui
       updateHurtBlink(this);
 
       this.billyPrevBottom = billy.worldY + billy.height;
-      this.billyPrevX = billy.worldX;
-      this.billyPrevY = billy.worldY;
-      this.billyPrevVy = billy.vy;
       updateArenaCamera(this, step > 0 ? step : 0);
       lockLevelCameraY(this.camera, this.worldHeight);
       updateSteps(this, game, stepSound, step);
@@ -1480,19 +1412,12 @@ export function createLevel(game, levelIndex, level, billyImage, rewardImage, ui
         this.gameOverHold = false;
       }
 
-      // A flush landing does not overlap the slab, so the engine can miss the ground.
-      // Snap him back to the platform top and mark him grounded before the jump is read.
+      // Mark him grounded before the jump is read.
       const solids = this.solids || [];
       const movers = game.collisions.groups.get('player') || [];
       game.collisions.run();
       for (let i = 0; i < movers.length; i++) {
         const actor = movers[i];
-        settleOnGround(actor, solids);
-        rescueLedgeCorner(actor, solids, {
-          x: Number.isFinite(this.billyPrevX) ? this.billyPrevX : actor.worldX,
-          y: Number.isFinite(this.billyPrevY) ? this.billyPrevY : actor.worldY,
-          vy: Number.isFinite(this.billyPrevVy) ? this.billyPrevVy : actor.vy
-        });
         if (isStandingOn(actor, solids)) actor.isGrounded = true;
       }
 

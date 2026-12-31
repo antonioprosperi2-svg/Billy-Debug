@@ -4,13 +4,13 @@
 
 # Billy Debug
 
-**Version 0.1.64**. The game is playable in the browser on a PC and, in landscape, on a phone. It can be opened on GitHub Pages.
+**Version 0.1.65**. The game is playable in the browser on a PC and, in landscape, on a phone. It can be opened on GitHub Pages.
 
 Billy Debug is a 2D platform game. Billy is the child of [BeeEngine](https://www.npmjs.com/package/beeengine) and BeeLadybug: he crosses levels made of code and fixes bugs with his wrench. BeeEngine is the engine that runs the game. BeeLadybug is BeeEngine's debug companion, the console and hitbox overlay that ships inside the engine. Billy inherits both: a character who walks through code, and a world that looks like a board under repair.
 
 This repository is the game. It is not a fork of the engine.
 
-## This version (0.1.64)
+## This version (0.1.65)
 
 Level 01, Boot Sequence, is the first playable stage.
 
@@ -118,7 +118,7 @@ Requirements: Node.js 18 or newer.
 npm install
 ```
 
-That installs BeeEngine 2.15.0 from npm into `node_modules/beeengine`. No bundler is required. The page loads the engine with an import map in `index.html`.
+That installs BeeEngine 2.16.0 from npm into `node_modules/beeengine`. No bundler is required. The page loads the engine with an import map in `index.html`.
 
 ## Run
 
@@ -211,7 +211,7 @@ Billy-Debug/
 ├── gamemonetize.html          # game-only page for GameMonetize
 ├── gamepix.html               # game-only page for GamePix
 ├── manifest.webmanifest       # home screen: fullscreen, landscape
-├── package.json               # version 0.1.64, dependency beeengine ^2.15.0
+├── package.json               # version 0.1.65, dependency beeengine ^2.16.0
 ├── package-lock.json
 ├── CREDITS-AUDIO.md           # music and sound credits
 ├── assets/
@@ -304,7 +304,7 @@ Billy-Debug/
 
 `assets/billy.png` frames:
 
-| Row | Frames | Use in 0.1.64 |
+| Row | Frames | Use in 0.1.65 |
 | --- | --- | --- |
 | 1 | 0–3 | Idle |
 | 2 | 4–7 | Run |
@@ -315,7 +315,7 @@ Billy-Debug/
 
 - **Billy Debug** — Copyright (c) 2026 Antonio Prosperi. All rights reserved. See [LICENSE](LICENSE). Versions up to and including 0.1.32 were published under the MIT License.
 - **Contributors** — [Controller+](https://github.com/controller-plus) hid the walk and jump buttons on PCs without a touchscreen (#28).
-- **BeeEngine 2.15.0** — Copyright (c) 2026 Antonio Prosperi. MIT License. The game imports the package `beeengine` and does not modify it.
+- **BeeEngine 2.16.0** — Copyright (c) 2026 Antonio Prosperi. MIT License. The game imports the package `beeengine` and does not modify it.
   - npm: https://www.npmjs.com/package/beeengine
   - source: https://github.com/antonioprosperi2-svg/BeeEngine-V2.0
 - **BeeLadybug** is part of BeeEngine (the debug console and hitbox overlay). Billy is named as its child in the fiction of the game. This version does not turn the overlay on. In BeeEngine it is opened with F2 after `enableLadybug()`.
