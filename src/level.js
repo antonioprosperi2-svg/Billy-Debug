@@ -3,7 +3,8 @@ import { BeeAnimatedSprite, BeePlatform, BeeSpriteSheet } from 'beeengine';
 import { BeeDialogue } from 'beeengine/plugins';
 import { bossDefeated, bossFighting, bossRespawnPoint, createBoss, drawBoss, drawBossBriefing, drawBossHud, resetBoss, restartFight, updateBoss } from './boss.js';
 import { BILLY_HIT_H, BILLY_HIT_W, BILLY_JUMP_FORCE, BILLY_SIZE, createBilly } from './billy.js';
-import { createCheckpoints, drawCheckpoint, isCheckpoint, reachCheckpoint } from './checkpoint.js';
+import { createCheckpoints, drawCheckpoint, isCheckpoint, reachCheckpoint, setCheckpointImage } from './checkpoint.js';
+import { createEffects } from './effects.js';
 import { HIT_TIME, drawEnemies, readEnemies, resetEnemies, updateEnemies } from './enemies.js';
 import { BUG_TOTAL, LEVELS } from './levels.js';
 import { bestResult, recordCleared, recordResult, totalScore } from './progress.js';
@@ -179,6 +180,7 @@ function respawn(scene) {
   resetEnemies(scene.enemies);
   restartGlitchCycle(scene.glitch);
   scene.safeTimer = 1.0;
+  scene.fxGrounded = true;
   scene.billyPrevBottom = spawn.y + billy.height;
   scene.gameOver = false;
   scene.gameOverHold = true;
@@ -217,6 +219,10 @@ function loseLife(scene, game, hurtSound, gameOverSound) {
   if (!scene || scene.gameOver || scene.dying) return;
   const lives = Number.isFinite(scene.lives) ? scene.lives : START_LIVES;
   scene.lives = Math.max(0, lives - 1);
+  const billy = scene.billy;
+  if (billy && scene.effects && billy.worldY < scene.worldHeight) {
+    scene.effects.add('hit', billy.worldX + billy.width / 2, billy.worldY + billy.height / 2);
+  }
   if (scene.lives > 0) {
     startDeath(scene, game, hurtSound);
     return;
@@ -1017,7 +1023,9 @@ function drawHud(ctx, collected, total, rewardImage, hideTitle, levelLabel) {
  * `level` is an entry of LEVELS plus its loaded files:
  * tilemap, mapJson, backgroundImage, and enemiesImage. Its music and `soundEffects` are sound names.
  */
-export function createLevel(game, levelIndex, level, billyImage, rewardImage, uiImages, soundEffects, goalImages, transition, run, livesImages, powerImages) {
+export function createLevel(game, levelIndex, level, billyImage, rewardImage, uiImages, soundEffects, goalImages, transition, run, livesImages, powerImages, animImages) {
+  const anim = animImages || {};
+  setCheckpointImage(anim.checkpoint);
   const { tilemap, mapJson, enemiesImage } = level;
   const background = level.backgroundImage;
   const introLines = Array.isArray(level.intro) ? level.intro : [];
@@ -1113,12 +1121,22 @@ export function createLevel(game, levelIndex, level, billyImage, rewardImage, ui
       game.addEntity(billy);
       game.collisions.add('player', billy);
       billy.canDoubleJump = level.doubleJump === true;
-      billy.onAirJump = () => playSfx(game, doubleJumpSound, JUMP_VOLUME);
+      const effects = createEffects();
+      this.effects = effects;
+      this.fxGrounded = true;
+      const dust = () => effects.add('jump', billy.worldX + billy.width / 2, billy.worldY + billy.height);
+      billy.onAirJump = () => {
+        dust();
+        playSfx(game, doubleJumpSound, JUMP_VOLUME);
+      };
       const rawJump = billy.jump.bind(billy);
       billy.jump = function jumpAndPlay() {
         const grounded = this.isGrounded;
         rawJump();
-        if (grounded && !this.isGrounded) playSfx(game, jumpSound, JUMP_VOLUME);
+        if (grounded && !this.isGrounded) {
+          dust();
+          playSfx(game, jumpSound, JUMP_VOLUME);
+        }
       };
 
       // Future hooks: BeeQuest and BeePost can listen to this dialogue later.
@@ -1213,6 +1231,7 @@ export function createLevel(game, levelIndex, level, billyImage, rewardImage, ui
       const billy = this.billy;
       const spawn = this.spawn;
       if (!billy || billy.destroyed || !spawn) return;
+      if (this.effects) this.effects.update(dt);
       if (this.gameOver) {
         billy.vx = 0;
         billy.vy = 0;
@@ -1253,7 +1272,12 @@ export function createLevel(game, levelIndex, level, billyImage, rewardImage, ui
         : billy.worldY + billy.height;
 
       game.collisions.run();
-      if (isStandingOn(billy, this.solids || [])) billy.isGrounded = true;
+      const standing = isStandingOn(billy, this.solids || []);
+      if (standing) billy.isGrounded = true;
+      if (standing && !this.fxGrounded) {
+        this.effects.add('jump', billy.worldX + billy.width / 2, billy.worldY + billy.height);
+      }
+      this.fxGrounded = standing;
 
       let step = dt;
       if (!Number.isFinite(step)) {
@@ -1324,12 +1348,14 @@ export function createLevel(game, levelIndex, level, billyImage, rewardImage, ui
           if (fallVy > 0 && prevBottom < midpoint) {
             enemy.alive = false;
             enemy.hitTimer = HIT_TIME;
+            this.effects.add('hit', enemy.x + enemy.width / 2, enemy.y + enemy.height / 2);
             billy.vy = BILLY_JUMP_FORCE * 0.6;
             billy.isGrounded = false;
             restartSfx(game, this, 'stompVoice', stompSound, STOMP_VOLUME);
           } else if (this.power.isActive()) {
             enemy.alive = false;
             enemy.hitTimer = HIT_TIME;
+            this.effects.add('hit', enemy.x + enemy.width / 2, enemy.y + enemy.height / 2);
             restartSfx(game, this, 'stompVoice', stompSound, STOMP_VOLUME);
           } else if (this.safeTimer <= 0) {
             restart = true;
@@ -1465,13 +1491,14 @@ export function createLevel(game, levelIndex, level, billyImage, rewardImage, ui
           const reward = rewards[i];
           if (!reward || reward.collected) continue;
           const bobY = Math.sin(this.rewardTime * REWARD_BOB_SPEED + reward.phase) * REWARD_BOB;
-          ctx.drawImage(
-            rewardImage,
-            reward.x - REWARD_SIZE / 2,
-            reward.y - REWARD_SIZE / 2 + bobY,
-            REWARD_SIZE,
-            REWARD_SIZE
-          );
+          const left = reward.x - REWARD_SIZE / 2;
+          const top = reward.y - REWARD_SIZE / 2 + bobY;
+          if (anim.bit) {
+            const frame = Math.floor(this.rewardTime * 10) % 6;
+            ctx.drawImage(anim.bit, frame * 64, 0, 64, 64, left, top, REWARD_SIZE, REWARD_SIZE);
+          } else {
+            ctx.drawImage(rewardImage, left, top, REWARD_SIZE, REWARD_SIZE);
+          }
         }
         ctx.restore();
       }
@@ -1485,6 +1512,12 @@ export function createLevel(game, levelIndex, level, billyImage, rewardImage, ui
       if (!ctx) return;
       const rewards = this.rewards || [];
       const showLivesHud = !this.gameOver && !this.goalPhase;
+      if (this.effects && game.camera) {
+        ctx.save();
+        ctx.translate(-Math.round(game.camera.x), -Math.round(game.camera.y));
+        this.effects.draw(ctx, anim);
+        ctx.restore();
+      }
       drawDeathFlash(ctx, this);
       drawHud(ctx, this.collected || 0, rewards.length, rewardImage, showLivesHud, levelLabel);
       if (showLivesHud) {

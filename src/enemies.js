@@ -192,6 +192,8 @@ export function drawEnemies(ctx, list, image) {
 
   ctx.save();
   ctx.imageSmoothingEnabled = true;
+  // The wide sheet has 6 walking frames, then "hit" and "defeated". The old one has 3 and 1.
+  const wide = Math.round(image.width / ENEMY_FRAME) >= 8;
   for (let i = 0; i < enemies.length; i++) {
     const enemy = enemies[i];
     if (!enemy) continue;
@@ -199,7 +201,10 @@ export function drawEnemies(ctx, list, image) {
 
     const size = enemy.type === 'spider' ? SPIDER_SIZE : ENEMY_SIZE;
     const footShift = size * (ENEMY_FEET / ENEMY_FRAME);
-    const col = enemy.alive ? Math.floor(enemy.animTime * ANIM_FPS) % 3 : 3;
+    let col;
+    if (enemy.alive) col = Math.floor(enemy.animTime * ANIM_FPS) % (wide ? 6 : 3);
+    else if (wide) col = enemy.hitTimer > HIT_TIME / 2 ? 6 : 7;
+    else col = 3;
     const hitBottom = enemy.y + enemy.height;
     const drawX = enemy.x + enemy.width / 2 - size / 2;
     const drawY = hitBottom - footShift;

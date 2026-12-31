@@ -266,6 +266,13 @@ async function boot() {
         billy: image('hud-billy'),
         ladybug: image('life-ladybug')
       }),
+      // Optional: without one of these the game looks as before.
+      anim: loadGroup({
+        bit: image('reward-bit-anim'),
+        checkpoint: image('checkpoint-anim'),
+        jump: image('fx-jump'),
+        hit: image('fx-hit')
+      }),
       power: loadGroup({
         billy: image('billy-powerup'),
         core: image('powerup-core')
@@ -302,7 +309,7 @@ async function boot() {
       const files = await shared;
       // A level cannot be played without Billy. If he is missing, the map can ask for him again.
       if (!files.billy) files.billy = await showOnTitle('billy', loadBilly());
-      game.scenes.add(level.scene, createLevel(game, i, level, files.billy, files.reward, files.ui, files.sounds, files.goal, transition, run, files.lives, files.power));
+      game.scenes.add(level.scene, createLevel(game, i, level, files.billy, files.reward, files.ui, files.sounds, files.goal, transition, run, files.lives, files.power, files.anim));
     });
 
     // Only the level the player is about to open loads now. The map loads the others when they are chosen.

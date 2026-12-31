@@ -1,0 +1,41 @@
+BILLY DEBUG - LIVELLO 1 "BOOT SEQUENCE" - GREEN ZONE
+=====================================================
+
+Tutti i file grafici si trovano in assets/images/level1/, seguendo la struttura di questa cartella.
+Il gioco attuale carica le immagini da assets/: sposta i file oppure aggiorna i percorsi nel codice.
+
+AMBIENTE CRAFTPIX
+- tileset-green.png: terreno e piattaforme, 512x256 px, tile 32x32 senza margini né spaziatura.
+- tileset-green.tsj: tileset per Tiled, collegato a tileset-green.png.
+- objects-green.png: atlante di 78 oggetti decorativi (alberi, cespugli, panchine, fontane, recinzioni...), 512x352 px.
+- objects-green.json: coordinate e dimensioni degli oggetti nell'atlante.
+- bg-green-C.webp: sfondo completo scelto per il livello 1, 1280x720 px. Nel gioco viene adattato alla vista di 960x540 px.
+- parallax-C/layer-1.png ... layer-5.png: stessi 1280x720 px, cinque strati dal più lontano al più vicino.
+  Usa lo sfondo completo oppure gli strati separati. La parallasse a più strati richiede nuovo codice.
+
+NEMICI E OGGETTI ANIMATI
+- enemies-level1.png: 1024x512 px, 8 colonne x 4 righe da 128x128.
+  Colonne 0-5 camminata, 6 colpito, 7 sconfitto. Righe: ragno, coccinella, drone, bruco.
+  Guardano a sinistra; piedi a y=118. Dimensioni nel gioco: 60 px, ragno 48 px.
+  Questo file è incluso identico all'originale, senza ulteriore compressione.
+- reward-bit-anim.png: 384x64 px, 6 fotogrammi da 64x64 per i bit da raccogliere.
+- checkpoint-anim.png: 384x128 px, 6 fotogrammi da 64x128. 0-1 spento, 2-5 attivo.
+- fx-jump.png: 320x32 px, 5 fotogrammi da 64x32 per la polvere di salto e atterraggio.
+- fx-hit.png: 320x64 px, 5 fotogrammi da 64x64 per i colpi.
+
+INTEGRAZIONE
+Leggi SONNET-PROMPTS.md, nella cartella principale dello zip: contiene i prompt da dare a Sonnet
+per collegare nemici, bit, checkpoint ed effetti. Quei prompt indicano i file direttamente in assets/:
+adattali alla cartella assets/images/level1/ oppure sposta i file.
+Per l'ambiente bisogna rimappare in Tiled le tile della mappa maps/livell1.json:
+il nuovo tileset ha una disposizione diversa e sostituirlo direttamente cambierebbe l'aspetto del livello.
+Le decorazioni vanno aggiunte alla mappa. Non modificare BeeEngine.
+
+LICENZA CRAFTPIX
+La licenza CraftPix consente l'uso commerciale di questi asset all'interno del gioco,
+ma i file grafici originali o adattati non possono essere ridistribuiti da soli.
+Quindi NON caricare questi file nel repository pubblico Billy-Debug.
+Opzioni: rendere privato il repository, oppure tenere i file CraftPix fuori dal repository
+(per esempio escludendoli con .gitignore) e pubblicare il gioco compilato altrove.
+Il pacchetto di oggetti animati originale CraftPix non è incluso in questo zip.
+Licenza: https://craftpix.net/file-licenses/

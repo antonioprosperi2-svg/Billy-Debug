@@ -89,6 +89,12 @@ export function reachCheckpoint(checkpoint, billy) {
   return true;
 }
 
+// The animated terminal, when its sheet is there. The boss checkpoint uses it too.
+let sheet = null;
+export function setCheckpointImage(image) {
+  sheet = image && image.width > 0 ? image : null;
+}
+
 export function drawCheckpoint(ctx, checkpoint) {
   if (!checkpoint) return;
   const { x, y, active, time } = checkpoint;
@@ -104,23 +110,34 @@ export function drawCheckpoint(ctx, checkpoint) {
     ctx.fillRect(x - 11, y - 190, 22, 130);
   }
 
-  // Base, post, and screen.
-  ctx.fillStyle = DARK;
-  ctx.strokeStyle = active ? GREEN : 'rgba(143, 191, 164, 0.7)';
-  ctx.lineWidth = 2;
-  for (const [left, top, width, height] of [[x - 16, y - 8, 32, 8], [x - 4, y - 30, 8, 22], [x - 21, y - 60, 42, 30]]) {
-    ctx.fillRect(left, top, width, height);
-    ctx.strokeRect(left, top, width, height);
+  if (sheet) {
+    // Frames 0-1 are off, 2-5 are lit.
+    const frame = active ? 2 + (Math.floor(time * 8) % 4) : Math.floor(time * 3) % 2;
+    ctx.save();
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(sheet, frame * 64, 0, 64, 128, x - 24, y - 96, 48, 96);
+    ctx.restore();
+  } else {
+    // Base, post, and screen.
+    ctx.fillStyle = DARK;
+    ctx.strokeStyle = active ? GREEN : 'rgba(143, 191, 164, 0.7)';
+    ctx.lineWidth = 2;
+    for (const [left, top, width, height] of [[x - 16, y - 8, 32, 8], [x - 4, y - 30, 8, 22], [x - 21, y - 60, 42, 30]]) {
+      ctx.fillRect(left, top, width, height);
+      ctx.strokeRect(left, top, width, height);
+    }
+    if (active) {
+      ctx.fillStyle = `rgba(61, 255, 154, ${0.2 + 0.15 * glow})`;
+      ctx.fillRect(x - 19, y - 58, 38, 26);
+    }
+    ctx.fillStyle = active ? GREEN : 'rgba(143, 191, 164, 0.7)';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = '700 15px ui-monospace, Consolas, monospace';
+    ctx.fillText(active ? '✓' : '</>', x, y - 44);
   }
-  if (active) {
-    ctx.fillStyle = `rgba(61, 255, 154, ${0.2 + 0.15 * glow})`;
-    ctx.fillRect(x - 19, y - 58, 38, 26);
-  }
-  ctx.fillStyle = active ? GREEN : 'rgba(143, 191, 164, 0.7)';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.font = '700 15px ui-monospace, Consolas, monospace';
-  ctx.fillText(active ? '✓' : '</>', x, y - 44);
 
   if (flash > 0) {
     ctx.globalAlpha = flash;

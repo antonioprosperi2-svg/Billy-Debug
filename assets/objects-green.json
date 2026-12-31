@@ -1,0 +1,1022 @@
+{
+  "image": "objects-green.png",
+  "width": 512,
+  "height": 352,
+  "note": "x, y, w, h conservano il rettangolo originale. visible e relativo al singolo oggetto. Licenza CraftPix: non ridistribuire i singoli file grafici.",
+  "objects": {
+    "Other/Box": {
+      "x": 475,
+      "y": 255,
+      "w": 32,
+      "h": 25,
+      "file": "3 Objects/Other/Box.png",
+      "visible": {
+        "x": 0,
+        "y": 1,
+        "w": 32,
+        "h": 24
+      }
+    },
+    "Other/Garbage_Can1": {
+      "x": 401,
+      "y": 236,
+      "w": 15,
+      "h": 13,
+      "file": "3 Objects/Other/Garbage_Can1.png",
+      "visible": {
+        "x": 0,
+        "y": 1,
+        "w": 15,
+        "h": 12
+      }
+    },
+    "Other/Garbage_Can2": {
+      "x": 294,
+      "y": 242,
+      "w": 15,
+      "h": 13,
+      "file": "3 Objects/Other/Garbage_Can2.png",
+      "visible": {
+        "x": 0,
+        "y": 1,
+        "w": 15,
+        "h": 12
+      }
+    },
+    "Other/Ladder1": {
+      "x": 95,
+      "y": 299,
+      "w": 23,
+      "h": 32,
+      "file": "3 Objects/Other/Ladder1.png",
+      "visible": {
+        "x": 0,
+        "y": 0,
+        "w": 23,
+        "h": 32
+      }
+    },
+    "Other/Ladder2": {
+      "x": 0,
+      "y": 303,
+      "w": 23,
+      "h": 32,
+      "file": "3 Objects/Other/Ladder2.png",
+      "visible": {
+        "x": 0,
+        "y": 0,
+        "w": 23,
+        "h": 32
+      }
+    },
+    "Other/Ramp1": {
+      "x": 220,
+      "y": 192,
+      "w": 92,
+      "h": 48,
+      "file": "3 Objects/Other/Ramp1.png",
+      "visible": {
+        "x": 0,
+        "y": 1,
+        "w": 92,
+        "h": 47
+      }
+    },
+    "Other/Ramp2": {
+      "x": 418,
+      "y": 205,
+      "w": 92,
+      "h": 48,
+      "file": "3 Objects/Other/Ramp2.png",
+      "visible": {
+        "x": 0,
+        "y": 1,
+        "w": 92,
+        "h": 47
+      }
+    },
+    "Other/Rapm3": {
+      "x": 0,
+      "y": 192,
+      "w": 144,
+      "h": 39,
+      "file": "3 Objects/Other/Rapm3.png",
+      "visible": {
+        "x": 0,
+        "y": 1,
+        "w": 144,
+        "h": 38
+      }
+    },
+    "Other/Skateboard1": {
+      "x": 314,
+      "y": 227,
+      "w": 26,
+      "h": 7,
+      "file": "3 Objects/Other/Skateboard1.png",
+      "visible": {
+        "x": 0,
+        "y": 1,
+        "w": 26,
+        "h": 6
+      }
+    },
+    "Other/Skateboard2": {
+      "x": 492,
+      "y": 170,
+      "w": 11,
+      "h": 20,
+      "file": "3 Objects/Other/Skateboard2.png",
+      "visible": {
+        "x": 0,
+        "y": 0,
+        "w": 11,
+        "h": 20
+      }
+    },
+    "Other/Skateboard3": {
+      "x": 480,
+      "y": 105,
+      "w": 10,
+      "h": 20,
+      "file": "3 Objects/Other/Skateboard3.png",
+      "visible": {
+        "x": 0,
+        "y": 0,
+        "w": 10,
+        "h": 20
+      }
+    },
+    "Other/Skateboard4": {
+      "x": 492,
+      "y": 148,
+      "w": 12,
+      "h": 20,
+      "file": "3 Objects/Other/Skateboard4.png",
+      "visible": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 20
+      }
+    },
+    "Other/Tree1": {
+      "x": 354,
+      "y": 131,
+      "w": 62,
+      "h": 103,
+      "file": "3 Objects/Other/Tree1.png",
+      "visible": {
+        "x": 0,
+        "y": 0,
+        "w": 62,
+        "h": 103
+      }
+    },
+    "Other/Tree2": {
+      "x": 354,
+      "y": 0,
+      "w": 124,
+      "h": 129,
+      "file": "3 Objects/Other/Tree2.png",
+      "visible": {
+        "x": 0,
+        "y": 0,
+        "w": 124,
+        "h": 129
+      }
+    },
+    "Other/Tree3": {
+      "x": 0,
+      "y": 0,
+      "w": 175,
+      "h": 190,
+      "file": "3 Objects/Other/Tree3.png",
+      "visible": {
+        "x": 0,
+        "y": 0,
+        "w": 175,
+        "h": 190
+      }
+    },
+    "Other/Tree4": {
+      "x": 177,
+      "y": 0,
+      "w": 175,
+      "h": 190,
+      "file": "3 Objects/Other/Tree4.png",
+      "visible": {
+        "x": 0,
+        "y": 0,
+        "w": 175,
+        "h": 190
+      }
+    },
+    "Fountain/1": {
+      "x": 418,
+      "y": 131,
+      "w": 72,
+      "h": 72,
+      "file": "3 Objects/Fountain/1.png",
+      "visible": {
+        "x": 3,
+        "y": 8,
+        "w": 64,
+        "h": 64
+      }
+    },
+    "Fountain/2": {
+      "x": 146,
+      "y": 192,
+      "w": 72,
+      "h": 72,
+      "file": "3 Objects/Fountain/2.png",
+      "visible": {
+        "x": 4,
+        "y": 3,
+        "w": 64,
+        "h": 69
+      }
+    },
+    "Benches/1": {
+      "x": 170,
+      "y": 293,
+      "w": 45,
+      "h": 22,
+      "file": "3 Objects/Benches/1.png",
+      "visible": {
+        "x": 0,
+        "y": 0,
+        "w": 45,
+        "h": 22
+      }
+    },
+    "Benches/2": {
+      "x": 0,
+      "y": 279,
+      "w": 48,
+      "h": 22,
+      "file": "3 Objects/Benches/2.png",
+      "visible": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 22
+      }
+    },
+    "Benches/3": {
+      "x": 253,
+      "y": 329,
+      "w": 45,
+      "h": 10,
+      "file": "3 Objects/Benches/3.png",
+      "visible": {
+        "x": 0,
+        "y": 1,
+        "w": 45,
+        "h": 9
+      }
+    },
+    "Benches/4": {
+      "x": 203,
+      "y": 327,
+      "w": 48,
+      "h": 10,
+      "file": "3 Objects/Benches/4.png",
+      "visible": {
+        "x": 0,
+        "y": 1,
+        "w": 48,
+        "h": 9
+      }
+    },
+    "Fence/1": {
+      "x": 364,
+      "y": 236,
+      "w": 35,
+      "h": 64,
+      "file": "3 Objects/Fence/1.png",
+      "visible": {
+        "x": 0,
+        "y": 0,
+        "w": 35,
+        "h": 64
+      }
+    },
+    "Fence/2": {
+      "x": 220,
+      "y": 242,
+      "w": 35,
+      "h": 64,
+      "file": "3 Objects/Fence/2.png",
+      "visible": {
+        "x": 0,
+        "y": 0,
+        "w": 35,
+        "h": 64
+      }
+    },
+    "Fence/2_1": {
+      "x": 492,
+      "y": 105,
+      "w": 17,
+      "h": 41,
+      "file": "3 Objects/Fence/2_1.png",
+      "visible": {
+        "x": 0,
+        "y": 0,
+        "w": 17,
+        "h": 41
+      }
+    },
+    "Fence/3": {
+      "x": 257,
+      "y": 242,
+      "w": 35,
+      "h": 64,
+      "file": "3 Objects/Fence/3.png",
+      "visible": {
+        "x": 0,
+        "y": 0,
+        "w": 35,
+        "h": 64
+      }
+    },
+    "Fence/4": {
+      "x": 401,
+      "y": 255,
+      "w": 35,
+      "h": 64,
+      "file": "3 Objects/Fence/4.png",
+      "visible": {
+        "x": 0,
+        "y": 0,
+        "w": 35,
+        "h": 64
+      }
+    },
+    "Fence/4_1": {
+      "x": 506,
+      "y": 148,
+      "w": 3,
+      "h": 41,
+      "file": "3 Objects/Fence/4_1.png",
+      "visible": {
+        "x": 0,
+        "y": 0,
+        "w": 3,
+        "h": 41
+      }
+    },
+    "Fence/5": {
+      "x": 438,
+      "y": 255,
+      "w": 35,
+      "h": 64,
+      "file": "3 Objects/Fence/5.png",
+      "visible": {
+        "x": 0,
+        "y": 0,
+        "w": 35,
+        "h": 64
+      }
+    },
+    "Fence/6": {
+      "x": 72,
+      "y": 233,
+      "w": 48,
+      "h": 64,
+      "file": "3 Objects/Fence/6.png",
+      "visible": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 64
+      }
+    },
+    "Fence/7": {
+      "x": 314,
+      "y": 236,
+      "w": 48,
+      "h": 64,
+      "file": "3 Objects/Fence/7.png",
+      "visible": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 64
+      }
+    },
+    "Bushes/1": {
+      "x": 480,
+      "y": 0,
+      "w": 32,
+      "h": 33,
+      "file": "3 Objects/Bushes/1.png",
+      "visible": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 33
+      }
+    },
+    "Bushes/2": {
+      "x": 480,
+      "y": 35,
+      "w": 32,
+      "h": 33,
+      "file": "3 Objects/Bushes/2.png",
+      "visible": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 33
+      }
+    },
+    "Bushes/3": {
+      "x": 480,
+      "y": 70,
+      "w": 32,
+      "h": 33,
+      "file": "3 Objects/Bushes/3.png",
+      "visible": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 33
+      }
+    },
+    "Bushes/4": {
+      "x": 314,
+      "y": 192,
+      "w": 32,
+      "h": 33,
+      "file": "3 Objects/Bushes/4.png",
+      "visible": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 33
+      }
+    },
+    "Bushes/5": {
+      "x": 475,
+      "y": 282,
+      "w": 32,
+      "h": 25,
+      "file": "3 Objects/Bushes/5.png",
+      "visible": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 25
+      }
+    },
+    "Bushes/6": {
+      "x": 294,
+      "y": 302,
+      "w": 32,
+      "h": 25,
+      "file": "3 Objects/Bushes/6.png",
+      "visible": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 25
+      }
+    },
+    "Bushes/7": {
+      "x": 328,
+      "y": 302,
+      "w": 32,
+      "h": 25,
+      "file": "3 Objects/Bushes/7.png",
+      "visible": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 25
+      }
+    },
+    "Bushes/8": {
+      "x": 362,
+      "y": 302,
+      "w": 32,
+      "h": 25,
+      "file": "3 Objects/Bushes/8.png",
+      "visible": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 25
+      }
+    },
+    "Bushes/9": {
+      "x": 475,
+      "y": 309,
+      "w": 32,
+      "h": 16,
+      "file": "3 Objects/Bushes/9.png",
+      "visible": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 16
+      }
+    },
+    "Bushes/10": {
+      "x": 396,
+      "y": 321,
+      "w": 32,
+      "h": 16,
+      "file": "3 Objects/Bushes/10.png",
+      "visible": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 16
+      }
+    },
+    "Bushes/11": {
+      "x": 430,
+      "y": 321,
+      "w": 32,
+      "h": 16,
+      "file": "3 Objects/Bushes/11.png",
+      "visible": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 16
+      }
+    },
+    "Bushes/12": {
+      "x": 25,
+      "y": 323,
+      "w": 32,
+      "h": 16,
+      "file": "3 Objects/Bushes/12.png",
+      "visible": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 16
+      }
+    },
+    "Bushes/13": {
+      "x": 217,
+      "y": 308,
+      "w": 40,
+      "h": 17,
+      "file": "3 Objects/Bushes/13.png",
+      "visible": {
+        "x": 0,
+        "y": 0,
+        "w": 40,
+        "h": 17
+      }
+    },
+    "Bushes/14": {
+      "x": 161,
+      "y": 317,
+      "w": 40,
+      "h": 16,
+      "file": "3 Objects/Bushes/14.png",
+      "visible": {
+        "x": 0,
+        "y": 0,
+        "w": 40,
+        "h": 16
+      }
+    },
+    "Bushes/15": {
+      "x": 464,
+      "y": 327,
+      "w": 38,
+      "h": 13,
+      "file": "3 Objects/Bushes/15.png",
+      "visible": {
+        "x": 0,
+        "y": 0,
+        "w": 38,
+        "h": 13
+      }
+    },
+    "Bushes/16": {
+      "x": 122,
+      "y": 249,
+      "w": 22,
+      "h": 10,
+      "file": "3 Objects/Bushes/16.png",
+      "visible": {
+        "x": 0,
+        "y": 0,
+        "w": 22,
+        "h": 10
+      }
+    },
+    "Bushes/17": {
+      "x": 122,
+      "y": 266,
+      "w": 50,
+      "h": 25,
+      "file": "3 Objects/Bushes/17.png",
+      "visible": {
+        "x": 0,
+        "y": 0,
+        "w": 50,
+        "h": 25
+      }
+    },
+    "Bushes/18": {
+      "x": 174,
+      "y": 266,
+      "w": 41,
+      "h": 24,
+      "file": "3 Objects/Bushes/18.png",
+      "visible": {
+        "x": 0,
+        "y": 0,
+        "w": 41,
+        "h": 24
+      }
+    },
+    "Bushes/19": {
+      "x": 50,
+      "y": 299,
+      "w": 43,
+      "h": 22,
+      "file": "3 Objects/Bushes/19.png",
+      "visible": {
+        "x": 0,
+        "y": 0,
+        "w": 43,
+        "h": 22
+      }
+    },
+    "Bushes/20": {
+      "x": 259,
+      "y": 308,
+      "w": 30,
+      "h": 19,
+      "file": "3 Objects/Bushes/20.png",
+      "visible": {
+        "x": 0,
+        "y": 0,
+        "w": 30,
+        "h": 19
+      }
+    },
+    "Stones/1": {
+      "x": 492,
+      "y": 192,
+      "w": 10,
+      "h": 7,
+      "file": "3 Objects/Stones/1.png",
+      "visible": {
+        "x": 0,
+        "y": 0,
+        "w": 10,
+        "h": 7
+      }
+    },
+    "Stones/2": {
+      "x": 122,
+      "y": 233,
+      "w": 22,
+      "h": 14,
+      "file": "3 Objects/Stones/2.png",
+      "visible": {
+        "x": 0,
+        "y": 0,
+        "w": 22,
+        "h": 14
+      }
+    },
+    "Stones/3": {
+      "x": 59,
+      "y": 323,
+      "w": 27,
+      "h": 16,
+      "file": "3 Objects/Stones/3.png",
+      "visible": {
+        "x": 0,
+        "y": 0,
+        "w": 27,
+        "h": 16
+      }
+    },
+    "Stones/4": {
+      "x": 120,
+      "y": 317,
+      "w": 39,
+      "h": 17,
+      "file": "3 Objects/Stones/4.png",
+      "visible": {
+        "x": 0,
+        "y": 0,
+        "w": 39,
+        "h": 17
+      }
+    },
+    "Stones/5": {
+      "x": 122,
+      "y": 293,
+      "w": 46,
+      "h": 22,
+      "file": "3 Objects/Stones/5.png",
+      "visible": {
+        "x": 0,
+        "y": 0,
+        "w": 46,
+        "h": 22
+      }
+    },
+    "Stones/6": {
+      "x": 0,
+      "y": 233,
+      "w": 70,
+      "h": 44,
+      "file": "3 Objects/Stones/6.png",
+      "visible": {
+        "x": 0,
+        "y": 0,
+        "w": 70,
+        "h": 44
+      }
+    },
+    "Grass/1": {
+      "x": 294,
+      "y": 287,
+      "w": 8,
+      "h": 6,
+      "file": "3 Objects/Grass/1.png",
+      "visible": {
+        "x": 0,
+        "y": 0,
+        "w": 8,
+        "h": 6
+      }
+    },
+    "Grass/2": {
+      "x": 304,
+      "y": 287,
+      "w": 8,
+      "h": 6,
+      "file": "3 Objects/Grass/2.png",
+      "visible": {
+        "x": 0,
+        "y": 0,
+        "w": 8,
+        "h": 6
+      }
+    },
+    "Grass/3": {
+      "x": 50,
+      "y": 279,
+      "w": 8,
+      "h": 7,
+      "file": "3 Objects/Grass/3.png",
+      "visible": {
+        "x": 0,
+        "y": 0,
+        "w": 8,
+        "h": 7
+      }
+    },
+    "Grass/4": {
+      "x": 25,
+      "y": 310,
+      "w": 6,
+      "h": 5,
+      "file": "3 Objects/Grass/4.png",
+      "visible": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 5
+      }
+    },
+    "Grass/5": {
+      "x": 504,
+      "y": 192,
+      "w": 8,
+      "h": 8,
+      "file": "3 Objects/Grass/5.png",
+      "visible": {
+        "x": 0,
+        "y": 0,
+        "w": 8,
+        "h": 8
+      }
+    },
+    "Grass/6": {
+      "x": 294,
+      "y": 295,
+      "w": 7,
+      "h": 5,
+      "file": "3 Objects/Grass/6.png",
+      "visible": {
+        "x": 0,
+        "y": 0,
+        "w": 7,
+        "h": 5
+      }
+    },
+    "Grass/7": {
+      "x": 60,
+      "y": 279,
+      "w": 7,
+      "h": 7,
+      "file": "3 Objects/Grass/7.png",
+      "visible": {
+        "x": 0,
+        "y": 0,
+        "w": 7,
+        "h": 7
+      }
+    },
+    "Grass/8": {
+      "x": 303,
+      "y": 295,
+      "w": 7,
+      "h": 5,
+      "file": "3 Objects/Grass/8.png",
+      "visible": {
+        "x": 0,
+        "y": 0,
+        "w": 7,
+        "h": 5
+      }
+    },
+    "Grass/9": {
+      "x": 33,
+      "y": 310,
+      "w": 6,
+      "h": 5,
+      "file": "3 Objects/Grass/9.png",
+      "visible": {
+        "x": 1,
+        "y": 0,
+        "w": 5,
+        "h": 5
+      }
+    },
+    "Grass/10": {
+      "x": 342,
+      "y": 227,
+      "w": 10,
+      "h": 7,
+      "file": "3 Objects/Grass/10.png",
+      "visible": {
+        "x": 0,
+        "y": 0,
+        "w": 10,
+        "h": 7
+      }
+    },
+    "Grass/11": {
+      "x": 25,
+      "y": 303,
+      "w": 7,
+      "h": 5,
+      "file": "3 Objects/Grass/11.png",
+      "visible": {
+        "x": 0,
+        "y": 0,
+        "w": 7,
+        "h": 5
+      }
+    },
+    "Grass/12": {
+      "x": 34,
+      "y": 303,
+      "w": 7,
+      "h": 5,
+      "file": "3 Objects/Grass/12.png",
+      "visible": {
+        "x": 0,
+        "y": 0,
+        "w": 7,
+        "h": 5
+      }
+    },
+    "Grass/13": {
+      "x": 43,
+      "y": 303,
+      "w": 5,
+      "h": 4,
+      "file": "3 Objects/Grass/13.png",
+      "visible": {
+        "x": 1,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      }
+    },
+    "Grass/14": {
+      "x": 50,
+      "y": 288,
+      "w": 8,
+      "h": 6,
+      "file": "3 Objects/Grass/14.png",
+      "visible": {
+        "x": 0,
+        "y": 0,
+        "w": 8,
+        "h": 6
+      }
+    },
+    "Grass/15": {
+      "x": 60,
+      "y": 288,
+      "w": 7,
+      "h": 6,
+      "file": "3 Objects/Grass/15.png",
+      "visible": {
+        "x": 0,
+        "y": 0,
+        "w": 7,
+        "h": 6
+      }
+    },
+    "Leaf/1": {
+      "x": 294,
+      "y": 257,
+      "w": 8,
+      "h": 8,
+      "file": "3 Objects/Leaf/1.png",
+      "visible": {
+        "x": 2,
+        "y": 2,
+        "w": 5,
+        "h": 5
+      }
+    },
+    "Leaf/2": {
+      "x": 304,
+      "y": 257,
+      "w": 8,
+      "h": 8,
+      "file": "3 Objects/Leaf/2.png",
+      "visible": {
+        "x": 2,
+        "y": 2,
+        "w": 5,
+        "h": 5
+      }
+    },
+    "Leaf/3": {
+      "x": 294,
+      "y": 267,
+      "w": 8,
+      "h": 8,
+      "file": "3 Objects/Leaf/3.png",
+      "visible": {
+        "x": 2,
+        "y": 2,
+        "w": 5,
+        "h": 4
+      }
+    },
+    "Leaf/4": {
+      "x": 304,
+      "y": 267,
+      "w": 8,
+      "h": 8,
+      "file": "3 Objects/Leaf/4.png",
+      "visible": {
+        "x": 2,
+        "y": 2,
+        "w": 4,
+        "h": 4
+      }
+    },
+    "Leaf/5": {
+      "x": 294,
+      "y": 277,
+      "w": 8,
+      "h": 8,
+      "file": "3 Objects/Leaf/5.png",
+      "visible": {
+        "x": 2,
+        "y": 2,
+        "w": 4,
+        "h": 4
+      }
+    },
+    "Leaf/6": {
+      "x": 304,
+      "y": 277,
+      "w": 8,
+      "h": 8,
+      "file": "3 Objects/Leaf/6.png",
+      "visible": {
+        "x": 3,
+        "y": 3,
+        "w": 3,
+        "h": 3
+      }
+    }
+  }
+}

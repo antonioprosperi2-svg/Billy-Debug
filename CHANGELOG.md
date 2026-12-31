@@ -4,6 +4,13 @@ All notable changes to Billy Debug are documented in this file.
 
 The format is based on Keep a Changelog, and this project follows Semantic Versioning.
 
+## [Unreleased]
+
+### Added
+
+- Level 01 enemies have 6 walking frames and "hit" and "defeated" poses.
+- Animated bits and checkpoint terminals, and effects for jumps, landings and hits.
+
 ## [0.1.66] - 2026-12-31
 
 ### Added
