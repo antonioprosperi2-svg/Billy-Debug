@@ -82,6 +82,20 @@ const ALL_LEVELS = [
       'The System Fortress: the last bug hides here.',
       'When it overheats, plug an adapter into it!'
     ]
+  },
+  {
+    scene: 'world2-level1',
+    name: 'ROUTER GATE',
+    map: 'world2-1.json',
+    background: 'bg-world2-1.webp',
+    enemies: 'enemies-world2-1.png',
+    music: 'music-world2-level1',
+    doubleJump: true,
+    draft: true,
+    intro: [
+      'Connection established. Welcome to the Network!',
+      'Watch out for corrupted data packets.'
+    ]
   }
 ];
 

@@ -30,6 +30,7 @@ Licenza completa: [CC0 1.0 Universal (Public Domain Dedication)](https://creativ
 | --- | --- | --- | --- |
 | `assets/audio/music-level1.ogg` / `.mp3` | "Billy l'eroe", tema del Livello 01 (160 BPM) | Musica originale di Billy Debug, composta su misura per Antonio Prosperi | Di proprietà del progetto Billy Debug, nessun credito esterno richiesto |
 | `assets/audio/music-title.ogg` / `.mp3` | "Billy l'eroe", schermata iniziale | Musica originale di Billy Debug, composta su misura per Antonio Prosperi | Di proprietà del progetto Billy Debug, nessun credito esterno richiesto |
+| `assets/audio/music-world2-level1.ogg` / `.mp3` | Tema del Livello 1 del capitolo 2, "Router Gate" | Musica originale di Billy Debug, composta nota per nota con uno script (`compose_world2.py`) con l'aiuto dell'AI | "Original music created for Billy Debug, no credit required" |
 
 ---
 

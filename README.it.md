@@ -3,13 +3,13 @@
 ![Billy-Debug](https://beeenginejs.com/wp-content/uploads/2026/12/006bdc8b4ec868b21ae2199325cd8d391628ea632df0319d739286adf53bc2ca.png)
 # Billy Debug
 
-**Versione 0.1.63**. Il gioco è giocabile nel browser su PC e, in orizzontale, su telefono. Si può aprire su GitHub Pages.
+**Versione 0.1.64**. Il gioco è giocabile nel browser su PC e, in orizzontale, su telefono. Si può aprire su GitHub Pages.
 
 Billy Debug è un platform 2D. Billy è il figlio di [BeeEngine](https://www.npmjs.com/package/beeengine) e di BeeLadybug: attraversa livelli fatti di codice e sistema i bug con la chiave inglese. BeeEngine è il motore che esegue il gioco. BeeLadybug è la compagna di debug di BeeEngine, la console e l'overlay delle hitbox inclusi nel motore. Billy eredita entrambi: un personaggio che cammina nel codice, e un mondo che sembra una scheda in riparazione.
 
 Questo repository è il gioco. Non è un fork del motore.
 
-## Questa versione (0.1.63)
+## Questa versione (0.1.64)
 
 Il livello 01, Boot Sequence, è il primo stage giocabile.
 
@@ -27,6 +27,7 @@ Il livello 01, Boot Sequence, è il primo stage giocabile.
 - Il gioco ha cinque livelli. `src/levels.js` elenca ogni livello con nome, mappa, sfondo, nemici, musica e frasi iniziali. Nella schermata di fine livello, Avanti o Invio aprono la mappa dei livelli, e finire un livello sblocca il successivo. Per provare un livello senza sbloccarlo, aggiungi alla fine dell'indirizzo `?test=1` per giocare tutti i livelli in ordine dal primo, oppure `?level=2`, `?level=3`, `?level=4` o `?level=5` per partire da quel livello. I link di prova hanno progressi separati, che ripartono da zero quando chiudi la scheda.
 - Il livello 04, Data Volcano, ha la sua mappa in `maps/livell4.json`: piattaforme, fossi, un ponte di metallo, 30 bit, nemici, un Core Energia e il traguardo. Apri il file con Tiled per modificarla.
 - Il livello 05, System Fortress, è l'ultimo livello del mondo 1: un breve tratto a piattaforme con 20 bit, un checkpoint e nemici, poi l'arena del boss; vedi [Combattimento col boss](#combattimento-col-boss).
+- Il livello 06, Router Gate, il primo del capitolo 2 “Dentro la Rete”, in cui Billy entra in internet, è una bozza: i giocatori non lo vedono. Usa `maps/world2-1.json`, un breve percorso di partenza da completare in Tiled, con `assets/tileset-world2-1.png`, `bg-world2-1.webp`, `enemies-world2-1.png` e il brano `music-world2-level1`. Apri il gioco con `?level=6` per provarlo.
 - Piattaforme glitch: piattaforme che si spengono e si riaccendono finché Billy raggiunge il loro terminale; vedi [Piattaforme glitch e terminali](#piattaforme-glitch-e-terminali).
 - Power-up: toccando un Core Energia, Billy diventa Billy Robotico per 9 secondi. È un po' più veloce e sconfigge i nemici che tocca. Negli ultimi 2 secondi lampeggia, poi torna normale. I burroni costano comunque una vita. Perdere una vita o ricominciare toglie il potere e rimette i core al loro posto. Per piazzarne uno in Tiled, aggiungi un oggetto chiamato `powerup` in un qualsiasi livello di oggetti. I livelli che non ne hanno funzionano come prima.
 - Il livello 02 ora finisce come il livello 01, con la chiave accanto al computer.
@@ -209,7 +210,7 @@ Billy-Debug/
 ├── gamemonetize.html          # pagina con il solo gioco per GameMonetize
 ├── gamepix.html               # pagina con il solo gioco per GamePix
 ├── manifest.webmanifest       # schermata Home: schermo intero, orizzontale
-├── package.json               # versione 0.1.63, dipendenza beeengine ^2.15.0
+├── package.json               # versione 0.1.64, dipendenza beeengine ^2.15.0
 ├── package-lock.json
 ├── CREDITS-AUDIO.md           # crediti di musica e suoni
 ├── assets/
@@ -302,7 +303,7 @@ Billy-Debug/
 
 Frame di `assets/billy.png`:
 
-| Riga | Frame | Uso in 0.1.63 |
+| Riga | Frame | Uso in 0.1.64 |
 | --- | --- | --- |
 | 1 | 0–3 | Idle |
 | 2 | 4–7 | Corsa |

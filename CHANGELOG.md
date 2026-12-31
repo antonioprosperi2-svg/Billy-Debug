@@ -4,6 +4,12 @@ All notable changes to Billy Debug are documented in this file.
 
 The format is based on Keep a Changelog, and this project follows Semantic Versioning.
 
+## [0.1.64] - 2026-12-31
+
+### Added
+
+- Level 06, Router Gate, the first level of chapter 2, "Inside the Network", as a draft: players do not see it. It uses the world 2 files: `maps/world2-1.json` (a short starting layout), `tileset-world2-1.png`, `bg-world2-1.webp`, `enemies-world2-1.png` and `music-world2-level1`.
+
 ## [0.1.63] - 2026-12-30
 
 ### Added

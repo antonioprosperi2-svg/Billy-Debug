@@ -4,13 +4,13 @@
 
 # Billy Debug
 
-**Version 0.1.63**. The game is playable in the browser on a PC and, in landscape, on a phone. It can be opened on GitHub Pages.
+**Version 0.1.64**. The game is playable in the browser on a PC and, in landscape, on a phone. It can be opened on GitHub Pages.
 
 Billy Debug is a 2D platform game. Billy is the child of [BeeEngine](https://www.npmjs.com/package/beeengine) and BeeLadybug: he crosses levels made of code and fixes bugs with his wrench. BeeEngine is the engine that runs the game. BeeLadybug is BeeEngine's debug companion, the console and hitbox overlay that ships inside the engine. Billy inherits both: a character who walks through code, and a world that looks like a board under repair.
 
 This repository is the game. It is not a fork of the engine.
 
-## This version (0.1.63)
+## This version (0.1.64)
 
 Level 01, Boot Sequence, is the first playable stage.
 
@@ -28,6 +28,7 @@ Level 01, Boot Sequence, is the first playable stage.
 - The game has five levels. `src/levels.js` lists each level with its name, map, background, enemies, music and intro lines. On the clear screen, Next or Enter opens the level map, and finishing a level unlocks the next one. To try any level without unlocking it, add `?test=1` to the end of the address to play all levels in order from the first, or `?level=2`, `?level=3`, `?level=4` or `?level=5` to start from that level. Test links keep their own progress, and it starts again when the tab is closed.
 - Level 04, Data Volcano, has its map in `maps/livell4.json`: platforms, gaps, a metal bridge, 30 bits, enemies, one Energy Core and the goal. Open the file in Tiled to change it.
 - Level 05, System Fortress, is the last level of world 1: a short platform section with 20 bits, a checkpoint and enemies, then a boss arena; see [Boss fight](#boss-fight).
+- Level 06, Router Gate, the first level of chapter 2, “Inside the Network”, where Billy enters the internet, is a draft: players do not see it. It uses `maps/world2-1.json`, a short starting layout to finish in Tiled, with `assets/tileset-world2-1.png`, `bg-world2-1.webp`, `enemies-world2-1.png` and the `music-world2-level1` track. Open the game with `?level=6` to try it.
 - Glitch platforms: platforms that switch off and on until Billy reaches their terminal; see [Glitch platforms and terminals](#glitch-platforms-and-terminals).
 - Power-up: touching an Energy Core turns Billy into Robot Billy for 9 seconds. He is a little faster, and enemies he touches are defeated. In the last 2 seconds he flashes, then he returns to normal. Pits still cost a life. Losing a life or restarting removes the power and puts the cores back. To place one in Tiled, add an object called `powerup` to any object layer. Levels without one play as before.
 - Level 02 now ends like Level 01, with the wrench next to the computer.
@@ -210,7 +211,7 @@ Billy-Debug/
 ├── gamemonetize.html          # game-only page for GameMonetize
 ├── gamepix.html               # game-only page for GamePix
 ├── manifest.webmanifest       # home screen: fullscreen, landscape
-├── package.json               # version 0.1.63, dependency beeengine ^2.15.0
+├── package.json               # version 0.1.64, dependency beeengine ^2.15.0
 ├── package-lock.json
 ├── CREDITS-AUDIO.md           # music and sound credits
 ├── assets/
@@ -303,7 +304,7 @@ Billy-Debug/
 
 `assets/billy.png` frames:
 
-| Row | Frames | Use in 0.1.63 |
+| Row | Frames | Use in 0.1.64 |
 | --- | --- | --- |
 | 1 | 0–3 | Idle |
 | 2 | 4–7 | Run |
