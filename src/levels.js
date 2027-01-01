@@ -19,7 +19,7 @@ const ALL_LEVELS = [
     scene: 'level-one',
     name: 'BOOT SEQUENCE',
     map: 'livell1.json',
-    background: 'bg-level1.webp',
+    background: 'bg-green-C.webp',
     enemies: 'enemies-level1.png',
     music: 'music-level1',
     doubleJump: true,
